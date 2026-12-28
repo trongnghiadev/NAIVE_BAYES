@@ -4,7 +4,19 @@ Mã nguồn đề tài **"Ứng dụng các phương pháp tính toán số nh�
 
 Bài toán: phân loại nhị phân có giám sát. Từ các đặc trưng của một bài viết trên Mashable, dự đoán bài đó có đạt từ 1.400 lượt chia sẻ trở lên hay không.
 
-Trạng thái: đã làm sạch, chia và khám phá dữ liệu, đã có mã tiền xử lý; **chưa có kết quả mô hình chính thức**.
+Trạng thái: đã có kết quả kiểm định chéo 5 fold trên tập huấn luyện của các mô hình cơ sở; **chưa tối ưu và hiệu chỉnh chính thức, chưa chấm trên tập kiểm thử**.
+
+| Mô hình (alpha, var_smoothing mặc định) | Macro-F1 | ROC-AUC | Log Loss |
+|---|---:|---:|---:|
+| M0b: xác suất cố định theo tỷ lệ lớp | 0,348 | 0,500 | 0,691 |
+| M3: Gaussian NB + Yeo-Johnson | 0,618 | 0,682 | 1,368 |
+| M6: Categorical NB, equal-frequency 3 khoảng (nhánh được chọn theo quy tắc đặt trước) | 0,641 | 0,690 | 0,821 |
+| M6: Categorical NB, equal-frequency 10 khoảng | 0,647 | 0,702 | 0,885 |
+| M11: Naive Bayes hỗn hợp | 0,647 | 0,696 | 0,889 |
+| M12: Logistic Regression (đối chứng) | 0,654 | 0,710 | 0,622 |
+| M13: Random Forest (đối chứng) | 0,668 | 0,733 | 0,606 |
+
+Bảng đầy đủ và cách đọc: `report/10_hon_hop_va_doi_chung.md`.
 
 ## 1. Dữ liệu
 
@@ -48,6 +60,10 @@ Cần Docker (có Docker Compose), không cần GPU. Chạy mọi lệnh trong t
 | Bảng và hình khám phá dữ liệu | `docker compose run --rm lab python src/eda.py` |
 | Biến đổi số: bảng độ lệch, lambda Yeo-Johnson | `docker compose run --rm lab python src/preprocessing.py` |
 | Rời rạc hóa: K_i thực tế, số chiều FS0/FS1/FS2 | `docker compose run --rm lab python src/discretization.py` |
+| Chỉ số đánh giá, baseline M0 và M0b | `docker compose run --rm lab python src/evaluation.py` |
+| Gaussian NB: M1, M1b, M2, M3 | `docker compose run --rm lab python src/run_gaussian.py` |
+| Categorical NB: M5, M6 với 3/5/7/10 khoảng | `docker compose run --rm lab python src/run_categorical.py` |
+| NB hỗn hợp M11, đối chứng M12, M13 (chạy sau ba lệnh trên) | `docker compose run --rm lab python src/run_mixed_controls.py` |
 | Chạy một file | `docker compose run --rm lab python src/ten_file.py` |
 
 Trong container:
@@ -69,3 +85,10 @@ Dùng Git Bash trên Windows: đối số bắt đầu bằng `/data/...` bị t
 | `configs/` | File chia dữ liệu, fold, cấu hình |
 | `results/` | Bảng chỉ số, biểu đồ, log đo |
 | `report/` | Các phần của báo cáo |
+
+Mỗi thư mục kết quả mô hình (`results/m0`, `gaussian`, `categorical`, `doi_chung`) có:
+
+- `chi_so_fold.csv`: chỉ số từng fold, fold đánh số 1-5 (fold k ứng với giá trị k-1 trong `configs/fold.csv`).
+- `tong_hop.csv`: trung bình, độ lệch chuẩn giữa fold, sai số chuẩn.
+- `du_doan_<mã>.csv`: dự đoán ngoài fold của từng bài huấn luyện. `log_odds` giữ 8 và `p_popular` giữ 6 chữ số có nghĩa; chỉ số được tính trước khi làm tròn.
+- `thoi_gian.csv`: thời gian chạy, thay đổi theo máy và mỗi lần chạy. Các file khác chạy lại cho kết quả như cũ.
