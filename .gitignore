@@ -1,0 +1,28 @@
+# Bí mật: khoá API, token
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Dữ liệu gốc: luôn nằm ngoài repo, đề phòng lỡ chép vào.
+# Chỉ chặn đúng tên, không chặn *.csv: các CSV nhỏ trong configs/ và results/ phải commit được.
+OnlineNewsPopularity/
+OnlineNewsPopularity*.csv
+OnlineNewsPopularity*.names
+*.zip
+
+# Mô hình đã lưu và kết quả trung gian lớn, tạo lại được
+*.joblib
+*.pkl
+*.pickle
+*.npy
+*.npz
+*.tam
+
+# Nhật ký làm việc hằng ngày: chỉ giữ trên máy, không đẩy lên GitHub
+results/nhat_ky/

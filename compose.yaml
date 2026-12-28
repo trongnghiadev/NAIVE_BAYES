@@ -1,0 +1,15 @@
+name: naive-bayes
+
+# Dữ liệu nằm NGOÀI repo (thư mục LAB1), gắn vào container, đều chỉ đọc:
+#   /data/goc      OnlineNewsPopularity.csv và .names
+#   /data/tham_do  mã và số của lần thăm dò, chỉ để đối chiếu
+services:
+  lab:
+    build: .
+    image: naive-bayes:cpu
+    working_dir: /lab
+    volumes:
+      - .:/lab
+      - ../OnlineNewsPopularity:/data/goc:ro
+      - ../thuc_nghiem_tham_do:/data/tham_do:ro
+    mem_limit: 6g

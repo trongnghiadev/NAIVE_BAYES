@@ -1,0 +1,5 @@
+* text=auto
+# Git không đổi ký tự xuống dòng của CSV: đổi là sai SHA-256
+*.csv -text
+configs/*.json -text
+*.sh text eol=lf
