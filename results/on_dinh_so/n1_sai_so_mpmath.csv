@@ -1,0 +1,17 @@
+mo_hinh,kieu_so,cach,so_bai,so_bai_nan,sai_so_p_lon_nhat,sai_so_p_trung_vi,ty_le_nhan_bat_dong,so_bai_tich_chuan,sai_so_p_lon_nhat_khi_tich_chuan
+M1,float32,tich_truc_tiep,500,500,,,0.794,0,
+M1,float32,log_sum_exp,500,0,2.7e-05,3.3e-06,0.0,0,
+M1,float64,tich_truc_tiep,500,2,5.9e-15,8.3e-17,0.0,498,5.9e-15
+M1,float64,log_sum_exp,500,0,4.9e-14,6.4e-15,0.0,498,4.9e-14
+M3,float32,tich_truc_tiep,500,17,2.5e-06,1.8e-08,0.002,456,3.3e-07
+M3,float32,log_sum_exp,500,0,6.1e-06,2.0e-07,0.0,456,6.1e-06
+M3,float64,tich_truc_tiep,500,0,8.9e-16,5.6e-17,0.0,500,8.9e-16
+M3,float64,log_sum_exp,500,0,1.4e-14,3.9e-16,0.0,500,1.4e-14
+M6_3,float32,tich_truc_tiep,500,0,3.1e-07,3.8e-08,0.0,500,3.1e-07
+M6_3,float32,log_sum_exp,500,0,4.8e-06,4.7e-07,0.0,500,4.8e-06
+M6_3,float64,tich_truc_tiep,500,0,3.3e-16,5.6e-17,0.0,500,3.3e-16
+M6_3,float64,log_sum_exp,500,0,1.4e-14,2.5e-15,0.0,500,1.4e-14
+M6_10,float32,tich_truc_tiep,500,0,3.1e-02,1.1e-07,0.0,92,1.6e-07
+M6_10,float32,log_sum_exp,500,0,7.6e-06,6.4e-07,0.0,92,6.0e-06
+M6_10,float64,tich_truc_tiep,500,0,5.6e-16,4.2e-17,0.0,500,5.6e-16
+M6_10,float64,log_sum_exp,500,0,2.2e-14,2.5e-15,0.0,500,2.2e-14

@@ -1,0 +1,9 @@
+mo_hinh,kieu_so,so_bai,tich_bang_0_hoac_duoi_chuan,underflow_cua_tich,trong_do_mot_thua_so_da_bang_0,hau_nghiem_that_su_qua_nho,xac_suat_0_do_mo_hinh
+M1,float32,31714,31714,31714,184,100,0
+M1,float64,31714,55,51,21,11,0
+M3,float32,31714,2556,1298,3,0,0
+M3,float64,31714,0,0,0,0,0
+M6_3,float32,31714,0,0,0,0,0
+M6_3,float64,31714,0,0,0,0,0
+M6_10,float32,31714,26226,103,0,0,0
+M6_10,float64,31714,0,0,0,0,0

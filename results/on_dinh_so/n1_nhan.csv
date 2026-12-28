@@ -1,0 +1,17 @@
+mo_hinh,kieu_so,cach,so_bai_khong_co_quyet_dinh,nhan_khac_lse_float64_khi_co_quyet_dinh,nhan_khac_lse_float64_khi_tich_chuan,nhan_khac_lse_float64_ca_quy_uoc,macro_f1_gop_5_fold
+M1,float32,tich_truc_tiep,31714,0,0,25452,0.347932
+M1,float32,log_sum_exp,0,0,0,0,0.495101
+M1,float64,tich_truc_tiep,38,0,0,7,0.495267
+M1,float64,log_sum_exp,0,0,0,0,0.495101
+M3,float32,tich_truc_tiep,1151,1,0,82,0.617842
+M3,float32,log_sum_exp,0,0,0,0,0.618495
+M3,float64,tich_truc_tiep,0,0,0,0,0.618495
+M3,float64,log_sum_exp,0,0,0,0,0.618495
+M6_3,float32,tich_truc_tiep,0,0,0,0,0.640554
+M6_3,float32,log_sum_exp,0,0,0,0,0.640554
+M6_3,float64,tich_truc_tiep,0,0,0,0,0.640554
+M6_3,float64,log_sum_exp,0,0,0,0,0.640554
+M6_10,float32,tich_truc_tiep,0,3,0,3,0.646788
+M6_10,float32,log_sum_exp,0,0,0,0,0.646762
+M6_10,float64,tich_truc_tiep,0,0,0,0,0.646762
+M6_10,float64,log_sum_exp,0,0,0,0,0.646762
