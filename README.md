@@ -4,19 +4,26 @@ Mã nguồn đề tài **"Ứng dụng các phương pháp tính toán số nh�
 
 Bài toán: phân loại nhị phân có giám sát. Từ các đặc trưng của một bài viết trên Mashable, dự đoán bài đó có đạt từ 1.400 lượt chia sẻ trở lên hay không.
 
-Trạng thái: đã có kết quả kiểm định chéo 5 fold trên tập huấn luyện của các mô hình cơ sở; **chưa tối ưu và hiệu chỉnh chính thức, chưa chấm trên tập kiểm thử**.
+Trạng thái: đã có kết quả kiểm định chéo 5 fold trên tập huấn luyện của các mô hình cơ sở, thí nghiệm ổn định số, tối ưu tham số và hiệu chỉnh xác suất; **chưa chọn mô hình cuối, chưa chấm trên tập kiểm thử**.
 
-| Mô hình (alpha, var_smoothing mặc định) | Macro-F1 | ROC-AUC | Log Loss |
+| Mô hình | Macro-F1 | ROC-AUC | Log Loss |
 |---|---:|---:|---:|
 | M0b: xác suất cố định theo tỷ lệ lớp | 0,348 | 0,500 | 0,691 |
 | M3: Gaussian NB + Yeo-Johnson | 0,618 | 0,682 | 1,368 |
 | M6: Categorical NB, equal-frequency 3 khoảng (nhánh được chọn theo quy tắc đặt trước) | 0,641 | 0,690 | 0,821 |
 | M6: Categorical NB, equal-frequency 10 khoảng | 0,647 | 0,702 | 0,885 |
+| M4: M3 + tối ưu var_smoothing (*) | 0,600 | 0,664 | 0,662 |
+| M7: M6 3 khoảng + tối ưu alpha (*) | 0,618 | 0,680 | 0,642 |
+| M10: M6 3 khoảng + Temperature Scaling | 0,641 | 0,690 | 0,635 |
+| M10b: M6 3 khoảng + Platt | 0,638 | 0,690 | 0,634 |
+| M6 10 khoảng + Temperature Scaling (đối chứng) | 0,647 | 0,702 | 0,627 |
 | M11: Naive Bayes hỗn hợp | 0,647 | 0,696 | 0,889 |
 | M12: Logistic Regression (đối chứng) | 0,654 | 0,710 | 0,622 |
 | M13: Random Forest (đối chứng) | 0,668 | 0,733 | 0,606 |
 
-Bảng đầy đủ và cách đọc: `report/10_hon_hop_va_doi_chung.md`.
+(*) Tham số được chọn trên chính 5 fold dùng để chấm nên kết quả lạc quan. Tham số của M10 và M10b được chọn bên trong phần học của từng fold.
+
+Cách đọc: `report/10_hon_hop_va_doi_chung.md` (mô hình cơ sở), `report/12_on_dinh_so.md` (Log-Sum-Exp), `report/14_so_sanh_toi_uu.md` (Grid Search, Golden Section, Brent), `report/15_hieu_chinh_xac_suat.md` (hiệu chỉnh).
 
 ## 1. Dữ liệu
 
@@ -64,6 +71,10 @@ Cần Docker (có Docker Compose), không cần GPU. Chạy mọi lệnh trong t
 | Gaussian NB: M1, M1b, M2, M3 | `docker compose run --rm lab python src/run_gaussian.py` |
 | Categorical NB: M5, M6 với 3/5/7/10 khoảng | `docker compose run --rm lab python src/run_categorical.py` |
 | NB hỗn hợp M11, đối chứng M12, M13 (chạy sau ba lệnh trên) | `docker compose run --rm lab python src/run_mixed_controls.py` |
+| Ổn định số N1, N2 | `docker compose run --rm lab python src/run_stability.py` |
+| So sánh phương pháp tối ưu O1; M4, M7 (6–7 phút) | `docker compose run --rm lab python src/run_optimization.py` |
+| Như trên, không đo lại thời gian (khoảng 2 phút) | `docker compose run --rm -e BO_DO_THOI_GIAN=1 lab python src/run_optimization.py` |
+| Hiệu chỉnh M10, M10b (chạy sau khi có kết quả O1) | `docker compose run --rm lab python src/run_calibration.py` |
 | Chạy một file | `docker compose run --rm lab python src/ten_file.py` |
 
 Trong container:
@@ -86,9 +97,9 @@ Dùng Git Bash trên Windows: đối số bắt đầu bằng `/data/...` bị t
 | `results/` | Bảng chỉ số, biểu đồ, log đo |
 | `report/` | Các phần của báo cáo |
 
-Mỗi thư mục kết quả mô hình (`results/m0`, `gaussian`, `categorical`, `doi_chung`) có:
+Mỗi thư mục kết quả mô hình (`results/m0`, `gaussian`, `categorical`, `doi_chung`, `toi_uu`, `hieu_chinh`) có:
 
 - `chi_so_fold.csv`: chỉ số từng fold, fold đánh số 1-5 (fold k ứng với giá trị k-1 trong `configs/fold.csv`).
 - `tong_hop.csv`: trung bình, độ lệch chuẩn giữa fold, sai số chuẩn.
 - `du_doan_<mã>.csv`: dự đoán ngoài fold của từng bài huấn luyện. `log_odds` giữ 8 và `p_popular` giữ 6 chữ số có nghĩa; chỉ số được tính trước khi làm tròn.
-- `thoi_gian.csv`: thời gian chạy, thay đổi theo máy và mỗi lần chạy. Các file khác chạy lại cho kết quả như cũ.
+- `thoi_gian.csv`, `o1_thoi_gian.csv`, `o1_nhiet_do_thoi_gian.csv`, `o1_cau_hinh_may.csv`: thời gian chạy và điều kiện đo, thay đổi theo máy và mỗi lần chạy. Các file khác chạy lại cho kết quả như cũ.

@@ -267,7 +267,8 @@ def luu_ket_qua(thu_muc, ket_qua, them=None, luu_du_doan=True):
 
     Chỉ số ghi 6 chữ số thập phân, tính từ giá trị CHƯA làm tròn. File dự đoán làm tròn log_odds
     còn 8 và p_popular còn 6 chữ số có nghĩa để mỗi file dưới 1,5 MB. thoi_gian.csv thay đổi mỗi
-    lần chạy; các file khác chạy lại cho kết quả như cũ.
+    lần chạy; các file khác chạy lại cho kết quả như cũ. luu_du_doan: True, False, hoặc danh sách mã
+    cần lưu dự đoán khi có nhiều cấu hình.
     """
     thu_muc.mkdir(parents=True, exist_ok=True)
     bang = gop(ket_qua)
@@ -276,8 +277,9 @@ def luu_ket_qua(thu_muc, ket_qua, them=None, luu_du_doan=True):
         ghi_csv(b.round(6), thu_muc / ten)
         print(f"--- {ten}\n{b.round(4).to_string(index=False)}")
     ghi_csv(gop(ket_qua, "thoi_gian"), thu_muc / "thoi_gian.csv")
-    for ma, k in ket_qua.items() if luu_du_doan else ():
-        d = k.du_doan
+    can = ket_qua if luu_du_doan is True else luu_du_doan or ()
+    for ma in can:
+        d = ket_qua[ma].du_doan
         if np.isinf(d["log_odds"]).any():  # M0 không có xác suất, chỉ lưu nhãn
             d = d[["dong_csv", "fold", "y"]].assign(nhan=(d["log_odds"] >= 0).astype(int))
         else:

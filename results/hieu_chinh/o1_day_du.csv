@@ -1,0 +1,25 @@
+ham_muc_tieu,phuong_phap,nghiem_log10,log_loss,macro_f1,roc_auc,so_lan_goi_luoi_thua,so_khoang_tinh_chinh,so_lan_goi_khoang_nay,tong_so_lan_goi,trang_thai,dat_yeu_cau,nghiem_suy_bien,log_loss_suy_bien
+alpha_EF3,Grid Search,3.987,0.642164,0.617978,0.679817,19,1,999,1018,cực tiểu trong khoảng,1,,
+alpha_EF3,Golden Section,3.987211,0.642164,0.618034,0.679816,19,1,17,36,cực tiểu trong khoảng,1,,
+alpha_EF3,Brent,3.987189,0.642164,0.618034,0.679816,19,1,8,27,cực tiểu trong khoảng,1,,
+alpha_EF10,Grid Search,3.584,0.630594,0.63478,0.697096,19,1,999,1018,cực tiểu trong khoảng,1,,
+alpha_EF10,Golden Section,3.584325,0.630594,0.634707,0.697094,19,1,17,36,cực tiểu trong khoảng,1,,
+alpha_EF10,Brent,3.584103,0.630594,0.634743,0.697095,19,1,8,27,cực tiểu trong khoảng,1,,
+alpha_EW10,Grid Search,2.515,0.713338,0.615445,0.674687,23,2,999,2021,cực tiểu trong khoảng,0,5.702,0.6903784220462915
+alpha_EW10,Golden Section,2.515162,0.713338,0.615445,0.674684,23,2,17,57,cực tiểu trong khoảng,0,5.701906157333229,0.6903784220607287
+alpha_EW10,Brent,2.515233,0.713338,0.615445,0.674683,23,2,10,42,cực tiểu trong khoảng,0,5.701967996084686,0.6903784220461235
+var_smoothing_YJ,Grid Search,0.389,0.661973,0.599511,0.663801,31,1,999,1030,cực tiểu trong khoảng,1,,
+var_smoothing_YJ,Golden Section,0.388457,0.661973,0.599516,0.663806,31,1,17,48,cực tiểu trong khoảng,1,,
+var_smoothing_YJ,Brent,0.388589,0.661973,0.599516,0.663805,31,1,8,39,cực tiểu trong khoảng,1,,
+alpha_EF3,Lưới nhiều tầng,3.987,0.642164,0.617978,0.679817,19,1,45,64,cực tiểu trong khoảng,1,,
+alpha_EF10,Lưới nhiều tầng,3.584,0.630594,0.63478,0.697096,19,1,45,64,cực tiểu trong khoảng,1,,
+alpha_EW10,Lưới nhiều tầng,2.515,0.713338,0.615445,0.674687,23,2,45,113,cực tiểu trong khoảng,0,5.702,0.6903784220462915
+var_smoothing_YJ,Lưới nhiều tầng,0.389,0.661973,0.599511,0.663801,31,1,45,76,cực tiểu trong khoảng,1,,
+T_EF3,Grid Search,0.529,0.634924,0.640545,0.690262,11,1,999,1010,cực tiểu trong khoảng,1,,
+T_EF3,Golden Section,0.529503,0.634924,0.640545,0.690262,11,1,17,28,cực tiểu trong khoảng,1,,
+T_EF3,Brent,0.529572,0.634924,0.640545,0.690262,11,1,9,20,cực tiểu trong khoảng,1,,
+T_EF10,Grid Search,0.582,0.62743,0.646748,0.701541,11,1,999,1010,cực tiểu trong khoảng,1,,
+T_EF10,Golden Section,0.581673,0.62743,0.646748,0.701541,11,1,17,28,cực tiểu trong khoảng,1,,
+T_EF10,Brent,0.581804,0.62743,0.646748,0.701541,11,1,9,20,cực tiểu trong khoảng,1,,
+T_EF3,Lưới nhiều tầng,0.529,0.634924,0.640545,0.690262,11,1,45,56,cực tiểu trong khoảng,1,,
+T_EF10,Lưới nhiều tầng,0.582,0.62743,0.646748,0.701541,11,1,45,56,cực tiểu trong khoảng,1,,

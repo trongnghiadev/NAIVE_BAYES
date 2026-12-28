@@ -1,0 +1,7 @@
+ham_muc_tieu,phuong_phap,tong_so_lan_goi,giay_trung_vi
+T_EF3,Grid Search,1010,1.7442
+T_EF3,Golden Section,28,0.0469
+T_EF3,Brent,20,0.0321
+T_EF10,Grid Search,1010,1.7248
+T_EF10,Golden Section,28,0.0538
+T_EF10,Brent,20,0.0346

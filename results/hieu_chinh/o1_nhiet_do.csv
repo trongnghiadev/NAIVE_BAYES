@@ -1,0 +1,7 @@
+ham_muc_tieu,phuong_phap,nghiem_log10,log_loss,macro_f1,roc_auc,so_lan_goi_luoi_thua,so_khoang_tinh_chinh,so_lan_goi_khoang_nay,tong_so_lan_goi,trang_thai,dat_yeu_cau,nghiem_suy_bien,log_loss_suy_bien
+T_EF3,Grid Search,0.529,0.634924,0.640545,0.690262,11,1,999,1010,cực tiểu trong khoảng,1,,
+T_EF3,Golden Section,0.529503,0.634924,0.640545,0.690262,11,1,17,28,cực tiểu trong khoảng,1,,
+T_EF3,Brent,0.529572,0.634924,0.640545,0.690262,11,1,9,20,cực tiểu trong khoảng,1,,
+T_EF10,Grid Search,0.582,0.62743,0.646748,0.701541,11,1,999,1010,cực tiểu trong khoảng,1,,
+T_EF10,Golden Section,0.581673,0.62743,0.646748,0.701541,11,1,17,28,cực tiểu trong khoảng,1,,
+T_EF10,Brent,0.581804,0.62743,0.646748,0.701541,11,1,9,20,cực tiểu trong khoảng,1,,
