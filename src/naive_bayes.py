@@ -2,26 +2,13 @@
 
 Điểm log của lớp c: s_c = log P(c) + tổng_i log P(x_i | c). Mỗi mô hình con chỉ cài đặt
 log_hop_ly (phần tổng), còn log-prior được cộng đúng một lần ở NaiveBayes.diem.
-Categorical NB nằm ở categorical_nb.py, Naive Bayes hỗn hợp ở mixed_nb.py.
+Log-Sum-Exp ở numerical.py, Categorical NB ở categorical_nb.py, Naive Bayes hỗn hợp ở mixed_nb.py.
 """
 
 import numpy as np
 
 from evaluation import log_tien_nghiem
-
-
-def log_softmax(s):
-    """log P(c|x) = s_c - log tổng_c exp(s_c), mỗi hàng một mẫu.
-
-    Trừ max trước khi lấy exp nên số hạng lớn nhất luôn là 1: không tràn số, và mẫu số không bao
-    giờ bằng 0. Cài đặt gọn của Log-Sum-Exp; src/numerical.py (ngày 11) thay phần này ở một chỗ.
-    """
-    s = np.asarray(s, dtype=np.float64)
-    m = s.max(axis=1, keepdims=True)
-    if not np.isfinite(m).all():
-        raise ValueError("Có mẫu mà mọi điểm log bằng -inf, hoặc điểm là NaN/+inf")
-    d = s - m
-    return d - np.log(np.exp(d).sum(axis=1, keepdims=True))
+from numerical import log_softmax
 
 
 class NaiveBayes:

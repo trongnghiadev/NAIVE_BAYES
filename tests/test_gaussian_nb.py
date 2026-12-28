@@ -6,7 +6,8 @@ from sklearn import naive_bayes as sk
 
 import run_gaussian as rg
 import split
-from naive_bayes import GaussianNB, log_softmax
+from naive_bayes import GaussianNB
+from numerical import log_softmax
 
 # Ví dụ 6 mẫu, 2 đặc trưng của nhật ký ngày 8.
 X6 = np.array([[1, 4], [2, 5], [3, 6], [3, 1], [5, 3], [7, 5]], dtype=float)

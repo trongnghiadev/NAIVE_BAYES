@@ -5,7 +5,8 @@ import numpy as np
 from categorical_nb import CategoricalNB
 from discretization import RoiRac
 from evaluation import log_tien_nghiem
-from naive_bayes import GaussianNB, log_softmax
+from naive_bayes import GaussianNB
+from numerical import log_softmax
 from preprocessing import BIEN_SO, TienXuLySo
 
 NGUONG_LAP = 0.05

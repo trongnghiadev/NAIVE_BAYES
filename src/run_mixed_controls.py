@@ -21,7 +21,8 @@ from data import GOC_REPO
 from evaluation import (QuyTrinh, bang_tu_tin, chay_cv, doc_train_cv, gop, hieu_theo_fold, log_loss,
                         log_tien_nghiem, log_tu_xac_suat, luu_ket_qua)
 from mixed_nb import NaiveBayesHonHop
-from naive_bayes import GaussianNB, log_softmax
+from naive_bayes import GaussianNB
+from numerical import log_softmax
 from preprocessing import TienXuLySo
 from split import SEED
 
