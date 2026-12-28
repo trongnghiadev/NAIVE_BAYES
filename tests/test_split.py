@@ -148,6 +148,14 @@ def test_mac_dinh_chi_tra_ve_train(ngau_nhien):
     assert not {"url", "timedelta", "shares"} & set(X.columns)
 
 
+def test_mo_ta_train_dung_cac_bai_train():
+    _, y = split.doc_phan()
+    mo_ta = split.doc_mo_ta_train()
+    assert list(mo_ta.columns) == ["shares", "timedelta"]
+    assert list(mo_ta.index) == list(y.index)
+    assert ((mo_ta["shares"] >= data.NGUONG_PHO_BIEN) == (y == 1)).all()
+
+
 # ---------- Khóa tập test ----------
 @pytest.mark.parametrize("phan", PHAN_KHOA)
 def test_tu_choi_khi_thieu_co(repo_gia, phan):

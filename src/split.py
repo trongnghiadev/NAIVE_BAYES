@@ -179,6 +179,12 @@ def doc_phan(phan="train", cho_phep_test=False):
     return tach_dac_trung(sach), gan_nhan(sach)
 
 
+def doc_mo_ta_train():
+    """shares và timedelta của các bài TRAIN, chỉ để mô tả dữ liệu (EDA); không đưa vào X."""
+    chia = doc_file_chia("chia_ngau_nhien.csv")
+    return doc_sach().loc[chia.loc[chia["tap"] == "train", "dong_csv"], ["shares", "timedelta"]]
+
+
 def doc_fold():
     """Danh sách 5 cặp (vị trí học, vị trí kiểm định), dùng với .iloc trên doc_phan("train")."""
     fold = doc_file_chia("fold.csv")["fold"].to_numpy()

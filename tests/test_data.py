@@ -62,6 +62,13 @@ def test_so_luong_hai_lop(sach):
     assert data.gan_nhan(sach).value_counts().to_dict() == {1: 21153, 0: 18490}
 
 
+def test_bai_khong_noi_dung_khong_chu_de_tren_toan_bo_du_lieu(goc):
+    """Số trong mục 3.2 của đề cương; tính trên 39.643 bài đã làm sạch, không phải trên train."""
+    tk = data.thong_ke(goc).set_index("chi_tieu")["gia_tri"]
+    assert tk["so_bai_khong_noi_dung"] == 1181
+    assert tk["so_bai_khong_chu_de"] == 6134
+
+
 def test_x_co_58_dac_trung_khong_co_cot_cam(sach):
     X = data.tach_dac_trung(sach)
     assert X.shape == (39643, 58)

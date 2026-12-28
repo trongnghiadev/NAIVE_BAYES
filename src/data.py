@@ -155,6 +155,8 @@ def thong_ke(goc):
         "so_ban_ghi_sach": len(sach),
         "popular": int((y == 1).sum()),
         "unpopular": int((y == 0).sum()),
+        "so_bai_khong_noi_dung": int((sach["n_tokens_content"] == 0).sum()),
+        "so_bai_khong_chu_de": int((sach.filter(regex="^data_channel_is_") == 0).all(axis=1).sum()),
     }
     for cot in COT_KW_CO_AM:
         dong[f"{cot}_so_gia_tri_am"] = int((goc[cot] < 0).sum())

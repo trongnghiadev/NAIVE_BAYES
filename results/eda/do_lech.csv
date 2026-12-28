@@ -1,0 +1,59 @@
+bien,nhom,chung,unpopular,popular
+n_tokens_title,"Tiêu đề, nội dung, từ khóa",0.172,0.1479,0.1965
+n_tokens_content,"Tiêu đề, nội dung, từ khóa",2.9293,2.4807,3.0868
+n_unique_tokens,"Tiêu đề, nội dung, từ khóa",-1.4554,-1.4877,-1.4209
+n_non_stop_words,"Tiêu đề, nội dung, từ khóa",-5.5472,-5.9047,-5.2784
+n_non_stop_unique_tokens,"Tiêu đề, nội dung, từ khóa",-2.3972,-2.5025,-2.3149
+num_hrefs,Liên kết và đa phương tiện,4.0505,3.5936,4.1014
+num_self_hrefs,Liên kết và đa phương tiện,4.6286,4.0555,4.8573
+num_imgs,Liên kết và đa phương tiện,3.9595,4.2211,3.7799
+num_videos,Liên kết và đa phương tiện,6.7068,6.4097,6.9906
+average_token_length,"Tiêu đề, nội dung, từ khóa",-4.5778,-4.8035,-4.4023
+num_keywords,"Tiêu đề, nội dung, từ khóa",-0.1519,-0.0935,-0.1962
+data_channel_is_lifestyle,Chủ đề,3.9834,4.4349,3.6694
+data_channel_is_entertainment,Chủ đề,1.6812,1.3206,2.101
+data_channel_is_bus,Chủ đề,1.8851,1.859,1.9086
+data_channel_is_socmed,Chủ đề,3.7268,5.3711,3.0017
+data_channel_is_tech,Chủ đề,1.6326,2.063,1.3432
+data_channel_is_world,Chủ đề,1.3922,0.9666,1.9086
+kw_min_min,Thống kê từ khóa,2.3633,2.6591,2.1491
+kw_max_min,Thống kê từ khóa,37.2563,42.3629,33.4567
+kw_avg_min,Thống kê từ khóa,32.9631,36.3395,29.4623
+kw_min_max,Thống kê từ khóa,10.5803,10.7929,10.3366
+kw_max_max,Thống kê từ khóa,-2.6303,-2.796,-2.5006
+kw_avg_max,Thống kê từ khóa,0.6123,0.6861,0.5527
+kw_min_avg,Thống kê từ khóa,0.4707,0.5802,0.3521
+kw_max_avg,Thống kê từ khóa,17.1158,19.8016,15.5245
+kw_avg_avg,Thống kê từ khóa,6.2691,7.4079,5.8178
+self_reference_min_shares,Thống kê bài tham chiếu,26.0182,33.2551,22.3223
+self_reference_max_shares,Thống kê bài tham chiếu,13.8891,17.1623,12.176
+self_reference_avg_sharess,Thống kê bài tham chiếu,17.9426,23.6302,15.2506
+weekday_is_monday,Ngày đăng và cuối tuần,1.7668,1.6868,1.841
+weekday_is_tuesday,Ngày đăng và cuối tuần,1.6108,1.4815,1.7349
+weekday_is_wednesday,Ngày đăng và cuối tuần,1.5972,1.4577,1.7322
+weekday_is_thursday,Ngày đăng và cuối tuần,1.6498,1.5531,1.7404
+weekday_is_friday,Ngày đăng và cuối tuần,2.0258,2.0703,1.9883
+weekday_is_saturday,Ngày đăng và cuối tuần,3.6591,5.1656,2.9688
+weekday_is_sunday,Ngày đăng và cuối tuần,3.3908,4.2857,2.8884
+is_weekend,Ngày đăng và cuối tuần,2.1926,3.0804,1.7175
+LDA_00,LDA,1.5697,1.7674,1.4171
+LDA_01,LDA,2.0969,1.8462,2.3584
+LDA_02,LDA,1.3067,0.9504,1.6927
+LDA_03,LDA,1.2339,1.4005,1.1026
+LDA_04,LDA,1.1742,1.4147,0.9892
+global_subjectivity,Cảm xúc và tính chủ quan,-1.3593,-1.2465,-1.4769
+global_sentiment_polarity,Cảm xúc và tính chủ quan,0.0948,0.1966,0.0078
+global_rate_positive_words,Cảm xúc và tính chủ quan,0.324,0.4608,0.207
+global_rate_negative_words,Cảm xúc và tính chủ quan,1.5328,1.2382,1.7931
+rate_positive_words,Cảm xúc và tính chủ quan,-1.4155,-1.2249,-1.5864
+rate_negative_words,Cảm xúc và tính chủ quan,0.4026,0.3136,0.4756
+avg_positive_polarity,Cảm xúc và tính chủ quan,-0.7198,-0.6591,-0.7743
+min_positive_polarity,Cảm xúc và tính chủ quan,2.9766,3.0458,2.927
+max_positive_polarity,Cảm xúc và tính chủ quan,-0.9384,-0.8217,-1.0435
+avg_negative_polarity,Cảm xúc và tính chủ quan,-0.5575,-0.5671,-0.5493
+min_negative_polarity,Cảm xúc và tính chủ quan,-0.071,-0.0813,-0.0621
+max_negative_polarity,Cảm xúc và tính chủ quan,-3.4832,-3.5172,-3.4543
+title_subjectivity,Cảm xúc và tính chủ quan,0.8185,0.8525,0.7861
+title_sentiment_polarity,Cảm xúc và tính chủ quan,0.41,0.3073,0.4596
+abs_title_subjectivity,Cảm xúc và tính chủ quan,-0.6289,-0.6195,-0.6373
+abs_title_sentiment_polarity,Cảm xúc và tính chủ quan,1.7073,1.7572,1.6533
