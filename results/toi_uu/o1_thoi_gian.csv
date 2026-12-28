@@ -1,0 +1,13 @@
+ham_muc_tieu,phuong_phap,tong_so_lan_goi,giay_trung_vi
+alpha_EF3,Grid Search,1018,11.4193
+alpha_EF3,Golden Section,36,0.4021
+alpha_EF3,Brent,27,0.3144
+alpha_EF10,Grid Search,1018,11.3085
+alpha_EF10,Golden Section,36,0.382
+alpha_EF10,Brent,27,0.2931
+alpha_EW10,Grid Search,2021,22.5731
+alpha_EW10,Golden Section,57,0.6272
+alpha_EW10,Brent,42,0.4536
+var_smoothing_YJ,Grid Search,1030,6.5013
+var_smoothing_YJ,Golden Section,48,0.2813
+var_smoothing_YJ,Brent,39,0.2512

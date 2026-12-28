@@ -1,0 +1,9 @@
+ham_muc_tieu,phuong_phap,nghiem_log10,log_loss,so_lan_goi,trang_thai
+alpha_EF3,Golden Section,3.987181,0.642164,21,cực tiểu trong khoảng
+alpha_EF3,Brent,3.987352,0.642164,11,cực tiểu trong khoảng
+alpha_EF10,Golden Section,3.584234,0.630594,21,cực tiểu trong khoảng
+alpha_EF10,Brent,3.584077,0.630594,12,cực tiểu trong khoảng
+alpha_EW10,Golden Section,2.515146,0.713338,21,cực tiểu trong khoảng
+alpha_EW10,Brent,2.515172,0.713338,13,cực tiểu trong khoảng
+var_smoothing_YJ,Golden Section,0.388449,0.661973,22,cực tiểu trong khoảng
+var_smoothing_YJ,Brent,0.388517,0.661973,14,cực tiểu trong khoảng

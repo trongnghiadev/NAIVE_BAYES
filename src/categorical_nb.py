@@ -32,8 +32,13 @@ class CategoricalNB(NaiveBayes):
         M = self._ma(X)
         self.dem_ = [np.stack([np.bincount(M[y == c, i], minlength=k) for c in (0, 1)])
                      for i, k in enumerate(self.k)]
-        n = np.bincount(y, minlength=2)[:, None]
-        self.log_p_ = [np.log(d + self.alpha) - np.log(n + self.alpha * k)
+        self.n_lop_ = np.bincount(y, minlength=2)[:, None]
+        self.lam_tron(self.alpha)
+
+    def lam_tron(self, alpha):
+        """Tính lại log_p_ với alpha khác từ bảng đếm đã có, không cần đếm lại dữ liệu."""
+        self.alpha = alpha
+        self.log_p_ = [np.log(d + alpha) - np.log(self.n_lop_ + alpha * k)
                        for d, k in zip(self.dem_, self.k)]
 
     def log_hop_ly(self, X):

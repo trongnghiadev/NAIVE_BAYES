@@ -1,0 +1,5 @@
+ham_muc_tieu,phuong_phap,nghiem_log10,log_loss,macro_f1,roc_auc,so_lan_goi_luoi_thua,so_khoang_tinh_chinh,so_lan_goi_khoang_nay,tong_so_lan_goi,trang_thai,dat_yeu_cau,nghiem_suy_bien,log_loss_suy_bien
+alpha_EF3,Lưới nhiều tầng,3.987,0.642164,0.617978,0.679817,19,1,45,64,cực tiểu trong khoảng,1,,
+alpha_EF10,Lưới nhiều tầng,3.584,0.630594,0.63478,0.697096,19,1,45,64,cực tiểu trong khoảng,1,,
+alpha_EW10,Lưới nhiều tầng,2.515,0.713338,0.615445,0.674687,23,2,45,113,cực tiểu trong khoảng,0,5.702,0.6903784220462915
+var_smoothing_YJ,Lưới nhiều tầng,0.389,0.661973,0.599511,0.663801,31,1,45,76,cực tiểu trong khoảng,1,,
