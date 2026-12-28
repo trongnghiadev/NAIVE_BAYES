@@ -4,7 +4,7 @@ Mã nguồn đề tài **"Ứng dụng các phương pháp tính toán số nh�
 
 Bài toán: phân loại nhị phân có giám sát. Từ các đặc trưng của một bài viết trên Mashable, dự đoán bài đó có đạt từ 1.400 lượt chia sẻ trở lên hay không.
 
-Trạng thái: đã làm sạch và chia dữ liệu, **chưa có kết quả mô hình chính thức**.
+Trạng thái: đã làm sạch, chia và khám phá dữ liệu, đã có mã tiền xử lý; **chưa có kết quả mô hình chính thức**.
 
 ## 1. Dữ liệu
 
@@ -45,6 +45,9 @@ Cần Docker (có Docker Compose), không cần GPU. Chạy mọi lệnh trong t
 | Chạy kiểm tra | `docker compose run --rm lab pytest tests/ -q` |
 | Làm sạch, lập từ điển dữ liệu | `docker compose run --rm lab python src/data.py` |
 | Sinh lại file chia, đối chiếu SHA-256, thống kê cách chia | `docker compose run --rm lab python src/split.py` |
+| Bảng và hình khám phá dữ liệu | `docker compose run --rm lab python src/eda.py` |
+| Biến đổi số: bảng độ lệch, lambda Yeo-Johnson | `docker compose run --rm lab python src/preprocessing.py` |
+| Rời rạc hóa: K_i thực tế, số chiều FS0/FS1/FS2 | `docker compose run --rm lab python src/discretization.py` |
 | Chạy một file | `docker compose run --rm lab python src/ten_file.py` |
 
 Trong container:
