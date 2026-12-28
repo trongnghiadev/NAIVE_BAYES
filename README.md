@@ -4,7 +4,7 @@ Mã nguồn đề tài **"Ứng dụng các phương pháp tính toán số nh�
 
 Bài toán: phân loại nhị phân có giám sát. Từ các đặc trưng của một bài viết trên Mashable, dự đoán bài đó có đạt từ 1.400 lượt chia sẻ trở lên hay không.
 
-Trạng thái: mới dựng môi trường, **chưa có kết quả chính thức**.
+Trạng thái: đã làm sạch và chia dữ liệu, **chưa có kết quả mô hình chính thức**.
 
 ## 1. Dữ liệu
 
@@ -33,7 +33,7 @@ SHA-256 của bản dùng trong đề tài:
 
 Kiểm tra trên PowerShell: `Get-FileHash ..\OnlineNewsPopularity\OnlineNewsPopularity.csv`
 
-`thuc_nghiem_tham_do/` chỉ để nhóm đối chiếu trong lúc viết mã. Nếu tải repo về máy khác mà không có thư mục này thì tạo nó và đặt vào một file bất kỳ (ví dụ `trong.txt`), để kiểm tra "chỉ đọc" chạy được.
+`thuc_nghiem_tham_do/` chỉ để nhóm đối chiếu trong lúc viết mã. Nếu tải repo về máy khác mà không có thư mục này thì tạo nó và đặt vào một file bất kỳ (ví dụ `trong.txt`), để kiểm tra "chỉ đọc" chạy được. Hai kiểm tra đối chiếu cách chia với bản thăm dò tự bỏ qua (`skipped`) khi không có `chi_so_chia.csv`; cách chia vẫn được kiểm tra bằng SHA-256.
 
 ## 2. Cài đặt và chạy
 
@@ -43,6 +43,8 @@ Cần Docker (có Docker Compose), không cần GPU. Chạy mọi lệnh trong t
 |---|---|
 | Tạo môi trường (và sau mỗi lần sửa `requirements.txt`) | `docker compose build lab` |
 | Chạy kiểm tra | `docker compose run --rm lab pytest tests/ -q` |
+| Làm sạch, lập từ điển dữ liệu | `docker compose run --rm lab python src/data.py` |
+| Sinh lại file chia, đối chiếu SHA-256, thống kê cách chia | `docker compose run --rm lab python src/split.py` |
 | Chạy một file | `docker compose run --rm lab python src/ten_file.py` |
 
 Trong container:
