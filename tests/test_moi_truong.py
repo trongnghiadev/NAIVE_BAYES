@@ -12,9 +12,8 @@ from pathlib import Path
 
 import pytest
 
-GOC_REPO = Path(__file__).resolve().parents[1]
-CSV_GOC = Path("/data/goc/OnlineNewsPopularity.csv")
-SHA256_CSV = "b66d9088632308cc27fa35af847650d174a5a50503987c4e511de94a99d1c218"
+from data import CSV_GOC, GOC_REPO, SHA256_CSV
+
 THU_VIEN_CAN_CO = {
     "numpy", "pandas", "scipy", "scikit-learn", "mpmath", "matplotlib", "pytest",
 }

@@ -1,0 +1,62 @@
+stt,cot,nhom,kieu,nho_nhat,lon_nhat,nho_nhat_sau_lam_sach,lon_nhat_sau_lam_sach,mo_ta
+0,url,Không dùng để dự đoán,chuỗi,,,,,Địa chỉ của bài viết
+1,timedelta,Không dùng để dự đoán,số nguyên,8.0,731.0,8.0,731.0,Số ngày từ lúc đăng bài đến lúc thu thập dữ liệu
+2,n_tokens_title,"Tiêu đề, nội dung, từ khóa",số nguyên,2.0,23.0,2.0,23.0,Số từ trong tiêu đề
+3,n_tokens_content,"Tiêu đề, nội dung, từ khóa",số nguyên,0.0,8474.0,0.0,8474.0,Số từ trong nội dung
+4,n_unique_tokens,"Tiêu đề, nội dung, từ khóa",số thực,0.0,701.0,0.0,0.999999966667,Tỷ lệ từ khác nhau trong nội dung
+5,n_non_stop_words,"Tiêu đề, nội dung, từ khóa",số thực,0.0,1042.0,0.0,0.99999999978,Tỷ lệ từ không phải từ dừng trong nội dung
+6,n_non_stop_unique_tokens,"Tiêu đề, nội dung, từ khóa",số thực,0.0,650.0,0.0,0.999999985507,Tỷ lệ từ khác nhau trong số từ không phải từ dừng
+7,num_hrefs,Liên kết và đa phương tiện,số nguyên,0.0,304.0,0.0,304.0,Số liên kết
+8,num_self_hrefs,Liên kết và đa phương tiện,số nguyên,0.0,116.0,0.0,116.0,Số liên kết tới bài khác của Mashable
+9,num_imgs,Liên kết và đa phương tiện,số nguyên,0.0,128.0,0.0,128.0,Số hình ảnh
+10,num_videos,Liên kết và đa phương tiện,số nguyên,0.0,91.0,0.0,91.0,Số video
+11,average_token_length,"Tiêu đề, nội dung, từ khóa",số thực,0.0,8.04153354633,0.0,8.04153354633,Độ dài trung bình của từ trong nội dung
+12,num_keywords,"Tiêu đề, nội dung, từ khóa",số nguyên,1.0,10.0,1.0,10.0,Số từ khóa trong siêu dữ liệu
+13,data_channel_is_lifestyle,Chủ đề,nhị phân,0.0,1.0,0.0,1.0,Bài thuộc chủ đề Đời sống
+14,data_channel_is_entertainment,Chủ đề,nhị phân,0.0,1.0,0.0,1.0,Bài thuộc chủ đề Giải trí
+15,data_channel_is_bus,Chủ đề,nhị phân,0.0,1.0,0.0,1.0,Bài thuộc chủ đề Kinh doanh
+16,data_channel_is_socmed,Chủ đề,nhị phân,0.0,1.0,0.0,1.0,Bài thuộc chủ đề Mạng xã hội
+17,data_channel_is_tech,Chủ đề,nhị phân,0.0,1.0,0.0,1.0,Bài thuộc chủ đề Công nghệ
+18,data_channel_is_world,Chủ đề,nhị phân,0.0,1.0,0.0,1.0,Bài thuộc chủ đề Thế giới
+19,kw_min_min,Thống kê từ khóa,số nguyên,-1.0,377.0,-1.0,377.0,Từ khóa kém nhất: lượt chia sẻ nhỏ nhất
+20,kw_max_min,Thống kê từ khóa,số thực,0.0,298400.0,0.0,298400.0,Từ khóa kém nhất: lượt chia sẻ lớn nhất
+21,kw_avg_min,Thống kê từ khóa,số thực,-1.0,42827.8571429,-1.0,42827.8571429,Từ khóa kém nhất: lượt chia sẻ trung bình
+22,kw_min_max,Thống kê từ khóa,số nguyên,0.0,843300.0,0.0,843300.0,Từ khóa tốt nhất: lượt chia sẻ nhỏ nhất
+23,kw_max_max,Thống kê từ khóa,số nguyên,0.0,843300.0,0.0,843300.0,Từ khóa tốt nhất: lượt chia sẻ lớn nhất
+24,kw_avg_max,Thống kê từ khóa,số thực,0.0,843300.0,0.0,843300.0,Từ khóa tốt nhất: lượt chia sẻ trung bình
+25,kw_min_avg,Thống kê từ khóa,số thực,-1.0,3613.0398195,-1.0,3613.0398195,Từ khóa trung bình: lượt chia sẻ nhỏ nhất
+26,kw_max_avg,Thống kê từ khóa,số thực,0.0,298400.0,0.0,298400.0,Từ khóa trung bình: lượt chia sẻ lớn nhất
+27,kw_avg_avg,Thống kê từ khóa,số thực,0.0,43567.6599458,0.0,43567.6599458,Từ khóa trung bình: lượt chia sẻ trung bình
+28,self_reference_min_shares,Thống kê bài tham chiếu,số thực,0.0,843300.0,0.0,843300.0,Lượt chia sẻ nhỏ nhất của các bài Mashable được dẫn
+29,self_reference_max_shares,Thống kê bài tham chiếu,số thực,0.0,843300.0,0.0,843300.0,Lượt chia sẻ lớn nhất của các bài Mashable được dẫn
+30,self_reference_avg_sharess,Thống kê bài tham chiếu,số thực,0.0,843300.0,0.0,843300.0,Lượt chia sẻ trung bình của các bài Mashable được dẫn
+31,weekday_is_monday,Ngày đăng và cuối tuần,nhị phân,0.0,1.0,0.0,1.0,Đăng vào Thứ Hai
+32,weekday_is_tuesday,Ngày đăng và cuối tuần,nhị phân,0.0,1.0,0.0,1.0,Đăng vào Thứ Ba
+33,weekday_is_wednesday,Ngày đăng và cuối tuần,nhị phân,0.0,1.0,0.0,1.0,Đăng vào Thứ Tư
+34,weekday_is_thursday,Ngày đăng và cuối tuần,nhị phân,0.0,1.0,0.0,1.0,Đăng vào Thứ Năm
+35,weekday_is_friday,Ngày đăng và cuối tuần,nhị phân,0.0,1.0,0.0,1.0,Đăng vào Thứ Sáu
+36,weekday_is_saturday,Ngày đăng và cuối tuần,nhị phân,0.0,1.0,0.0,1.0,Đăng vào Thứ Bảy
+37,weekday_is_sunday,Ngày đăng và cuối tuần,nhị phân,0.0,1.0,0.0,1.0,Đăng vào Chủ nhật
+38,is_weekend,Ngày đăng và cuối tuần,nhị phân,0.0,1.0,0.0,1.0,Đăng vào cuối tuần
+39,LDA_00,LDA,số thực,0.0,0.926994384393,0.0181819715401,0.926994384393,Mức gần với chủ đề LDA số 0
+40,LDA_01,LDA,số thực,0.0,0.925946986138,0.0181819524559,0.925946986138,Mức gần với chủ đề LDA số 1
+41,LDA_02,LDA,số thực,0.0,0.919999088666,0.0181819190697,0.919999088666,Mức gần với chủ đề LDA số 2
+42,LDA_03,LDA,số thực,0.0,0.926533782685,0.018181994461,0.926533782685,Mức gần với chủ đề LDA số 3
+43,LDA_04,LDA,số thực,0.0,0.927190809258,0.0181822786096,0.927190809258,Mức gần với chủ đề LDA số 4
+44,global_subjectivity,Cảm xúc và tính chủ quan,số thực,0.0,1.0,0.0,1.0,Tính chủ quan của nội dung
+45,global_sentiment_polarity,Cảm xúc và tính chủ quan,số thực,-0.39375,0.727840909091,-0.39375,0.727840909091,Sắc thái cảm xúc của nội dung (âm: tiêu cực)
+46,global_rate_positive_words,Cảm xúc và tính chủ quan,số thực,0.0,0.155487804878,0.0,0.155487804878,Tỷ lệ từ tích cực trong nội dung
+47,global_rate_negative_words,Cảm xúc và tính chủ quan,số thực,0.0,0.184931506849,0.0,0.184931506849,Tỷ lệ từ tiêu cực trong nội dung
+48,rate_positive_words,Cảm xúc và tính chủ quan,số thực,0.0,1.0,0.0,1.0,Tỷ lệ từ tích cực trong số từ không trung tính
+49,rate_negative_words,Cảm xúc và tính chủ quan,số thực,0.0,1.0,0.0,1.0,Tỷ lệ từ tiêu cực trong số từ không trung tính
+50,avg_positive_polarity,Cảm xúc và tính chủ quan,số thực,0.0,1.0,0.0,1.0,Sắc thái trung bình của các từ tích cực
+51,min_positive_polarity,Cảm xúc và tính chủ quan,số thực,0.0,1.0,0.0,1.0,Sắc thái nhỏ nhất của các từ tích cực
+52,max_positive_polarity,Cảm xúc và tính chủ quan,số thực,0.0,1.0,0.0,1.0,Sắc thái lớn nhất của các từ tích cực
+53,avg_negative_polarity,Cảm xúc và tính chủ quan,số thực,-1.0,0.0,-1.0,0.0,Sắc thái trung bình của các từ tiêu cực
+54,min_negative_polarity,Cảm xúc và tính chủ quan,số thực,-1.0,0.0,-1.0,0.0,Sắc thái nhỏ nhất của các từ tiêu cực
+55,max_negative_polarity,Cảm xúc và tính chủ quan,số thực,-1.0,0.0,-1.0,0.0,Sắc thái lớn nhất của các từ tiêu cực
+56,title_subjectivity,Cảm xúc và tính chủ quan,số thực,0.0,1.0,0.0,1.0,Tính chủ quan của tiêu đề
+57,title_sentiment_polarity,Cảm xúc và tính chủ quan,số thực,-1.0,1.0,-1.0,1.0,Sắc thái cảm xúc của tiêu đề
+58,abs_title_subjectivity,Cảm xúc và tính chủ quan,số thực,0.0,0.5,0.0,0.5,Mức chủ quan tuyệt đối của tiêu đề
+59,abs_title_sentiment_polarity,Cảm xúc và tính chủ quan,số thực,0.0,1.0,0.0,1.0,Độ lớn tuyệt đối của sắc thái cảm xúc tiêu đề
+60,shares,Mục tiêu,số nguyên,1.0,843300.0,1.0,843300.0,"Số lượt chia sẻ, dùng để tạo nhãn"

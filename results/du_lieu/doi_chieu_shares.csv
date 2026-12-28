@@ -1,0 +1,13 @@
+bien,so_gia_tri_duong,khong_vuot_max_truoc,trung_shares_bai_truoc,trung_shares_bat_ky
+kw_min_min,16585,16585,16585,16585
+kw_max_min,38825,38825,38714,38714
+kw_avg_min,38730,38730,2924,4077
+kw_min_max,22536,22536,22509,22509
+kw_max_max,39565,39565,39565,39565
+kw_avg_max,39565,39565,146,522
+kw_min_avg,22536,22536,2428,2449
+kw_max_avg,39565,39565,1453,1488
+kw_avg_avg,39565,39565,0,0
+self_reference_min_shares,32470,32409,31684,32272
+self_reference_max_shares,32469,32400,31460,32228
+self_reference_avg_sharess,32470,32409,18520,18938
