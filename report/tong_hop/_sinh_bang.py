@@ -428,6 +428,15 @@ def b_cai_tien_cap():
     return bang("llclll", ["Cặp", "Chỉ số", "Fold tốt hơn", "5 fold", "Theo thời gian", "Cửa sổ 2–5 (khám phá)"], dong)
 
 
+def b_muc_phat():
+    dong, tm = [], "muc_phat_thoi_gian/"
+    for a, b in (("C0", "C1"), ("C0", "C4"), ("C1", "C4")):
+        for c, ten in (("log_loss", "Log Loss"), ("macro_f1", "Macro-F1")):
+            r = [tim(f"{tm}cap_{t}.csv", a=a, b=b, chi_so=c).iloc[0] for t in ("5_fold", "6_khoi", "10_khoi")]
+            dong.append([f"{a} → {b}", ten] + [f"{so(x['hieu'], 4, True)} {ktc(x['duoi'], x['tren'], 4)}" for x in r])
+    return bang("lllll", ["Cặp", "Chỉ số", "5 fold", "Thời gian, 6 khối", "Thời gian, 10 khối"], dong)
+
+
 BANG = {k[2:]: f for k, f in list(globals().items()) if k.startswith("b_")}
 
 # ---------------------------------------------------------------- kiểm số trong lời văn
@@ -510,6 +519,8 @@ def so_loi_van():
         "chủ đề: lệch xác suất, đoán toàn Unpopular": " ".join(f"{so(abs(r['p_trung_binh_M9'] - r['ty_le_popular']))} {so(abs(r['p_trung_binh_M12'] - r['ty_le_popular']))} {pt(1 - r['ty_le_popular'])}" for _, r in kcd.iterrows()),
         "độ tin: phần sai suy ra (%)": " ".join(pt(1 - v) for v in doc("kiem_thu/test/tu_tin.csv")["do_tu_tin_trung_binh"]),
         "cải tiến: cửa sổ 1": " ".join(f"{so(r['log_loss'])} {pt(r['ty_le_popular_hoc'])} {pt(r['ty_le_popular_cham'])} {pt(r['ty_le_doan_popular'])} {ng(r['so_bai_hoc'])}" for m in ("C0", "C1") for r in [tim("cai_tien/thoi_gian_cua_so.csv", cua_so="1", cau_hinh=m).iloc[0]]),
+        "mức phạt: cửa sổ hỏng": " ".join(f"{so(r['roc_auc'])} {so(r['log_loss'])} {pt(r['ty_le_popular_hoc'])} {pt(r['ty_le_popular_cham'])} {ng(r['so_bai_hoc'])}"
+                                          for k, c in ((6, "1"), (10, "1"), (10, "2")) for m in ("C0", "C1", "C4") for r in [tim(f"muc_phat_thoi_gian/cua_so_{k}_khoi.csv", cua_so=c, cau_hinh=m).iloc[0]]),
         "cải tiến: trọng số của tiêu đề": so(o("cai_tien/trong_so_C3.csv", "dac_trung", "tu_trong_tieu_de", "trung_binh"), 2),
         "alpha của M7": ng(khoa_json()["mo_hinh"]["M7"]["alpha"]),
     }

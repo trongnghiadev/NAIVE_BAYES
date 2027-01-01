@@ -29,7 +29,7 @@ Demo: mở `demo/demo.html` bằng trình duyệt, không cần mạng. Trang hi
 
 (*) Tham số được chọn trên chính 5 fold dùng để chấm nên kết quả lạc quan. Tham số của M10 và M10b được chọn bên trong phần học của từng fold.
 
-Cách đọc: `report/10_hon_hop_va_doi_chung.md` (mô hình cơ sở), `report/12_on_dinh_so.md` (Log-Sum-Exp), `report/14_so_sanh_toi_uu.md` (Grid Search, Golden Section, Brent), `report/15_hieu_chinh_xac_suat.md` (hiệu chỉnh), `report/16_nguong_va_nested_cv.md` (ngưỡng, chọn mô hình), `report/17_phan_tich_bo_tro.md` (chọn biến, bỏ nhóm biến nghi ngờ), `report/18_thi_nghiem_mo_rong.md` (Kahan, isotonic, MDLP, PCA), `report/19_kiem_dinh_va_quy_trinh_cham.md` (kiểm định, cách chấm), `report/21_ket_qua_kiem_thu.md` (kết quả kiểm thử), `report/22_phan_tich_ket_qua.md` (phân tích lỗi, trả lời câu hỏi nghiên cứu), `report/24_kiem_tra_tai_lap.md` (chạy lại trên bản tải mới), `report/25_thu_nghiem_cai_tien.md` (thử hai cải tiến sau khi chấm, chỉ dùng tập huấn luyện).
+Cách đọc: `report/10_hon_hop_va_doi_chung.md` (mô hình cơ sở), `report/12_on_dinh_so.md` (Log-Sum-Exp), `report/14_so_sanh_toi_uu.md` (Grid Search, Golden Section, Brent), `report/15_hieu_chinh_xac_suat.md` (hiệu chỉnh), `report/16_nguong_va_nested_cv.md` (ngưỡng, chọn mô hình), `report/17_phan_tich_bo_tro.md` (chọn biến, bỏ nhóm biến nghi ngờ), `report/18_thi_nghiem_mo_rong.md` (Kahan, isotonic, MDLP, PCA), `report/19_kiem_dinh_va_quy_trinh_cham.md` (kiểm định, cách chấm), `report/21_ket_qua_kiem_thu.md` (kết quả kiểm thử), `report/22_phan_tich_ket_qua.md` (phân tích lỗi, trả lời câu hỏi nghiên cứu), `report/24_kiem_tra_tai_lap.md` (chạy lại trên bản tải mới), `report/25_thu_nghiem_cai_tien.md` (thử hai cải tiến sau khi chấm, chỉ dùng tập huấn luyện), `report/26_muc_phat_theo_thoi_gian.md` (chọn mức phạt theo thời gian).
 
 ## 1. Dữ liệu
 
@@ -89,6 +89,7 @@ Cần Docker (có Docker Compose), không cần GPU. Chạy mọi lệnh trong t
 | Chạy khô chương trình chấm, chỉ dùng train (sau lệnh trên) | `docker compose run --rm lab python src/run_final.py --chay-kho` |
 | Thử phần phân tích trên kết quả chạy khô (giữ dự đoán ở `/tmp` của container) | `docker compose run --rm lab sh -c "python src/run_final.py --chay-kho --thu-muc /tmp/kho && python src/run_analysis.py --chay-kho /tmp/kho"` |
 | Thử nghiệm cải tiến sau khi chấm (khoảng 3 phút) | `docker compose run --rm lab python src/run_improvements.py` |
+| Chọn mức phạt theo thời gian (khoảng 1 phút) | `docker compose run --rm lab python src/run_time_penalty.py` |
 | Chạy một file | `docker compose run --rm lab python src/ten_file.py` |
 
 ### Khóa cấu hình và chấm tập kiểm thử

@@ -62,9 +62,9 @@ Không có p-value: dự đoán của các fold dùng phần học chồng nhau,
 ## 3. Nhận xét
 
 - **Không cải tiến nào đạt đủ ba tiêu chí.** Mô hình cuối giữ nguyên.
-- **Trọng số riêng** có lợi rõ trên 5 fold, nhưng hỏng ở cửa sổ thời gian đầu: Log Loss 0,747 so với 0,683. Ở đó mô hình học 5.292 bài cũ nhất, 62,3% là Popular, còn phần chấm chỉ có 47,3%. Từ cửa sổ 2, C1 tốt hơn C0 ở cả bốn cửa sổ. Chưa tách được ảnh hưởng của số bài ít và của thay đổi theo thời gian.
+- **Trọng số riêng** có lợi rõ trên 5 fold, nhưng hỏng ở cửa sổ thời gian đầu: Log Loss 0,747 so với 0,683. Ở đó mô hình học 5.292 bài cũ nhất, 62,3% là Popular, còn phần chấm chỉ có 47,3%. Từ cửa sổ 2, C1 tốt hơn C0 ở cả bốn cửa sổ. `report/26` cho thấy nguyên nhân không phải chỉ do ít dữ liệu, mà gắn với giai đoạn tỷ lệ Popular tụt mạnh.
 - **Từ trong tiêu đề** không có ích. Trọng số học được chỉ khoảng 0,04.
 - Có 14–23 trong 58 trọng số âm, nên không đọc từng trọng số như mức quan trọng. C1 là hồi quy logistic trên điểm của Naive Bayes, không còn là Naive Bayes thuần.
-- **Việc tiếp theo nếu làm:** chọn λ theo thứ tự thời gian, rồi kiểm định trên dữ liệu mới.
+- **Đã làm tiếp:** chọn λ theo thứ tự thời gian, xem `report/26_muc_phat_theo_thoi_gian.md`.
 
 Mã: `src/weighted_nb.py`, `src/run_improvements.py`. Kết quả: `results/cai_tien/`.

@@ -35,10 +35,23 @@ Tiêu chí được ghi và đưa lên kho mã trước khi chạy. Một cải 
 
 \textbf{Trọng số riêng: tốt trên 5 fold, chưa đạt tiêu chí thời gian.} Trên 5 fold, C1 tốt hơn mô hình cuối ở cả hai chỉ số và ở mọi fold, có giá trị trung bình tốt hơn Logistic Regression nhưng vẫn kém Random Forest (Bảng~\ref{tab:caitien}). Theo thời gian, Log Loss gộp lại xấu đi (Bảng~\ref{tab:caitiencap}).
 
-Nguyên nhân nằm ở cửa sổ đầu (Hình~\ref{fig:caitien}): Log Loss của C1 là 0,747, của mô hình cuối là 0,683. Ở đó mô hình chỉ học 5.292 bài cũ nhất, với 62,3\% bài Popular, trong khi phần chấm chỉ có 47,3\%. C1 đoán Popular cho 88,0\% số bài. Logistic Regression và Random Forest cũng kém đi ở cửa sổ này. Từ cửa sổ thứ hai, C1 tốt hơn mô hình cuối ở cả bốn cửa sổ; nhận xét này có sau khi xem kết quả. Thí nghiệm không tách được ảnh hưởng của số bài ít và của thay đổi theo thời gian.
+Nguyên nhân nằm ở cửa sổ đầu (Hình~\ref{fig:caitien}): Log Loss của C1 là 0,747, của mô hình cuối là 0,683. Ở đó mô hình chỉ học 5.292 bài cũ nhất, với 62,3\% bài Popular, trong khi phần chấm chỉ có 47,3\%. C1 đoán Popular cho 88,0\% số bài. Logistic Regression và Random Forest cũng kém đi ở cửa sổ này. Từ cửa sổ thứ hai, C1 tốt hơn mô hình cuối ở cả bốn cửa sổ; nhận xét này có sau khi xem kết quả. Mục cuối của phụ lục tìm hiểu vì sao cửa sổ đầu bị hỏng.
 
 Có từ 14 đến 23 trong 58 trọng số mang dấu âm, tùy fold. Vì các đặc trưng trùng thông tin bù trừ nhau, không nên đọc từng $w_i$ như mức quan trọng. Đây là cái giá về khả năng giải thích.
 
 \textbf{Từ trong tiêu đề: không có ích.} C2 kém mô hình cuối ở cả hai cách chấm. Khi được học trọng số, điểm tiêu đề chỉ nhận trung bình 0,04, tức gần như bị bỏ qua. Thêm điểm này cho Logistic Regression và Random Forest cũng gần như không đổi kết quả trên 5 fold.
 
-\traloi{Trọng số riêng là hướng đáng theo nhất nếu có nhiều dữ liệu, nhưng chưa đủ điều kiện thay mô hình cuối. Muốn dùng cần kiểm định trên dữ liệu mới và chọn $\lambda$ theo thứ tự thời gian. Naive Bayes đơn giản bền hơn khi học từ ít bài cũ.}
+\section*{Chọn mức phạt theo thứ tự thời gian}
+
+Ở C1, $\lambda$ được chọn bằng fold ngẫu nhiên nên không tính đến việc bài sau này khác bài cũ. C4 giống hệt C1 nhưng chọn $\lambda$ bằng cách học bài cũ rồi chấm bài mới hơn, ngay trong phần học. Tiêu chí giữ nguyên và cũng được ghi trước khi chạy. Ngoài sáu khối thời gian như trên, nhóm chấm thêm với mười khối để xem kết luận có phụ thuộc cách cắt hay không.
+
+\begin{table}[H]\centering
+\caption{Hiệu và khoảng tin cậy bootstrap 95\% khi đổi cách chọn mức phạt. Log Loss âm là tốt hơn, Macro-F1 dương là tốt hơn}\label{tab:mucphat}
+\bangso{muc_phat}
+\end{table}
+
+\textbf{Cách này không chữa được lỗi.} C4 vẫn kém mô hình cuối khi chia sáu khối, và gần như không khác C1 (Bảng~\ref{tab:mucphat}). Với mười khối, C1 và C4 lại có Log Loss gộp tốt hơn mô hình cuối, nên kết luận gộp phụ thuộc cách cắt. Cái được duy nhất là mức phạt lớn hơn: trên 5 fold, số trọng số âm giảm từ 14--23 xuống 4--7 mà chỉ số gần như giữ nguyên.
+
+\textbf{Vì sao hỏng.} Nguyên nhân không phải chỉ do ít dữ liệu: với mười khối, ở cửa sổ đầu, C1 học 3.178 bài, ít nhất trong mọi cửa sổ, mà vẫn có Log Loss tốt hơn mô hình cuối (0,630 so với 0,637). Nó hỏng ở cửa sổ thứ hai, trùng với giai đoạn đã hỏng khi chia sáu khối. Ở giai đoạn đó, tỷ lệ Popular tụt từ 60,1\% lúc học xuống 45,4\% lúc chấm. Khi chia sáu khối, AUC của C1 ở cửa sổ hỏng là 0,694, gần bằng 0,698 của mô hình cuối. Như vậy thứ tự các bài gần như không kém đi, còn mức xác suất chung bị đoán quá cao. Mức phạt không sửa được điều này, vì nó không tác động lên $b$ và phần học không có dấu hiệu nào về lần tụt đó. Phân tích này có sau khi xem kết quả.
+
+\traloi{Trọng số riêng cải thiện rõ trên 5 fold nhưng chưa đủ điều kiện thay mô hình cuối, kể cả khi chọn mức phạt theo thời gian. Điểm yếu là khi tỷ lệ Popular thay đổi đột ngột. Hướng hợp lý hơn là cập nhật mức xác suất bằng các bài mới nhất, và cần dữ liệu mới để kiểm định.}
