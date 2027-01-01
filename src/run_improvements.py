@@ -44,7 +44,7 @@ def cau_hinh(td):
             "M13": TAO["M13"], "M13_TD": lambda: DoiChungThemTieuDe(lambda: TienXuLySo("goc"), RungNgauNhien, td)}
 
 
-def bang_cap(d, khoi=None):
+def bang_cap(d, khoi=None, cac_cap=(("chính", CAP_CHINH), ("phụ", CAP_PHU))):
     """Hiệu b - a trên dự đoán gộp và khoảng tin cậy bootstrap 95%; d là {mã: (y, log-odds)}."""
     tp = {}
     for ma, (y, z) in d.items():
@@ -53,7 +53,7 @@ def bang_cap(d, khoi=None):
     b = dict(zip(tp, bootstrap(list(tp.values()), SO_LAN_BOOTSTRAP, np.random.default_rng(SEED), khoi)))
     goc = {ma: chi_so(y, log_p_tu_log_odds(z)) for ma, (y, z) in d.items()}
     dong = []
-    for loai, cap in (("chính", CAP_CHINH), ("phụ", CAP_PHU)):
+    for loai, cap in cac_cap:
         for a, c in cap:
             for cs in ("macro_f1", "log_loss"):
                 duoi, tren = khoang_tin_cay(b[c][cs] - b[a][cs])
@@ -62,7 +62,7 @@ def bang_cap(d, khoi=None):
 
 
 def mot_viec(viec):
-    """Một cấu hình theo một cách chấm. Dữ liệu nằm trong DL, được tiến trình con thừa hưởng khi fork."""
+    """Một cấu hình theo một cách chấm: "5_fold", "thoi_gian" (SO_KHOI khối) hoặc số khối. Dữ liệu nằm trong DL, được tiến trình con thừa hưởng khi fork."""
     ma, cach = viec
     X, y, cac_fold, mo_ta = DL["du_lieu"]
     tao = DL["cau_hinh"][ma]
@@ -71,10 +71,11 @@ def mot_viec(viec):
         k.mo_hinh = k.mo_hinh if ma.startswith("C") else []  # rừng 300 cây quá nặng để chuyển về
         return k
     dong = []
-    for i, (Xh, yh, Xk, yk, mt) in enumerate(cac_cua_so(X, y, mo_ta, SO_KHOI), 1):
-        lp = tao().fit(Xh, yh).log_xac_suat(Xk)
+    for i, (Xh, yh, Xk, yk, mt) in enumerate(cac_cua_so(X, y, mo_ta, SO_KHOI if cach == "thoi_gian" else cach), 1):
+        m = tao().fit(Xh, yh)
+        lp = m.log_xac_suat(Xk)
         dong.append(pd.DataFrame({"cua_so": i, "so_bai_hoc": len(Xh), "ty_le_popular_hoc": yh.mean(), "y": yk.to_numpy(),
-                                  "timedelta": mt["timedelta"].to_numpy(), "z": lp[:, 1] - lp[:, 0]}))
+                                  "timedelta": mt["timedelta"].to_numpy(), "z": lp[:, 1] - lp[:, 0], "lam": getattr(m, "lam_", np.nan)}))
     return pd.concat(dong, ignore_index=True)
 
 

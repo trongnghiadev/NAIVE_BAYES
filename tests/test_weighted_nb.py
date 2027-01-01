@@ -126,3 +126,34 @@ def test_diem_hoc_trong_so_la_ngoai_fold(train, monkeypatch):
     m = wn.NBCaiTien(True, tu, (1e-2,)).fit(X.iloc[:1200], y.iloc[:1200])
     m.log_xac_suat(X.iloc[1200:])
     assert len(thay) == 6
+
+
+# ---------- Chọn lam theo thời gian ----------
+def test_chon_lam_theo_thoi_gian_chi_cham_bai_moi_hon(train, monkeypatch):
+    """Khi chọn lam, bài được chấm luôn mới hơn mọi bài đã học (timedelta nhỏ hơn), và đều thuộc phần học."""
+    X, y = train[0].iloc[:3000], train[1].iloc[:3000]
+    ngay = split.doc_mo_ta_train()["timedelta"]
+    lan, goc = [], wn.NBCaiTien._ngoai_fold
+    goc_ty = wn.NBCaiTien._ty_so
+    monkeypatch.setattr(wn.NBCaiTien, "_ngoai_fold", lambda self, X, y: (lan.append([set(X.index), []]), goc(self, X, y))[1])
+    monkeypatch.setattr(wn.NBCaiTien, "_ty_so", lambda self, nen, X: (lan[-1][1].append(set(X.index)), goc_ty(self, nen, X))[1])
+    m = wn.NBCaiTien(True, luoi=(1e-3, 1e-1), ngay=ngay).fit(X.iloc[:2400], y.iloc[:2400])
+    hoc = set(X.index[:2400])
+    assert len(lan) == wn.SO_KHOI_TRONG and lan[0][0] == hoc  # lần đầu: toàn phần học; sau đó: các khối cũ dần rộng ra
+    cham = set()
+    for cu, goi in lan[1:]:
+        moi = goi[-1]  # lời gọi cuối sau 5 fold trong là khối mới hơn
+        assert cu < hoc and moi < hoc and ngay.loc[list(moi)].max() < ngay.loc[list(cu)].min()
+        assert not cham & moi
+        cham |= moi
+    assert len(goi) == 6 and m.lam_ in (1e-3, 1e-1) and len(m.J_lam_) == 2
+
+
+def test_chon_lam_theo_thoi_gian_khong_nhin_phan_cham(train):
+    X, y = train[0].iloc[:3000], train[1].iloc[:3000]
+    ngay = split.doc_mo_ta_train()["timedelta"]
+    hong = ngay.copy()
+    hong.loc[X.index[2400:]] = -1
+    a, b = (wn.NBCaiTien(True, luoi=(1e-3, 1e-1), ngay=n).fit(X.iloc[:2400], y.iloc[:2400]) for n in (ngay, hong))
+    np.testing.assert_array_equal(a.w_, b.w_)
+    np.testing.assert_array_equal(a.J_lam_, b.J_lam_)
