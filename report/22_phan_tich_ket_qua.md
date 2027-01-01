@@ -136,7 +136,7 @@ Nếu 12 biến `kw_*` và `self_reference_*` không có sẵn trước khi đă
 | H1b: Categorical NB tốt hơn Gaussian NB | Chưa đủ bằng chứng | M3 → M6: +0,0125, p Holm 0,084 |
 | H1c: Mixed NB không kém nhánh đơn tốt nhất | Chưa đủ bằng chứng | Hiệu −0,0018, KTC −0,0087 đến 0,0051; không có biên "không kém" đặt trước |
 | H2: Miền log loại bỏ underflow, lợi ích tăng theo số đặc trưng và khi dùng float32 | Được ủng hộ | float32: M1 underflow 100% số bài, M3 4,1%; Log-Sum-Exp 0% |
-| H3: Golden Section và Brent đạt Log Loss tương đương với ít lần gọi hơn | Được ủng hộ | 27–57 lần gọi so với hơn 1.000 của lưới đặc |
+| H3: Golden Section và Brent đạt Log Loss tương đương với ít lần gọi hơn | Được ủng hộ | 20–57 lần gọi so với hơn 1.000 của lưới đặc (gồm cả hàm mục tiêu của T) |
 | H4a: Temperature Scaling giảm Log Loss ít nhất ngang tối ưu α, không đổi nhãn ở 0,5 | Được ủng hộ | M7 → M10: −0,0096, p Holm 0,0006; không nhãn nào đổi so với M6 |
 | H4b: Ngưỡng tối ưu cải thiện Macro-F1 | Không được ủng hộ | −0,0001, KTC −0,0031 đến 0,0028, p 0,94 |
 
@@ -144,11 +144,11 @@ Nếu 12 biến `kw_*` và `self_reference_*` không có sẵn trước khi đă
 
 **RQ2. Miền log giúp phép tính ổn định, không giúp phân loại tốt hơn trong điều kiện thường.** Ở float64 với 58 đặc trưng, underflow chỉ gặp ở 0,16% số bài của M1. Lợi ích rõ ở float32 và khi có nhiều đặc trưng. Khi tích không bị underflow và không dưới chuẩn, tích trực tiếp còn chính xác hơn Log-Sum-Exp, dù cả hai sai số đều rất nhỏ.
 
-**RQ3. Golden Section và Brent tìm cùng nghiệm với chi phí thấp hơn.** So với lưới đặc, số lần gọi giảm hàng chục lần. So với lưới nhiều tầng, mốc công bằng hơn, mức giảm chỉ là 1,6–2,7 lần. Với bài toán này, thời gian tiết kiệm so với lưới nhiều tầng ước tính dưới một giây. Cả hai phương pháp vẫn cần lưới khảo sát để phát hiện hàm nhiều cực trị và nghiệm suy biến.
+**RQ3. Golden Section và Brent tìm cùng nghiệm với chi phí thấp hơn.** So với lưới đặc, số lần gọi giảm hàng chục lần. So với lưới nhiều tầng, mốc công bằng hơn, mức giảm chỉ là 1,6–2,8 lần. Với bài toán này, thời gian tiết kiệm so với lưới nhiều tầng ước tính dưới một giây. Cả hai phương pháp vẫn cần lưới khảo sát để phát hiện hàm nhiều cực trị và nghiệm suy biến.
 
 **RQ4. Hiệu chỉnh cải thiện rõ chất lượng xác suất; tối ưu ngưỡng thì không.** Temperature Scaling đưa Log Loss của mô hình cuối từ 0,893 xuống 0,629 và ECE từ 0,196 xuống 0,024, không đổi nhãn nào ở ngưỡng 0,5. Ngưỡng tối ưu 0,508 quá gần 0,5 để tạo khác biệt: hai lớp gần cân bằng và xác suất đã được hiệu chỉnh.
 
-**Trả lời chung.** Trong đề tài này, tính toán số có ích nhất cho **chất lượng xác suất** và **độ ổn định của phép tính**, ít có ích cho việc gán nhãn. Phần cải thiện Macro-F1 chủ yếu đến từ cách biểu diễn dữ liệu. Mô hình cuối vẫn kém Random Forest ở cả hai chỉ số, và kém Logistic Regression ở Log Loss.
+**Trả lời chung.** Biến đổi và chia khoảng cải thiện **việc gán nhãn**, hiệu chỉnh cải thiện **chất lượng xác suất**, Log-Sum-Exp giữ **phép tính ổn định**. Tối ưu tham số làm trơn và ngưỡng không cải thiện việc gán nhãn. Mô hình cuối vẫn kém Random Forest ở cả hai chỉ số, và kém Logistic Regression ở Log Loss.
 
 ## 6. Giới hạn
 

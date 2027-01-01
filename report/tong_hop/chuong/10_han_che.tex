@@ -1,0 +1,15 @@
+\chapter{Hạn chế}
+
+\textbf{Về chất lượng mô hình.} ROC-AUC khoảng 0,70 là mức phân biệt thấp. Mô hình có thể giúp sắp thứ tự một danh sách dài, nhưng không đủ tin cậy để quyết định cho từng bài. Random Forest tốt hơn ở cả hai chỉ số chính.
+
+\textbf{Về thời điểm của đặc trưng.} Nhóm chưa xác minh được 12 biến \texttt{kw\_*} và \texttt{self\_reference\_*} có sẵn trước khi đăng hay không. Nếu không có, chất lượng thực tế gần với bản bỏ 12 biến: Macro-F1 0,614 và ROC-AUC 0,661 trên kiểm định chéo.
+
+\textbf{Về cách chọn mô hình.} Việc so Log Loss sau hiệu chỉnh được thêm vào quy tắc sau khi đã xem kết quả trên tập huấn luyện. Tập kiểm tra không bị ảnh hưởng, nhưng quy tắc này không hoàn toàn đặt trước. Lựa chọn 3 khoảng trong chuỗi so sánh chính cũng nằm sát ranh giới; nếu chọn 10 khoảng, cặp Gaussian và Categorical có thể cho kết luận khác.
+
+\textbf{Về kiểm định.} Kết quả chính dựa trên một lần chia ngẫu nhiên. Khoảng tin cậy coi mô hình đã học là cố định. Nó không tính đến việc mô hình sẽ khác nếu học trên những bài khác. Nhiều so sánh trong báo cáo chỉ là mô tả hoặc khám phá, chưa hiệu chỉnh cho nhiều phép thử.
+
+\textbf{Về thời gian.} T1 và T2 không tách biệt hoàn toàn: tham số được chọn trên tập huấn luyện có cả bài mới, và T1 có chung bài với tập kiểm tra.
+
+\textbf{Về phạm vi.} Dữ liệu chỉ gồm một trang tin trong hai năm 2013--2014, với một ngưỡng nhãn là 1.400 lượt chia sẻ. Không có căn cứ để áp dụng kết quả cho trang khác hoặc giai đoạn khác. Các quan hệ tìm được phục vụ dự đoán. Chúng không cho biết thay đổi một đặc điểm, như ngày đăng, có làm bài được chia sẻ nhiều hơn hay không.
+
+\textbf{Về tài liệu.} Một số bài báo và sách có trả phí chỉ được đọc phần tóm tắt hoặc thông tin thư mục, trong đó có bài báo gốc của bộ dữ liệu \cite{fernandes2015}. Với một số tài liệu gốc về phương pháp, như \cite{higham2002,kahan1965,brent1973,platt1999,zadrozny2002}, nhóm chưa đọc được toàn văn. Chúng được dẫn để ghi nguồn gốc của phương pháp; phần mô tả dựa trên kiến thức phổ biến và tài liệu thứ cấp.

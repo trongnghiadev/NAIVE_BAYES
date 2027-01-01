@@ -1,0 +1,13 @@
+\begin{tabular}{l>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{5.9cm}}
+\toprule
+Mã & Giả thuyết & Kết luận & Bằng chứng \\
+\midrule
+H1a & Log1p hoặc Yeo-Johnson tốt hơn chỉ chuẩn hóa & Được ủng hộ & Yeo-Johnson: hiệu +0,0342; $p$ Holm 0,0006. Log1p: +0,0438 (mô tả) \\
+H1b & Categorical NB tốt hơn Gaussian NB & Chưa đủ bằng chứng & M3 → M6: hiệu +0,0125; $p$ Holm 0,084 \\
+H1c & Mixed NB không kém nhánh đơn tốt nhất & Chưa đủ bằng chứng & M6 (10 khoảng) → M11: hiệu −0,0018; $p$ Holm 1; không có biên ``không kém'' đặt trước \\
+H2 & Miền log loại bỏ underflow; lợi ích tăng khi nhiều đặc trưng hoặc dùng float32 & Được ủng hộ & float32: tích bằng 0 ở 100,0\% số bài của M1, 4,1\% của M3; Log-Sum-Exp không có bài nào. Dữ liệu tổng hợp: mốc về 0 quanh 73 đặc trưng (float32) và 525 đặc trưng (float64) \\
+H3 & Golden Section và Brent đạt Log Loss ngang lưới dày với ít lần gọi hơn & Được ủng hộ & 20–57 lần gọi so với hơn 1.000 của lưới đặc và 56–113 của lưới nhiều tầng \\
+H4a & Temperature Scaling giảm Log Loss ít nhất ngang tối ưu $\alpha$, không đổi nhãn ở 0,5 & Được ủng hộ & M7 → M10: hiệu −0,0096; $p$ Holm 0,0006 \\
+H4b & Ngưỡng tối ưu cải thiện Macro-F1 so với 0,5 & Không được ủng hộ & M9: hiệu −0,0001; $p$ Holm 1 \\
+\bottomrule
+\end{tabular}

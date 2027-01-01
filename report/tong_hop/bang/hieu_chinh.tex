@@ -1,0 +1,25 @@
+\begin{tabular}{rllrrrr}
+\toprule
+Số khoảng & $\alpha$ & Hiệu chỉnh & Log Loss & ECE & Macro-F1 & ROC-AUC \\
+\midrule
+3 & 1 & Không & 0,821 & 0,178 & 0,641 & 0,690 \\
+3 & 1 & Temperature & 0,635 & 0,022 & 0,641 & 0,690 \\
+3 & 1 & Platt & 0,634 & 0,013 & 0,638 & 0,690 \\
+3 & 1 & Isotonic & 0,636 & 0,012 & 0,639 & 0,690 \\
+\midrule
+3 & tối ưu & Không & 0,643 & 0,034 & 0,623 & 0,680 \\
+3 & tối ưu & Temperature & 0,641 & 0,026 & 0,623 & 0,680 \\
+3 & tối ưu & Platt & 0,641 & 0,021 & 0,632 & 0,680 \\
+3 & tối ưu & Isotonic & 0,656 & 0,025 & 0,632 & 0,680 \\
+\midrule
+10 & 1 & Không & 0,885 & 0,194 & 0,647 & 0,702 \\
+10 & 1 & Temperature & 0,627 & 0,021 & 0,647 & 0,702 \\
+10 & 1 & Platt & 0,626 & 0,011 & 0,643 & 0,702 \\
+10 & 1 & Isotonic & 0,628 & 0,012 & 0,645 & 0,701 \\
+\midrule
+10 & tối ưu & Không & 0,632 & 0,032 & 0,639 & 0,698 \\
+10 & tối ưu & Temperature & 0,630 & 0,020 & 0,639 & 0,698 \\
+10 & tối ưu & Platt & 0,630 & 0,022 & 0,643 & 0,698 \\
+10 & tối ưu & Isotonic & 0,639 & 0,024 & 0,643 & 0,697 \\
+\bottomrule
+\end{tabular}

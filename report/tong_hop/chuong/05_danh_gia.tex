@@ -1,0 +1,88 @@
+\chapter{Cách đánh giá giải pháp}\label{ch:danhgia}
+
+\section{Nguyên tắc}
+
+Một kết quả chỉ đáng tin khi dữ liệu dùng để chấm không tham gia vào việc chọn mô hình. Đề tài tách ba giai đoạn (Hình~\ref{fig:giaothuc}): chọn trên tập huấn luyện, khóa cấu hình, rồi chấm một lần.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[o/.style={draw,rounded corners=2pt,align=center,font=\small,text width=43mm,minimum height=23mm,inner sep=4pt}, m/.style={-{Latex[length=2mm]},thick}]
+\node[o] (a) {\textbf{1. Chọn}\\31.714 bài huấn luyện\\Kiểm định chéo 5 fold, nested CV};
+\node[o,right=8mm of a] (b) {\textbf{2. Khóa}\\Tham số, mã nguồn và sáu cặp so sánh\\Mã băm và nhãn git};
+\node[o,right=8mm of b] (c) {\textbf{3. Chấm một lần}\\7.929 bài kiểm tra\\rồi hai phép thử theo thời gian};
+\draw[m] (a)--(b);\draw[m] (b)--(c);
+\end{tikzpicture}
+\caption{Ba giai đoạn đánh giá. Không có đường quay lại từ giai đoạn 3}\label{fig:giaothuc}
+\end{figure}
+
+\section{Kiểm định chéo trên tập huấn luyện}
+
+Tập huấn luyện được chia thành 5 fold, giữ tỷ lệ hai lớp. Mỗi lần, bốn fold dùng để học và một fold dùng để chấm; mỗi bài được chấm đúng một lần. Mọi mô hình dùng chung 5 fold này. Con số sau dấu $\pm$ là độ lệch chuẩn giữa các fold. Tiền xử lý, chọn biến, hiệu chỉnh và ngưỡng đều được học lại bên trong phần học của từng fold.
+
+\textbf{Nested CV.} Việc chọn mô hình cuối gồm nhiều quyết định: số khoảng, loại mô hình, $T$ và $\tau$. Để ước lượng chất lượng của \emph{toàn bộ quy trình chọn}, quy trình đó được chạy lại bên trong phần học của mỗi fold ngoài, với 3 fold trong. Fold ngoài chỉ dùng để chấm.
+
+\section{Quy tắc chọn}\label{sec:quytac}
+
+Khi có nhiều cấu hình, một quy tắc chung được áp dụng:
+\begin{enumerate}\setlength\itemsep{1pt}
+\item Tìm cấu hình có Macro-F1 trung bình cao nhất; gọi $s$ là độ lệch chuẩn giữa các fold của nó.
+\item Giữ lại các cấu hình kém không quá $s$.
+\item Trong số đó, lấy cấu hình có Log Loss thấp nhất.
+\end{enumerate}
+Quy tắc được viết trước khi chạy tám cấu hình Categorical, nhưng có hai điểm cần nói rõ. Thứ nhất, hai trong tám cấu hình đã được chạy thử ở giai đoạn thăm dò. Thứ hai, với mô hình cuối, Log Loss được so \emph{sau khi hiệu chỉnh}. Chi tiết này được thêm vào \textbf{sau khi đã xem kết quả trên tập huấn luyện}. Nested CV không loại bỏ được ảnh hưởng của việc đó; chỉ tập kiểm tra mới làm được.
+
+Danh sách mười ứng viên cho mô hình cuối được cố định trước khi chạy nested CV: Gaussian NB với Yeo-Johnson, tám cấu hình Categorical và NB hỗn hợp, tất cả kèm Temperature Scaling.
+
+\section{Các chỉ số}
+
+\begin{table}[H]\centering\small
+\caption{Các chỉ số đánh giá}\label{tab:chiso}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{9.6cm}l}
+\toprule
+Chỉ số & Ý nghĩa & Tốt khi\\
+\midrule
+Accuracy & Tỷ lệ bài đoán đúng nhãn & cao\\
+Macro-F1 & Trung bình F1 của hai lớp; F1 kết hợp độ chính xác và tỷ lệ tìm được. Hai lớp được coi trọng như nhau & cao\\
+ROC-AUC & Khả năng xếp bài Popular cao hơn bài Unpopular; 0,5 là đoán ngẫu nhiên & cao\\
+Log Loss & Phạt theo log của xác suất gán cho lớp đúng; phạt rất nặng khi tự tin mà sai & thấp\\
+Brier & Trung bình bình phương sai lệch giữa xác suất và nhãn & thấp\\
+ECE & Chia các bài vào 10 khoảng xác suất đều nhau, lấy trung bình độ lệch giữa xác suất đoán và tỷ lệ thật, có trọng số theo số bài & thấp\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ba chỉ số đầu đánh giá nhãn và thứ hạng, ba chỉ số sau đánh giá xác suất. \textbf{Chỉ số chính} là Macro-F1 cho nhãn và Log Loss cho xác suất. Log Loss được tính thẳng từ miền log nên không phải chặn xác suất ở mức tùy chọn.
+
+Mốc quan trọng của Log Loss là 0,691. Đó là giá trị của M0b, mô hình bỏ qua mọi đặc trưng và luôn đưa ra tỷ lệ Popular chung. Mô hình có Log Loss cao hơn mốc này cho xác suất \emph{tệ hơn cả không dùng đặc trưng}, dù nhãn của nó có thể vẫn tốt.
+
+\section{Khóa cấu hình}\label{sec:khoa}
+
+Sau khi chọn xong, mọi tham số được chương trình sinh ra một tệp duy nhất (Phụ lục~\ref{ch:thamso}). Mã nguồn, cấu hình và tệp môi trường được ghi mã băm SHA-256, và kho mã được gắn nhãn \texttt{khoa-cau-hinh}. Chương trình chấm từ chối chạy nếu thiếu nhãn, nếu mã nguồn đã đổi, hoặc nếu phần đó đã được chấm. Dự đoán của từng bài được ghi ra tệp trước khi tính chỉ số. Nhật ký chấm cho thấy ba phần (tập kiểm tra, T1, T2) đều chạy một lần, không lỗi và không chạy lại.
+
+Các biện pháp này chống nhầm lẫn, không chống cố ý gian lận. Bằng chứng đối chiếu được là lịch sử git: nhãn khóa có trước kết quả chấm.
+
+\section{Kiểm định thống kê}\label{sec:kiemdinh}
+
+Sáu cặp so sánh được chỉ định trước khi chấm, mỗi cặp ứng với một bước của giải pháp:
+\begin{enumerate}\setlength\itemsep{1pt}
+\item M1b và M3: thêm Yeo-Johnson (Macro-F1).
+\item M3 và M6 với 3 khoảng: thay Gaussian bằng Categorical (Macro-F1).
+\item M6 với 10 khoảng và M11: thay Categorical bằng hỗn hợp (Macro-F1).
+\item M6 và M7: tối ưu $\alpha$ (Log Loss).
+\item M7 và M10: thay tối ưu $\alpha$ bằng Temperature Scaling (Log Loss).
+\item M9 ở ngưỡng 0,5 và M9 ở ngưỡng $\tau$ (Macro-F1).
+\end{enumerate}
+
+Mỗi cặp dùng \textbf{kiểm định hoán vị theo cặp}. Nếu hai mô hình tương đương, việc đổi chỗ ngẫu nhiên hai dự đoán của cùng một bài không làm hiệu chỉ số thay đổi một cách hệ thống. Lặp lại 10.000 lần, ta đếm số lần $b$ mà hiệu có giá trị tuyệt đối lớn bằng hoặc hơn hiệu quan sát được, rồi tính $p = (1+b)/(1+10.000)$. Giá trị nhỏ nhất có thể là $1/10.001$. Sáu giá trị $p$ được hiệu chỉnh bằng phương pháp Holm \cite{holm1979}: xếp $p$ tăng dần, nhân lần lượt với 6, 5, \dots, 1, lấy giá trị lớn nhất tính đến từng vị trí và chặn ở 1. Hai mô hình được coi là khác nhau khi $p$ sau hiệu chỉnh không quá 0,05. Trước khi dùng, kiểm định được thử trên 2.000 tập giả có hai mô hình ngang nhau. Tỷ lệ kết luận sai là 5,65\% và 5,90\%, chưa thấy lệch đáng kể so với mức 5\%.
+
+Khoảng tin cậy 95\% (KTC) lấy từ 1.000 lần lấy mẫu lại (bootstrap). Khoảng này được báo cáo riêng, không hiệu chỉnh cho nhiều so sánh. Mọi so sánh ngoài sáu cặp chỉ có tính \textbf{mô tả}. Những phân tích nghĩ ra sau khi xem kết quả kiểm tra được ghi là \textbf{khám phá}.
+
+\section{Hai phép thử theo thời gian}\label{sec:thoigian}
+
+Trong thực tế, mô hình học từ bài cũ và dùng cho bài mới. Hai phép thử mô phỏng điều này:
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{T1}: phần bài cũ được chia thành sáu khối liên tiếp theo ngày. Mô hình học khối đầu rồi chấm khối thứ hai, học hai khối đầu rồi chấm khối thứ ba, và cứ thế. Có năm cửa sổ với tổng cộng 26.437 bài được chấm. Số chính là chỉ số gộp của cả năm.
+\item \textbf{T2}: học trên toàn bộ 31.692 bài cũ, chấm trên 7.951 bài mới.
+\end{itemize}
+Mô hình được học lại nhưng $\alpha$, $T$ và $\tau$ giữ nguyên giá trị đã khóa. Bootstrap ở đây lấy lại theo từng ngày đăng, vì các bài cùng ngày có thể giống nhau.
+
+\traloi{Tập kiểm tra chỉ trả lời câu hỏi đã đặt ra trước: các bước của giải pháp có ích hay không. Nó không được dùng để sửa giải pháp.}

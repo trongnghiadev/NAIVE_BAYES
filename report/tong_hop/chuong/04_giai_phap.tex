@@ -1,0 +1,124 @@
+\chapter{Giải pháp}\label{ch:giaiphap}
+
+\section{Tổng quan}
+
+Giải pháp là một quy trình gồm năm bước (Hình~\ref{fig:quytrinh}). Hai bước đầu quyết định khả năng phân biệt hai lớp. Bước thứ ba bảo đảm phép tính đúng. Hai bước cuối sửa xác suất và chọn ngưỡng.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm,
+ o/.style={draw,rounded corners=2pt,align=center,font=\small,minimum height=14mm,text width=24.5mm,inner sep=3pt},
+ v/.style={font=\footnotesize,align=center,text width=27mm}, m/.style={-{Latex[length=2mm]},thick}]
+\node[o] (a) {\textbf{1. Biến đổi}\\58 đặc trưng};
+\node[o,right=of a] (b) {\textbf{2. Naive Bayes}\\điểm log từng lớp};
+\node[o,right=of b] (c) {\textbf{3. Log-Sum-Exp}\\xác suất};
+\node[o,right=of c] (d) {\textbf{4. Hiệu chỉnh}\\xác suất sát thực tế};
+\node[o,right=of d] (e) {\textbf{5. Ngưỡng}\\nhãn};
+\draw[m] (a)--(b);\draw[m] (b)--(c);\draw[m] (c)--(d);\draw[m] (d)--(e);
+\node[v,below=3mm of a] {Yeo-Johnson, Log1p hoặc chia khoảng};
+\node[v,below=3mm of b] {Gaussian, Categorical, hỗn hợp};
+\node[v,below=3mm of c] {trừ điểm lớn nhất trước khi lấy mũ};
+\node[v,below=3mm of d] {Temperature, Platt, isotonic};
+\node[v,below=3mm of e] {0,5 hoặc $\tau$ tối ưu Macro-F1};
+\end{tikzpicture}
+\caption{Năm bước của giải pháp. Dòng dưới là các lựa chọn được so sánh}\label{fig:quytrinh}
+\end{figure}
+
+Để biết từng bước đóng góp bao nhiêu, các mô hình được xếp thành chuỗi, mỗi mô hình chỉ khác mô hình trước ở một điểm. Bảng~\ref{tab:mohinh} liệt kê mã của chúng. Các chương sau luôn ghi kèm tên để người đọc không phải nhớ mã.
+
+\begin{table}[H]\centering\small
+\caption{Các mô hình trong đề tài}\label{tab:mohinh}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{12cm}}
+\toprule
+Mã & Mô tả\\
+\midrule
+M0, M0b & Mốc thấp nhất. M0 luôn đoán lớp đông hơn; M0b gán cho mọi bài cùng một xác suất, bằng tỷ lệ Popular\\
+M1, M1b & Gaussian NB trên dữ liệu gốc (M1) và dữ liệu chuẩn hóa (M1b)\\
+M2, M3 & Gaussian NB sau Log1p (M2) và sau Yeo-Johnson (M3); cả hai đều có chuẩn hóa\\
+M4 & M3 với tham số làm trơn phương sai được tối ưu\\
+M5, M6 & Categorical NB, chia đều độ rộng (M5) và chia đều tần suất (M6). Nếu không ghi số khoảng, M5 có 10 khoảng, M6 có 3 khoảng\\
+M7, M8 & M6 với $\alpha$ tối ưu (M7); M7 chỉ dùng 30 biến (M8)\\
+M10, M10b, M10c & M6 cộng hiệu chỉnh bằng Temperature, Platt, isotonic\\
+M11 & NB hỗn hợp: một phần biến dùng Gaussian, phần còn lại dùng Categorical\\
+\textbf{M9} & \textbf{Mô hình cuối}: M6 với 10 khoảng, Temperature Scaling và ngưỡng $\tau$\\
+M12, M13 & Đối chứng: Logistic Regression và Random Forest\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Ba dạng Naive Bayes}
+
+\subsection{Gaussian}
+Điểm log của lớp $c$ là
+\[
+s_c=\log P(c)-\frac12\sum_{i}\left[\log\!\big(2\pi\hat\sigma_{ic}^2\big)+\frac{(x_i-\mu_{ic})^2}{\hat\sigma_{ic}^2}\right],\qquad \hat\sigma_{ic}^2=\sigma_{ic}^2+\varepsilon .
+\]
+$\mu_{ic}$ và $\sigma^2_{ic}$ là trung bình và phương sai của biến $i$ trong lớp $c$. Lượng cộng thêm $\varepsilon=s\cdot\max_i\operatorname{Var}(X_i)$ tránh chia cho số quá nhỏ. Tham số $s$ (\texttt{var\_smoothing}) mặc định là $10^{-9}$.
+
+Công thức này lộ ra một điểm yếu khi không chuẩn hóa: $\varepsilon$ phụ thuộc biến có thang lớn nhất. Trên dữ liệu gốc, biến đó có giá trị hàng trăm nghìn, nên $\varepsilon$ lớn hơn phương sai của 43 trong 58 biến và làm các biến này gần như mất tác dụng.
+
+\subsection{Categorical}
+Sau khi chia khoảng, xác suất của khoảng $v$ là tần suất có làm trơn:
+\[
+P(x_i=v\mid c)=\frac{N_{icv}+\alpha}{N_c+\alpha K_i}.
+\]
+$N_{icv}$ là số bài lớp $c$ rơi vào khoảng $v$, $N_c$ là số bài lớp $c$, $K_i$ là số khoảng thực tế. Tham số $\alpha$ mặc định bằng 1. Nếu không làm trơn ($\alpha=0$), một khoảng không có bài nào sẽ cho xác suất 0 và xóa bỏ bằng chứng của mọi biến khác. $\alpha$ càng lớn, các xác suất càng gần nhau và mô hình càng bớt tự tin.
+
+\subsection{Hỗn hợp}
+Một biến số dùng phân phối chuẩn khi giá trị phổ biến nhất của nó chiếm dưới 5\% số bài trong phần học; ngược lại dùng Categorical. Biến nhị phân luôn dùng Categorical. Quy tắc này chọn 20 biến Gaussian (xử lý như M3) và 38 biến Categorical (xử lý như M6 với 10 khoảng), giống nhau ở cả 5 fold. Điểm log của hai nhóm được cộng lại, trong đó xác suất tiên nghiệm chỉ tính một lần.
+
+\section{Tính xác suất ổn định bằng Log-Sum-Exp}\label{sec:lse}
+
+Nhân trực tiếp 59 thừa số có thể cho kết quả nhỏ hơn mức máy tính biểu diễn được. Trong thang log, tích bị làm tròn về 0 khi log của nó xuống dưới khoảng $-745{,}1$ với float64 và $-104{,}0$ với float32. Nếu cả hai lớp đều về 0, phép chia chuẩn hóa thành $0/0$ và không có kết quả.
+
+Cách khắc phục là cộng log thay cho nhân, rồi trừ điểm lớn nhất trước khi lấy hàm mũ:
+\[
+m=\max_c s_c,\qquad \log P(c\mid x)=(s_c-m)-\log\sum_{k}e^{\,s_k-m}.
+\]
+Số hạng lớn nhất luôn bằng $e^0=1$. Với hai lớp, tổng luôn nằm giữa 1 và 2, nên không thể tràn số hay bằng 0.
+
+\textbf{Ví dụ.} Cho $s=(-1000;\,-1001)$. Tính thẳng $e^{-1000}$ được 0, nên kết quả là $0/0$. Với phép trừ, $m=-1000$ và tổng bằng $1+e^{-1}=1{,}367879$. Log của tổng này là 0,313262. Xác suất hai lớp là $e^{-0{,}313262}=0{,}731059$ và 0,268941.
+
+Cách này không đổi mô hình và không làm xác suất đúng hơn về mặt thống kê. Nó chỉ bảo đảm máy tính trả về đúng giá trị mà mô hình định nghĩa.
+
+\section{Tìm tham số bằng tối ưu một chiều}\label{sec:toiuu}
+
+Ba tham số cần tìm là $\alpha$, $s$ và nhiệt độ $T$ (mục~\ref{sec:hieuchinh}). Chúng trải qua nhiều bậc độ lớn, nên được tìm trên thang $t=\log_{10}$. Hàm mục tiêu $J(t)$ là Log Loss trung bình của 5 fold. Mỗi lần tính $J$ phải chấm lại mô hình, do đó chi phí được đo bằng \textbf{số lần gọi hàm}.
+
+\textbf{Golden Section Search.} Khoảng $[a;b]$ được chia bởi hai điểm $c<d$ theo tỷ lệ vàng $g=(\sqrt5-1)/2\approx0{,}618$. Nếu $J(c)<J(d)$ thì giữ $[a;d]$, ngược lại giữ $[c;b]$. Nhờ tính chất $g^2=1-g$, một trong hai điểm cũ dùng lại được, nên mỗi bước chỉ tốn một lần gọi hàm và khoảng co còn 0,618 lần. Với khoảng dài 1 và dung sai $10^{-3}$, phương pháp luôn cần 17 lần gọi.
+
+\textbf{Brent.} Phương pháp dựng một parabol qua ba điểm tốt nhất rồi thử nhảy tới đỉnh của nó. Nếu bước nhảy ra ngoài khoảng hoặc không đủ ngắn, phương pháp quay về bước tỷ lệ vàng. Gần cực tiểu của hàm trơn, parabol khớp tốt nên hội tụ nhanh hơn. Đây là phương pháp Brent để \emph{tìm cực tiểu}, khác với phương pháp cùng tên để tìm nghiệm phương trình.
+
+\textbf{Khảo sát trước khi tinh chỉnh.} Hai phương pháp trên chỉ thấy một khoảng, không biết hàm có nhiều đáy hay không. Vì vậy quy trình gồm bốn bước:
+\begin{enumerate}\setlength\itemsep{1pt}
+\item Tính $J$ trên lưới thưa, bước 0,5, của toàn miền.
+\item Ghi lại mọi khoảng có cực tiểu bên trong lưới.
+\item Nếu điểm thấp nhất nằm ở đầu miền thì mở rộng miền đúng một lần.
+\item Tinh chỉnh từng khoảng, rồi loại nghiệm ở biên và nghiệm \emph{suy biến}, tức nghiệm mà mô hình chỉ đoán một lớp.
+\end{enumerate}
+Chi phí của lưới thưa luôn được cộng vào tổng số lần gọi.
+
+Golden Section, Brent và Log-Sum-Exp do nhóm tự viết rồi đối chiếu với SciPy. Trên 13 bài toán thử với bốn mức dung sai, Brent tự viết dùng cùng số lần gọi hàm với bản của SciPy.
+
+\section{Hiệu chỉnh xác suất}\label{sec:hieuchinh}
+
+Với hai lớp, xác suất phụ thuộc \emph{log-odds} $z=s_1-s_0$: $P(1\mid x)=\operatorname{sigmoid}(z)$. Hiệu chỉnh giữ nguyên mô hình và chỉ biến đổi $z$.
+
+\textbf{Temperature Scaling} chia $z$ cho một số $T>0$:
+\[
+p_T=\operatorname{sigmoid}(z/T),\qquad J(T)=\frac1n\sum_{k=1}^{n}\Big[\log\!\big(1+e^{z_k/T}\big)-y_k z_k/T\Big].
+\]
+$T>1$ kéo xác suất về gần 50\%, phù hợp với mô hình quá tự tin. Cách này có hai tính chất quan trọng:
+\begin{itemize}\setlength\itemsep{1pt}
+\item Chia cho số dương không đổi dấu và không đổi thứ tự của $z$. Nhãn ở ngưỡng 0,5 và ROC-AUC vì vậy \textbf{giữ nguyên tuyệt đối}.
+\item $J$ là hàm lồi theo $1/T$, nên chỉ có một đáy và Brent tìm được ngay mà không cần lưới khảo sát.
+\end{itemize}
+
+\textbf{Platt scaling} dùng $\operatorname{sigmoid}(Az+B)$. Tham số $B$ dời được cả ngưỡng nên nhãn có thể đổi. \textbf{Isotonic regression} dùng hàm bậc thang không giảm.
+
+Nếu học $T$ trên chính các bài mô hình đã học, $z$ sẽ đẹp hơn thực tế. Vì vậy $T$ luôn được ước lượng trên \emph{dự đoán ngoài fold}: mỗi bài nhận $z$ từ một mô hình không thấy bài đó.
+
+\section{Chọn ngưỡng quyết định}\label{sec:nguong}
+
+Mặc định, bài được đoán là Popular khi xác suất từ 0,5 trở lên. Có thể thay 0,5 bằng ngưỡng $\tau$ cho Macro-F1 cao nhất. Macro-F1 theo $\tau$ là hàm bậc thang với rất nhiều đỉnh nhỏ, nên Golden Section và Brent không phù hợp. Thay vào đó, các xác suất được sắp xếp rồi mọi vị trí cắt được xét đúng một lần. Chi phí chính là phép sắp xếp, và kết quả là tối ưu thật sự trên dữ liệu đang xét.
+
+\traloi{Mô hình cuối (M9) gồm: chia đều tần suất với 10 khoảng, Categorical NB với $\alpha=1$, Log-Sum-Exp, Temperature Scaling với $T=3{,}817$ và ngưỡng $\tau=0{,}508$. Chương~\ref{ch:train} giải thích vì sao chọn các giá trị này.}

@@ -1,0 +1,16 @@
+\begin{tabular}{lrrlrr}
+\toprule
+Ứng viên (đã hiệu chỉnh) & Macro-F1 & Log Loss & Trong dung sai & Tăng nhờ $\tau$ & Số fold tăng \\
+\midrule
+Gaussian, Yeo-Johnson & 0,6185 & 0,6473 & không & +0,0196 & 5/5 \\
+Categorical, độ rộng, 3 khoảng & 0,6228 & 0,6455 & không & +0,0005 & 3/5 \\
+Categorical, độ rộng, 5 khoảng & 0,6251 & 0,6433 & không & 0,0000 & 3/5 \\
+Categorical, độ rộng, 7 khoảng & 0,6248 & 0,6438 & không & +0,0004 & 3/5 \\
+Categorical, độ rộng, 10 khoảng & 0,6321 & 0,6418 & không & −0,0016 & 1/5 \\
+Categorical, tần suất, 3 khoảng & 0,6405 & 0,6350 & có & −0,0016 & 1/5 \\
+Categorical, tần suất, 5 khoảng & 0,6431 & 0,6308 & có & −0,0009 & 1/5 \\
+Categorical, tần suất, 7 khoảng & 0,6448 & 0,6312 & có & +0,0006 & 3/5 \\
+\textbf{Categorical, tần suất, 10 khoảng} & 0,6467 & 0,6275 & có & +0,0010 & 4/5 \\
+Mixed NB & 0,6466 & 0,6354 & có & −0,0007 & 1/5 \\
+\bottomrule
+\end{tabular}

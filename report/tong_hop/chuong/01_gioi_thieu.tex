@@ -1,0 +1,68 @@
+\chapter{Giới thiệu}
+
+\section{Bài toán}
+
+Một trang tin đăng nhiều bài mỗi ngày, nhưng chỉ một phần được chia sẻ rộng rãi. Nếu ước lượng được khả năng đó từ các đặc điểm của bài viết, biên tập viên có thêm một căn cứ khi chọn tiêu đề, chủ đề hoặc thời điểm đăng. Đề tài xét bài toán này trên bộ dữ liệu Online News Popularity \cite{uci2015}, gồm các bài đăng trên trang Mashable.
+
+Bài toán được phát biểu như sau. Mỗi bài viết được mô tả bằng 58 con số, ví dụ số từ, số ảnh, chủ đề, ngày đăng và sắc thái tình cảm của văn bản. Nhãn $y=1$ (\emph{Popular}) khi bài có từ 1.400 lượt chia sẻ trở lên, ngược lại $y=0$ (\emph{Unpopular}). Mô hình học từ các bài đã có nhãn, sau đó với một bài mới phải trả về hai thứ:
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{nhãn} đoán, Popular hoặc Unpopular;
+\item \textbf{xác suất} bài đó là Popular, ví dụ 70\%.
+\end{itemize}
+Hai thứ này cần đánh giá riêng. Một mô hình có thể gán nhãn khá đúng nhưng đưa ra xác suất sai lệch nhiều, chẳng hạn nói 99\% cho những bài chỉ đúng 73\%. Đó chính là tình trạng thường gặp ở Naive Bayes.
+
+\section{Vì sao chọn Naive Bayes và tính toán số}
+
+Naive Bayes là mô hình xác suất đơn giản: giả định các đặc trưng độc lập với nhau khi đã biết lớp, rồi nhân xác suất của từng đặc trưng. Mô hình học rất nhanh và mỗi đặc trưng đóng góp một số hạng riêng vào kết quả, nên dễ giải thích. Trên dữ liệu này có ba khó khăn, và mỗi khó khăn dẫn tới một nhóm phương pháp tính toán số (Bảng~\ref{tab:khokhan}).
+
+\begin{table}[H]\centering\small
+\caption{Ba khó khăn của Naive Bayes trên dữ liệu này và cách xử lý trong đề tài}\label{tab:khokhan}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}p{5cm}}
+\toprule
+Khó khăn & Hậu quả & Cách xử lý\\
+\midrule
+Phân phối rất lệch, nhiều giá trị lặp & Giả định phân phối chuẩn không đúng & Yeo-Johnson; chia biến thành khoảng; kết hợp hai cách\\
+\addlinespace
+Tích của nhiều xác suất nhỏ & Máy tính làm tròn tích về 0, không so sánh được hai lớp & Tính trong miền log bằng Log-Sum-Exp\\
+\addlinespace
+Đặc trưng phụ thuộc nhau, tham số mặc định chưa phù hợp & Xác suất quá tự tin & Tối ưu tham số một chiều; hiệu chỉnh xác suất; tối ưu ngưỡng\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Mục tiêu}
+
+\begin{enumerate}\setlength\itemsep{1pt}
+\item Xây dựng ba dạng Naive Bayes (Gaussian, Categorical, hỗn hợp) trên cùng một cách đánh giá.
+\item Cài đặt phép tính xác suất ổn định và đo mức cần thiết của nó.
+\item Tìm tham số bằng phương pháp tối ưu một chiều, so chi phí với tìm kiếm trên lưới.
+\item Hiệu chỉnh xác suất, chọn ngưỡng quyết định, rồi \textbf{kiểm chứng toàn bộ giải pháp trên tập kiểm tra chưa dùng đến khi chọn mô hình}.
+\item Phân tích lỗi, độ bền theo thời gian và ảnh hưởng của những biến có thể không biết được trước khi đăng.
+\end{enumerate}
+
+\section{Câu hỏi và giả thuyết nghiên cứu}
+
+Các giả thuyết trong Bảng~\ref{tab:rq} được viết trước khi chạy thí nghiệm chính thức. NB là viết tắt của Naive Bayes. Các phương pháp được giải thích ở Chương~\ref{ch:coso} và Chương~\ref{ch:giaiphap}.
+
+\begin{table}[H]\centering\small
+\caption{Câu hỏi và giả thuyết nghiên cứu}\label{tab:rq}
+\begin{tabular}{>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{8.6cm}}
+\toprule
+Câu hỏi & Giả thuyết\\
+\midrule
+\textbf{RQ1.} Biến đổi phân phối và kết hợp Gaussian với Categorical có giúp phân loại tốt hơn không? & H1a: Log1p hoặc Yeo-Johnson tốt hơn chỉ chuẩn hóa. H1b: Categorical NB tốt hơn Gaussian NB. H1c: NB hỗn hợp không kém nhánh đơn tốt nhất.\\
+\addlinespace
+\textbf{RQ2.} Tính trong miền log giúp ổn định số đến mức nào? & H2: Miền log loại bỏ hiện tượng tích về 0; lợi ích tăng theo số đặc trưng và khi dùng số 32 bit thay cho 64 bit.\\
+\addlinespace
+\textbf{RQ3.} Golden Section và Brent có tìm được tham số tốt như lưới dày với chi phí thấp hơn không? & H3: Đạt Log Loss tương đương với ít lần gọi hàm hơn, đã tính cả bước khảo sát ban đầu.\\
+\addlinespace
+\textbf{RQ4.} Hiệu chỉnh xác suất và tối ưu ngưỡng có ích trên tập kiểm tra không? & H4a: Temperature Scaling giảm Log Loss ít nhất ngang tối ưu tham số làm trơn, không đổi nhãn ở ngưỡng 0,5. H4b: Ngưỡng tối ưu cho Macro-F1 cao hơn ngưỡng 0,5.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Phạm vi và bố cục}
+
+Đề tài chỉ phân loại hai lớp, không dự đoán số lượt chia sẻ cụ thể. Nội dung bài viết không có trong dữ liệu nên không được phân tích. Logistic Regression và Random Forest là hai mô hình \emph{đối chứng}: chúng cho biết Naive Bayes đứng ở đâu, không phải đối tượng tối ưu.
+
+Chương~\ref{ch:coso} trình bày cơ sở lý thuyết. Chương~\ref{ch:dulieu} mô tả dữ liệu và tiền xử lý. \textbf{Giải pháp} nằm ở Chương~\ref{ch:giaiphap}, \textbf{cách đánh giá} ở Chương~\ref{ch:danhgia}. Chương~\ref{ch:train} ghi kết quả trên tập huấn luyện, dùng để chọn mô hình. \textbf{Kết quả trên tập kiểm tra} nằm ở Chương~\ref{ch:test}, phân tích lỗi ở Chương~\ref{ch:loi}. Ba chương cuối trả lời các câu hỏi, nêu hạn chế và kết luận.

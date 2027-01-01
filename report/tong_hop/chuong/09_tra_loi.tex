@@ -1,0 +1,29 @@
+\chapter{Trả lời câu hỏi nghiên cứu}\label{ch:traloi}
+
+\begin{table}[H]\centering
+\caption{Tình trạng của các giả thuyết. Hiệu đo trên tập kiểm tra, trừ H3 đo trên tập huấn luyện và H2 đo trên tập huấn luyện cùng dữ liệu tổng hợp}\label{tab:giathuyet}
+\bangso{gia_thuyet}
+\end{table}
+
+\section*{RQ1. Biến đổi phân phối và kết hợp hai nhánh}
+Biến đổi phân phối có ích: Yeo-Johnson tăng Macro-F1 0,0342 so với chỉ chuẩn hóa. Phép biến đổi phức tạp hơn không phải lúc nào cũng hơn: trên tập kiểm tra, Log1p cho Macro-F1 cao hơn Yeo-Johnson 0,010 (khám phá), dù ROC-AUC thấp hơn.
+
+Categorical 3 khoảng có Macro-F1 cao hơn Gaussian nhưng chưa đủ bằng chứng sau hiệu chỉnh Holm. Kết hợp hai nhánh không cho thấy lợi ích. Giả thuyết H1c nói mô hình hỗn hợp ``không kém'' nhánh đơn. Để xác nhận điều này cần một mức chênh chấp nhận được đặt ra từ trước, mà đề tài không có, nên câu trả lời là chưa đủ bằng chứng.
+
+\section*{RQ2. Tính trong miền log}
+Miền log loại bỏ hoàn toàn underflow. Với 58 đặc trưng và float64, lợi ích này nhỏ vì underflow hiếm. Lợi ích rõ khi dùng float32 hoặc khi có nhiều đặc trưng. Miền log không làm mô hình phân loại tốt hơn, và cũng không giảm sai số làm tròn khi tích chưa quá nhỏ.
+
+\section*{RQ3. Golden Section và Brent}
+Cả hai tìm cùng nghiệm với ít lần gọi hàm hơn: hàng chục lần so với lưới đặc, nhưng chỉ 1,6 đến 2,8 lần so với lưới nhiều tầng. Hai phương pháp không tự phát hiện được hàm nhiều đáy hoặc nghiệm suy biến. Lưới khảo sát vẫn cần thiết, và phải theo dõi thêm Macro-F1.
+
+\section*{RQ4. Hiệu chỉnh xác suất và ngưỡng}
+Hiệu chỉnh có ích rõ ràng. Temperature Scaling đưa Log Loss của mô hình cuối từ 0,893 xuống 0,629 và ECE từ 0,196 xuống 0,024, không đổi nhãn nào ở ngưỡng 0,5. Nó cũng tốt hơn tối ưu $\alpha$ ở cả hai mặt: Log Loss thấp hơn và không mất Macro-F1. Tối ưu ngưỡng không có ích với mô hình này, vì ngưỡng tìm được (0,508) quá gần 0,5.
+
+\section*{Trả lời chung}
+Trên tập kiểm tra, giải pháp tốt hơn rõ so với Naive Bayes ban đầu ở cả nhãn lẫn xác suất. Nhưng các phần của nó đóng góp khác nhau:
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Cách biểu diễn dữ liệu} (chuẩn hóa, biến đổi, chia khoảng) quyết định phần lớn cải thiện về \emph{nhãn}.
+\item \textbf{Hiệu chỉnh} quyết định phần lớn cải thiện về \emph{xác suất}.
+\item \textbf{Log-Sum-Exp} giữ cho phép tính \emph{an toàn}.
+\item \textbf{Brent và Golden Section} làm việc tìm tham số \emph{rẻ hơn}, không làm mô hình tốt hơn so với tìm trên lưới.
+\end{itemize}

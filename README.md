@@ -8,6 +8,8 @@ Trạng thái: đã có kết quả kiểm định chéo 5 fold trên tập hu�
 
 Mô hình cuối (M9): Categorical NB, equal-frequency 10 khoảng, alpha = 1, Temperature Scaling T = 3,817, ngưỡng tau = 0,508. Nested CV của toàn bộ quy trình chọn: Macro-F1 0,648, Log Loss 0,627. Trên tập kiểm thử: Macro-F1 0,648, Log Loss 0,629. Random Forest (đối chứng) đạt 0,657 và 0,611.
 
+Báo cáo đầy đủ: `report/tong_hop/bao_cao.pdf`.
+
 Demo: mở `demo/demo.html` bằng trình duyệt, không cần mạng. Trang hiện dự đoán của 40 bài kiểm thử rút ngẫu nhiên, xác suất trước và sau hiệu chỉnh, và các đặc trưng ảnh hưởng mạnh nhất. Sinh lại: `docker compose run --rm lab python demo/tao_demo.py`.
 
 | Mô hình | Macro-F1 | ROC-AUC | Log Loss |

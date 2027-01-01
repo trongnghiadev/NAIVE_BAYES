@@ -1,0 +1,41 @@
+\begin{titlepage}
+\centering
+{\large \tentruong\par}
+\vspace{2.4cm}
+{\large BÁO CÁO BÀI 1.4: MÔ HÌNH NAIVE BAYES\par}
+\vspace{0.3cm}
+{\large \tenhocphan\par}
+\vspace{2cm}
+{\LARGE\bfseries\setstretch{1.25} ỨNG DỤNG CÁC PHƯƠNG PHÁP TÍNH TOÁN SỐ NHẰM TỐI ƯU MÔ HÌNH NAIVE BAYES TRONG DỰ ĐOÁN MỨC ĐỘ PHỔ BIẾN CỦA TIN TỨC TRỰC TUYẾN\par}
+\vspace{2.6cm}
+\begin{tabular}{ll}
+Giảng viên: & \giangvien\\[6pt]
+Nhóm thực hiện: & \thanhvien
+\end{tabular}
+\vfill
+{\large \thoigiannop\par}
+\end{titlepage}
+\pagenumbering{roman}
+
+\chapter*{Tóm tắt}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+
+Đề tài dự đoán một bài báo trên trang Mashable có đạt từ 1.400 lượt chia sẻ trở lên hay không. Đây là bài toán phân loại hai lớp có giám sát: mô hình học từ các bài đã biết kết quả, rồi đoán nhãn và xác suất cho bài mới. Mô hình trung tâm là Naive Bayes. Mô hình này đơn giản và học nhanh, nhưng gặp ba khó khăn trên dữ liệu này: phân phối của đặc trưng rất lệch, tích của nhiều xác suất nhỏ có thể bị máy tính làm tròn về 0, và xác suất đưa ra quá tự tin.
+
+\textbf{Giải pháp} xử lý lần lượt ba khó khăn đó. Đặc trưng được biến đổi bằng Yeo-Johnson hoặc chia thành khoảng. Xác suất được tính trong miền log bằng Log-Sum-Exp. Tham số được tìm bằng Golden Section Search và phương pháp Brent. Cuối cùng, xác suất được hiệu chỉnh bằng Temperature Scaling và ngưỡng quyết định được tối ưu. Mô hình cuối là Categorical Naive Bayes với mỗi biến số chia tối đa 10 khoảng, kèm hiệu chỉnh.
+
+\textbf{Đánh giá.} Dữ liệu có 39.643 bài sau làm sạch. Mọi lựa chọn được thực hiện trên 31.714 bài huấn luyện rồi khóa lại. Sau đó 7.929 bài kiểm tra được chấm đúng một lần. Kết quả trên tập kiểm tra:
+\begin{itemize}\setlength\itemsep{1pt}
+\item Mô hình cuối đạt Macro-F1 0,648 (khoảng tin cậy 95\%: 0,637 đến 0,658), ROC-AUC 0,699 và Log Loss 0,629. Gaussian Naive Bayes trên dữ liệu gốc đạt Macro-F1 0,492.
+\item Hiệu chỉnh xác suất là phần có tác dụng rõ nhất: Log Loss giảm từ 0,893 xuống 0,629, sai số hiệu chỉnh ECE giảm từ 0,196 xuống 0,024, không đổi nhãn nào ở ngưỡng 0,5.
+\item Yeo-Johnson cải thiện Macro-F1 so với chỉ chuẩn hóa (+0,034). Chưa đủ bằng chứng rằng Categorical tốt hơn Gaussian ở cặp đã chỉ định, hoặc rằng mô hình hỗn hợp có lợi. Tối ưu ngưỡng không cải thiện Macro-F1.
+\item Random Forest tốt hơn mô hình cuối ở cả Macro-F1 (0,657) và Log Loss (0,611). Logistic Regression tốt hơn rõ về Log Loss (0,622); về Macro-F1 thì chưa phân biệt được.
+\end{itemize}
+Như vậy, biến đổi và chia khoảng giúp việc gán nhãn, hiệu chỉnh giúp chất lượng xác suất, còn Log-Sum-Exp giữ phép tính ổn định. Tối ưu tham số làm trơn và ngưỡng không cải thiện việc gán nhãn. Mức phân biệt chung vẫn thấp, nên mô hình không phù hợp để quyết định cho từng bài riêng lẻ.
+
+\medskip
+\noindent\textbf{Từ khóa:} Naive Bayes, Online News Popularity, Yeo-Johnson, rời rạc hóa, Log-Sum-Exp, Golden Section Search, Brent, hiệu chỉnh xác suất.
+
+{\setstretch{0.98}\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+\pagenumbering{arabic}

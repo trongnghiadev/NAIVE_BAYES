@@ -1,0 +1,185 @@
+\chapter{Kết quả trên tập huấn luyện và chọn mô hình}\label{ch:train}
+
+Các số trong chương này là trung bình kiểm định chéo 5 fold trên 31.714 bài huấn luyện. Chúng dùng để \emph{chọn} mô hình. Kết luận về giải pháp dựa trên Chương~\ref{ch:test}.
+
+\section{So sánh các mô hình cơ sở}
+
+\begin{table}[H]\centering
+\caption{Kiểm định chéo với tham số mặc định, chưa hiệu chỉnh}\label{tab:cvcoso}
+\bangso{cv_co_so}
+\end{table}
+
+Bảng~\ref{tab:cvcoso} cho ba nhận xét:
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Nhãn có ích, xác suất thì không.} Mọi mô hình Naive Bayes đều hơn mốc M0b về Macro-F1 và ROC-AUC, nhưng đều có Log Loss cao hơn 0,691. Xác suất của chúng không dùng trực tiếp được.
+\item \textbf{Cách biểu diễn dữ liệu quan trọng nhất.} Từ Gaussian trên dữ liệu gốc đến Categorical 10 khoảng, Macro-F1 tăng từ 0,494 lên 0,647.
+\item \textbf{Hai đối chứng tốt hơn ở mọi chỉ số.} So với Categorical 10 khoảng, Random Forest cao hơn 0,021 Macro-F1. Khoảng cách về Log Loss lớn hơn nhiều: 0,885 so với 0,606.
+\end{itemize}
+
+\section{Nhánh Gaussian: tác dụng của biến đổi}
+
+\begin{table}[H]\centering
+\caption{Thay đổi chỉ số, tính theo từng fold rồi lấy trung bình}\label{tab:hieugauss}
+\bangso{hieu_gaussian}
+\end{table}
+
+\textbf{Chuẩn hóa} giúp phân loại nhưng làm xác suất xấu đi. Không chuẩn hóa, mô hình bỏ qua phần lớn đặc trưng và chỉ tìm được 24,6\% số bài Popular. Sau chuẩn hóa, mọi biến đều có tiếng nói nên Macro-F1 tăng mạnh. Đồng thời mô hình tự tin hơn nhiều: trung vị của $|z|$ tăng từ 1,56 lên 4,21.
+
+\textbf{Log1p và Yeo-Johnson} cải thiện cả hai mặt so với chỉ chuẩn hóa. Những giá trị rất xa trung bình bị kéo lại gần nên không còn chi phối điểm log. Hai phép cho Macro-F1 gần bằng nhau, Yeo-Johnson có ROC-AUC cao hơn. Dù vậy, Gaussian NB sau Yeo-Johnson vẫn rất tự tin: 34,1\% số bài được gán xác suất trên 0,99, nhưng chỉ 72,7\% trong số đó đúng.
+
+\section{Nhánh Categorical: cách chia và số khoảng}\label{sec:kqcat}
+
+\begin{table}[H]\centering
+\caption{Tám cấu hình Categorical NB với $\alpha=1$}\label{tab:cat}
+\bangso{categorical}
+\end{table}
+
+Chia đều tần suất phân loại tốt hơn chia đều độ rộng ở mọi số khoảng. Nhìn chung, nhiều khoảng hơn cũng cho Macro-F1 cao hơn. Nhưng hai thay đổi này đều làm Log Loss xấu đi: mỗi biến mang nhiều thông tin hơn, và phần thông tin trùng nhau giữa các biến cũng bị đếm lặp nhiều hơn.
+
+Áp dụng quy tắc ở mục~\ref{sec:quytac} \emph{trước khi hiệu chỉnh}, cấu hình được chọn là 3 khoảng. Lựa chọn này nằm sát ranh giới: Macro-F1 kém mức cao nhất 0,0062, chỉ vừa dưới mức dung sai 0,0065. Vì vậy bản 10 khoảng được giữ làm đối chứng ở mọi bước sau.
+
+\textbf{Phải dùng số khoảng thực tế.} Thử khai dư hai khoảng rỗng cho mỗi biến: với $\alpha=1$, Macro-F1 không đổi (0,647). Với $\alpha$ lớn, Macro-F1 giảm từ 0,639 xuống 0,611. Mẫu số của lớp ít bài bị tăng nhiều hơn theo tỷ lệ, nên mọi bài bị đẩy về phía Popular.
+
+\section{Nhánh hỗn hợp}
+
+NB hỗn hợp (M11) được so với bản Categorical 10 khoảng vì hai mô hình dùng cùng số khoảng. Macro-F1 của chúng bằng nhau đến ba chữ số. Mô hình hỗn hợp có ROC-AUC thấp hơn 0,006 và ECE thấp hơn 0,008 ở cả 5 fold. Việc kết hợp hai loại phân phối vì vậy chưa cho thấy lợi ích về phân loại.
+
+\section{Ổn định số: Log-Sum-Exp cần đến mức nào}\label{sec:ondinh}
+
+Hai cách tính, nhân trực tiếp và Log-Sum-Exp, nhận cùng tham số đã học trên 31.714 bài. Một số có thể khác 0 nhưng đã nhỏ hơn mức \emph{chuẩn} của kiểu số; khi đó nó chỉ còn giữ được một phần chữ số (gọi là số dưới chuẩn).
+
+\begin{table}[H]\centering
+\caption{Nhân trực tiếp: tỷ lệ bài (\%) có ít nhất một lớp bằng 0, hoặc bằng 0/dưới chuẩn, và số bài có nhãn khác với Log-Sum-Exp. f64, f32: float64, float32}\label{tab:underflow}
+\bangso{underflow}
+\end{table}
+
+\begin{table}[H]\centering
+\caption{Lệch lớn nhất của xác suất so với phép tính 50 chữ số, 500 bài lấy mẫu}\label{tab:saiso}
+\bangso{sai_so}
+\end{table}
+
+Kết quả có hai mặt (Bảng~\ref{tab:underflow} và~\ref{tab:saiso}):
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Với float64, underflow hiếm.} Nó chỉ xảy ra ở 0,16\% số bài của mô hình trên dữ liệu gốc. Ba mô hình còn lại không có trường hợp nào.
+\item \textbf{Với float32, vấn đề nghiêm trọng.} Mô hình trên dữ liệu gốc hỏng ở mọi bài. Bản Categorical 10 khoảng khó phát hiện hơn: chỉ 0,32\% số bài có tích bằng 0, nhưng 82,70\% có tích bằng 0 hoặc dưới chuẩn, và xác suất lệch tới 0,031 mà không có cảnh báo nào.
+\end{itemize}
+Log-Sum-Exp cho kết quả hữu hạn ở mọi trường hợp. Tuy nhiên, khi tích chưa chạm vùng dưới chuẩn, nhân trực tiếp lại chính xác hơn một chút, và hai cách cho cùng nhãn. Log-Sum-Exp vì vậy là biện pháp \emph{an toàn}, không phải cách tăng chất lượng phân loại.
+
+\begin{figure}[H]\centering
+\hinh[width=0.93\linewidth]{on_dinh_so/n2_underflow.png}
+\caption{Dữ liệu tổng hợp: tỷ lệ mẫu có tích của lớp đúng bằng 0 khi số đặc trưng tăng}\label{fig:n2}
+\end{figure}
+
+Trên dữ liệu tổng hợp có số đặc trưng thay đổi, underflow xuất hiện đột ngột chứ không tăng từ từ (Hình~\ref{fig:n2}). Mốc này ở khoảng 73 đặc trưng với float32 và 525 đặc trưng với float64, khớp với tính toán lý thuyết. Ở 1.000 đặc trưng, nhân trực tiếp bằng float64 chỉ còn đúng 50,1\%, như đoán ngẫu nhiên, trong khi Log-Sum-Exp vẫn đúng 84,3\%.
+
+Đề tài cũng thử các cách cộng chính xác hơn, gồm thuật toán Kahan. Chúng giảm sai số của điểm log 6 đến 8 lần ở float32 nhưng không đổi nhãn nào. Với 58 đặc trưng, cách cộng không quan trọng; chuyển sang miền log mới quan trọng.
+
+\section{Tối ưu tham số làm trơn}\label{sec:kqtoiuu}
+
+\subsection{Hình dạng hàm mục tiêu}
+
+\begin{figure}[H]\centering
+\hinhve{khao_sat_toi_uu.png}
+\caption{Log Loss theo tham số làm trơn, lưới thưa bước 0,5}\label{fig:khaosat}
+\end{figure}
+
+Ba hàm có một đáy rõ ràng trong miền khảo sát (Hình~\ref{fig:khaosat}). Hàm của bản chia đều độ rộng thì khác: nó giảm, tăng lên 0,906 rồi lại giảm. Đáy thấp nhất nằm ở $\log_{10}\alpha=5{,}70$ với Log Loss 0,6904, nhỉnh hơn mốc 0,6909 của M0b. Nhưng tại đó mô hình đoán \emph{mọi} bài là Popular. Nếu chỉ nhìn Log Loss, phương pháp tối ưu sẽ trả về một mô hình vô dụng. Điều kiện loại nghiệm chỉ đoán một lớp được viết rõ sau khi thấy trường hợp này; nó không ảnh hưởng đến các hàm còn lại.
+
+\subsection{So sánh các phương pháp}
+
+\begin{table}[H]\centering
+\caption{Số lần gọi hàm để đạt dung sai $10^{-3}$, đã gồm lưới khảo sát}\label{tab:toiuu}
+\bangso{toi_uu}
+\end{table}
+
+Bốn phương pháp cho cùng nghiệm trong phạm vi dung sai. Brent luôn cần ít lần gọi nhất (Bảng~\ref{tab:toiuu}). Mức lợi phụ thuộc mốc so sánh:
+\begin{itemize}\setlength\itemsep{1pt}
+\item So với lưới đặc bước $10^{-3}$, số lần gọi giảm hàng chục lần.
+\item So với \emph{lưới nhiều tầng}, tức chia lưới thô rồi mịn dần, mức giảm chỉ từ 1,6 đến 2,8 lần. Đây là mốc công bằng hơn. Với hàm mục tiêu tốn khoảng 10 mili giây mỗi lần gọi, chênh lệch này dưới một giây.
+\end{itemize}
+Golden Section và Brent vì vậy đúng là hiệu quả hơn, nhưng lợi ích thực tế chỉ đáng kể khi mỗi lần tính hàm tốn kém.
+
+\subsection{Tác dụng lên mô hình}
+
+\begin{table}[H]\centering
+\caption{Trước và sau khi tối ưu. Số sau tối ưu hơi lạc quan vì tham số được chọn trên chính 5 fold này}\label{tab:truocsau}
+\bangso{truoc_sau}
+\end{table}
+
+Tối ưu làm Log Loss giảm mạnh và đưa cả ba mô hình xuống dưới mốc 0,691. Nhưng \textbf{Macro-F1 giảm ở cả ba}: 0,019, 0,023 và 0,012. Giá trị $\alpha$ tối ưu rất lớn (khoảng 9.709 với 3 khoảng), nên mọi xác suất có điều kiện bị kéo lại gần nhau. Mô hình bớt tự tin, nhưng thông tin phân biệt hai lớp cũng yếu đi. Tham số tốt cho Log Loss không phải tham số tốt cho phân loại.
+
+\section{Hiệu chỉnh xác suất}\label{sec:kqhieuchinh}
+
+\begin{table}[H]\centering
+\caption{Kết hợp $\alpha$ và cách hiệu chỉnh. Mọi tham số được chọn bên trong phần học của từng fold}\label{tab:hieuchinh}
+\bangso{hieu_chinh}
+\end{table}
+
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Hiệu chỉnh tốt hơn tối ưu $\alpha$.} Với 3 khoảng, Temperature Scaling cho Log Loss thấp hơn 0,008 và Macro-F1 cao hơn 0,017 so với $\alpha$ tối ưu, ở cả 5 fold. Nó chỉ đổi thang của kết quả cuối, không làm yếu từng đặc trưng.
+\item \textbf{Kết hợp cả hai không tốt hơn.} Phần thông tin đã mất khi tăng $\alpha$ không lấy lại được.
+\item \textbf{Ba cách hiệu chỉnh gần ngang nhau} khi $\alpha=1$. Platt và isotonic có ECE thấp hơn. Temperature được chọn vì chỉ có một tham số và không đổi nhãn.
+\item \textbf{Isotonic có rủi ro ở hai đầu.} Với 3 khoảng và $\alpha$ tối ưu, chỉ 40 bài đoán sai ở mức xác suất cực đoan đã đóng góp 0,017 vào Log Loss. Nhận định rằng isotonic hợp với Naive Bayes hơn \cite{niculescu2005} vì vậy không lặp lại rõ trên dữ liệu này.
+\end{itemize}
+
+\textbf{Thứ tự giữa 3 và 10 khoảng đảo lại sau hiệu chỉnh.} Trước hiệu chỉnh, 3 khoảng có Log Loss tốt hơn (0,821 so với 0,885). Sau hiệu chỉnh, 10 khoảng tốt hơn ở cả ba mặt: Log Loss thấp hơn 0,008, Macro-F1 cao hơn 0,006, ROC-AUC cao hơn 0,011. Ưu thế ban đầu của 3 khoảng chỉ là ít tự tin hơn, và đó chính là phần hiệu chỉnh sửa được. Đây là lý do quy tắc cho mô hình cuối so Log Loss sau hiệu chỉnh.
+
+\section{Chọn mô hình cuối}\label{sec:chon}
+
+\begin{table}[H]\centering
+\caption{Mười ứng viên sau Temperature Scaling, trên 5 fold huấn luyện. Hai cột cuối đo bằng nested CV}\label{tab:ungvien}
+\bangso{ung_vien}
+\end{table}
+
+Categorical NB chia đều tần suất 10 khoảng vừa có Macro-F1 cao nhất vừa có Log Loss thấp nhất, nên được chọn (Bảng~\ref{tab:ungvien}). NB hỗn hợp chỉ kém 0,0001 Macro-F1; hai mô hình gần như ngang nhau về phân loại và khác nhau ở Log Loss.
+
+\begin{table}[H]\centering
+\caption{Nested CV: lựa chọn ở vòng trong và kết quả ở fold ngoài}\label{tab:nested}
+\bangso{nested}
+\end{table}
+
+Cả năm fold ngoài đều chọn cùng cấu hình (Bảng~\ref{tab:nested}), cho thấy lựa chọn ổn định. Ước lượng không lồng cho Macro-F1 0,6485, chỉ cao hơn nested CV 0,0008. Phần lạc quan nhỏ vì mọi vòng chọn giống nhau và chỉ có hai tham số được học thêm. Điều này không biết trước được nếu không chạy nested CV.
+
+\textbf{Ngưỡng tối ưu hầu như không giúp mô hình này.} Mức tăng trung bình 0,0010 nhỏ hơn độ lệch chuẩn của chính nó (0,0014). Hai lớp gần cân bằng và xác suất đã được hiệu chỉnh, nên 0,5 vốn đã gần tối ưu. Ngưỡng chỉ có ích rõ với Gaussian NB sau Yeo-Johnson (từ 0,618 lên 0,638), vì xác suất của mô hình đó lệch hẳn về phía Unpopular.
+
+\section{Phân tích bổ trợ}
+
+Các thí nghiệm dưới đây giúp hiểu mô hình. Chúng không thay đổi danh sách ứng viên.
+
+\subsection{Chọn bớt đặc trưng}
+
+\begin{table}[H]\centering
+\caption{Macro-F1 / Log Loss theo số biến được giữ. MI: Mutual Information}\label{tab:chonbien}
+\bangso{chon_bien}
+\end{table}
+
+Với 10 khoảng và $\alpha=1$, chọn 20 biến bằng mRMR giảm Log Loss từ 0,885 xuống 0,642 mà Macro-F1 gần như không đổi (Bảng~\ref{tab:chonbien}). Bỏ biến trùng có tác dụng gần giống hiệu chỉnh, phù hợp với cách giải thích rằng sự tự tin quá mức đến từ bằng chứng bị đếm lặp. Theo quy tắc chung, mô hình M8 dùng 30 biến.
+
+\subsection{Ba bộ đặc trưng}
+
+\begin{table}[H]\centering
+\caption{Macro-F1 / ROC-AUC của ba bộ đặc trưng}\label{tab:bodt}
+\bangso{bo_dac_trung}
+\end{table}
+
+FS0 là bộ gốc. FS1 thêm bốn cờ cho bài không có nội dung và các giá trị âm. FS2 bỏ các biến trùng và gộp chủ đề, ngày đăng thành hai biến. Với nhánh Categorical và hỗn hợp, không bộ nào tốt hơn bộ gốc (Bảng~\ref{tab:bodt}), nên đề tài giữ FS0. Riêng với Gaussian sau Yeo-Johnson, FS2 nâng Macro-F1 từ 0,618 lên 0,635, gần bằng Categorical 3 khoảng (0,641). Như vậy một phần chênh lệch giữa hai nhánh đến từ các biến trùng thông tin.
+
+\subsection{Bỏ 12 biến cần thận trọng}\label{sec:a2}
+
+\begin{table}[H]\centering
+\caption{Kết quả khi bỏ 12 biến \texttt{kw\_*} và \texttt{self\_reference\_*}. F1: Macro-F1, LL: Log Loss}\label{tab:a2}
+\bangso{a2}
+\end{table}
+
+Mô hình được chọn mất 0,033 Macro-F1 và 0,040 ROC-AUC (Bảng~\ref{tab:a2}). Mức giảm này lớn hơn mọi cải thiện nhờ tối ưu tham số hay ngưỡng. Nếu 12 biến không có sẵn trước khi đăng, con số nên dùng để ước lượng chất lượng là Macro-F1 0,614 và ROC-AUC 0,661. Riêng M1 lại có Macro-F1 và ROC-AUC cao hơn, dù Log Loss kém đi. Lý do hợp lý là các biến này có thang rất lớn và chi phối mô hình khi chưa chuẩn hóa.
+
+\subsection{Rời rạc hóa theo entropy và PCA}
+
+\begin{table}[H]\centering
+\caption{Hai thí nghiệm mở rộng}\label{tab:morong}
+\bangso{mo_rong}
+\end{table}
+
+Phương pháp Fayyad--Irani (MDLP) \cite{fayyad1993} đạt chất lượng tương đương với ít khoảng hơn và không phải chọn số khoảng. Mức chênh nhỏ hơn dao động giữa các fold nên chưa thể nói nó tốt hơn. PCA làm Log Loss giảm vì bớt thông tin trùng, nhưng Macro-F1 và ROC-AUC đều giảm (Bảng~\ref{tab:morong}). PCA không biết nhãn, nên có thể bỏ đi những hướng giúp phân biệt hai lớp.
+
+\traloi{Trên tập huấn luyện, Temperature Scaling là bước có lợi rõ nhất: nó cải thiện Log Loss mà không đổi nhãn. Tối ưu tham số làm trơn cải thiện Log Loss nhưng làm giảm Macro-F1. Mô hình cuối là Categorical NB 10 khoảng kèm Temperature Scaling.}

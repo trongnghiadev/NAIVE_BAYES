@@ -1,0 +1,12 @@
+\begin{tabular}{lrrr}
+\toprule
+Cấu hình & Macro-F1 & ROC-AUC & Log Loss \\
+\midrule
+Tần suất, 10 khoảng, Temperature & 0,647 & 0,702 & 0,627 \\
+MDLP, Temperature & 0,648 & 0,704 & 0,626 \\
+\midrule
+Gaussian, Yeo-Johnson, không PCA & 0,618 & 0,682 & 1,368 \\
+Yeo-Johnson, PCA giữ 80\% phương sai & 0,599 & 0,669 & 0,749 \\
+Yeo-Johnson, PCA giữ 95\% phương sai & 0,606 & 0,675 & 0,754 \\
+\bottomrule
+\end{tabular}

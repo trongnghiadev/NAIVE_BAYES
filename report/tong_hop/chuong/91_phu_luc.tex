@@ -1,0 +1,59 @@
+\appendix
+\chapter{Tham số đã khóa và các kết quả còn lại}\label{ch:thamso}
+
+\section*{Tham số}
+
+\begin{table}[H]\centering
+\caption{Tham số của các mô hình tại thời điểm khóa, trước khi chấm tập kiểm tra}\label{tab:thamso}
+\bangso{tham_so_khoa}
+\end{table}
+
+``Quy tắc chung'' là quy tắc ở mục~\ref{sec:quytac}. Giá trị ở độ chính xác đầy đủ nằm trong \texttt{configs/khoa.json}. Mọi mô hình dùng bộ 58 đặc trưng gốc.
+
+\section*{Kết quả kiểm tra của các mô hình còn lại}
+
+\begin{table}[H]\centering
+\caption{Các mô hình không có trong Bảng~\ref{tab:test}. M0 chỉ đoán nhãn nên không có chỉ số xác suất. LL: Log Loss}\label{tab:testphu}
+\bangso{test_phu}
+\end{table}
+
+\chapter{Cách chạy lại}\label{ch:chaylai}
+
+\textbf{Môi trường.} Cần Docker và không cần GPU. Phiên bản thư viện được cố định trong \texttt{requirements.txt}. Dữ liệu tải từ trang UCI và đặt cạnh kho mã, được gắn vào container ở chế độ chỉ đọc. Mã băm SHA-256 của tệp CSV bắt đầu bằng \texttt{b66d9088}; giá trị đầy đủ ở \texttt{README.md}.
+
+Các lệnh chính, chạy trong thư mục kho mã:
+\begin{verbatim}
+docker compose build lab
+docker compose run --rm lab pytest tests/ -q
+docker compose run --rm lab python src/run_gaussian.py
+docker compose run --rm lab python src/run_categorical.py
+docker compose run --rm lab python src/run_stability.py
+docker compose run --rm lab python src/run_optimization.py
+docker compose run --rm lab python src/run_calibration.py
+docker compose run --rm lab python src/run_nested_cv.py
+\end{verbatim}
+Danh sách đầy đủ và thứ tự chạy ở \texttt{README.md}. Chương trình chấm \texttt{src/run\_final.py} từ chối chạy lại vì kết quả đã được ghi.
+
+\begin{center}\small
+\begin{tabular}{l>{\raggedright\arraybackslash}p{9.4cm}}
+\toprule
+Thư mục & Nội dung\\
+\midrule
+\texttt{src/} & mã nguồn; các phép tính số ở \texttt{numerical.py}, \texttt{optimization.py}\\
+\texttt{tests/} & kiểm tra tự động, gồm đối chiếu với scikit-learn và SciPy\\
+\texttt{configs/} & cách chia dữ liệu, tham số khóa và bản kê mã băm\\
+\texttt{results/} & số liệu; kết quả kiểm tra ở \texttt{results/kiem\_thu/}\\
+\texttt{report/} & báo cáo từng phần và báo cáo này\\
+\texttt{demo/} & trang minh họa\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Tái lập.} Trước khi khóa, toàn bộ chương trình từ làm sạch dữ liệu đến sinh tham số đã được chạy lại trong một container mới. Các tệp kết quả trùng từng byte, trừ tệp ghi thời gian và nhật ký. Trên máy khác, chữ số cuối có thể khác do bộ xử lý.
+
+\textbf{Số trong báo cáo.} Các bảng số được một chương trình sinh từ \texttt{results/}. Lệnh sau kiểm tra lại các bảng và các số thập phân trong lời văn:
+\begin{verbatim}
+docker compose run --rm lab python report/tong_hop/_sinh_bang.py --kiem
+\end{verbatim}
+
+\textbf{Trang minh họa.} Tệp \texttt{demo/demo.html} mở bằng trình duyệt, không cần mạng. Trang hiện 40 bài kiểm tra rút ngẫu nhiên (seed 42), với xác suất trước và sau hiệu chỉnh, nhãn đoán, nhãn thật và sáu đặc trưng ảnh hưởng mạnh nhất.

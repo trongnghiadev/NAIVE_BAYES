@@ -1,0 +1,47 @@
+\chapter{Phân tích lỗi}\label{ch:loi}
+
+Các cách chia nhóm được định trước khi chấm. Nhận xét nghĩ ra sau đó được ghi là khám phá.
+
+\section{Theo chủ đề}\label{sec:chude}
+
+\begin{table}[H]\centering
+\caption{Mô hình cuối (M9) theo chủ đề. $\bar p$ là xác suất Popular trung bình; ba cột cuối là khám phá}\label{tab:chude}
+\bangso{chu_de}
+\end{table}
+
+\begin{figure}[H]\centering
+\hinhve{chu_de.png}
+\caption{Tỷ lệ Popular thật và tỷ lệ mô hình cuối đoán là Popular}\label{fig:chude}
+\end{figure}
+
+\textbf{Nhãn dự đoán phóng đại khác biệt giữa phần lớn các chủ đề} (Hình~\ref{fig:chude}). Mô hình đoán Popular ít hơn thực tế ở Thế giới, Giải trí và Kinh doanh, và nhiều hơn thực tế ở bốn chủ đề còn lại. Nhận xét này nói về nhãn, không phải xác suất trung bình.
+
+Rõ nhất là Thế giới: 38,6\% số bài là Popular nhưng mô hình chỉ đoán 10,4\%, nên chỉ tìm được 18\% số bài Popular của chủ đề này. Accuracy 0,649 ở đây dễ gây hiểu nhầm, vì đoán tất cả là Unpopular cũng đúng 61,4\%.
+
+Đoán lệch nhiều hơn tỷ lệ thật chưa chắc là lỗi. Một mô hình có xác suất đúng nhưng ít thông tin cũng dồn phần lớn bài của một chủ đề về một phía của ngưỡng. Vì vậy cần xem cả xác suất trung bình. Ở Thế giới, mô hình cuối đánh giá thấp 0,058, trong khi Logistic Regression chỉ lệch 0,005. Vì vậy một phần lỗi có vẻ là riêng của Naive Bayes. Cách giải thích hợp lý là chủ đề, từ khóa và các biến LDA mang thông tin trùng nhau nhưng bị cộng như bằng chứng độc lập; điều này chưa được kiểm chứng riêng. Temperature Scaling dùng một số $T$ chung nên không sửa được sai lệch khác nhau giữa các chủ đề.
+
+\section{Vùng sát ngưỡng phân lớp}
+
+\begin{table}[H]\centering
+\caption{Trong và ngoài vùng 1.200--1.600 lượt chia sẻ}\label{tab:vung}
+\bangso{vung}
+\end{table}
+
+Khoảng một phần năm số bài kiểm tra có từ 1.200 đến 1.600 lượt chia sẻ. Ở vùng này cả ba mô hình chỉ nhỉnh hơn đoán ngẫu nhiên (Bảng~\ref{tab:vung}). Bài có 1.300 và bài có 1.500 lượt khác nhãn dù gần như giống nhau. Khi bỏ vùng này, ROC-AUC của mô hình cuối vẫn chỉ 0,736. Cách đặt ngưỡng nhãn vì vậy chỉ giải thích một phần lỗi.
+
+\section{Rất tự tin nhưng sai}
+
+\begin{table}[H]\centering
+\caption{Các bài mà mô hình tin từ 80\% trở lên vào nhãn đã đoán}\label{tab:tutin}
+\bangso{tu_tin}
+\end{table}
+
+Gaussian NB sau Yeo-Johnson tin trung bình 95,9\% nhưng sai hơn một phần ba (Bảng~\ref{tab:tutin}). Ở mô hình cuối, tỷ lệ sai 14,6\% gần với mức 16,3\% suy ra từ độ tin trung bình 83,7\%. Nhóm này không còn dấu hiệu tự tin quá mức.
+
+Trong 87 lỗi của mô hình cuối, 47 lỗi thuộc chủ đề Thế giới (khám phá). Trong 30 lỗi có độ tin cao nhất, 11 bài nằm ở vùng sát ngưỡng.
+
+\section{Theo ngày đăng}
+
+Accuracy vào thứ Bảy cao hơn các ngày khác, nhưng chủ yếu vì tỷ lệ Popular ngày đó cao: đoán tất cả là Popular đã đúng khoảng ba phần tư. Macro-F1 cuối tuần lại thấp hơn ngày thường. Vì vậy không nên chỉ nhìn accuracy.
+
+\traloi{Hai nguồn lỗi nhìn thấy được là ngưỡng nhãn cắt ngang vùng đông bài và đặc trưng ít thông tin. Naive Bayes còn lệch theo chủ đề, có thể do đếm lặp thông tin trùng nhau; điều này chưa được kiểm chứng. Xác suất của mô hình cuối sát thực tế khi tính chung, nhưng còn lệch ở từng chủ đề.}

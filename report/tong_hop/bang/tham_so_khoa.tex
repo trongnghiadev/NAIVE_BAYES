@@ -1,0 +1,19 @@
+\begin{tabular}{lll}
+\toprule
+Mô hình & Giá trị đã khóa & Cách chọn \\
+\midrule
+M1, M1b, M2, M3 & $s=10^{-9}$ & Mặc định \\
+M4 & $s$ = 2,447 & Brent, cực tiểu Log Loss \\
+M5 & Chia đều độ rộng, 10 khoảng, $\alpha=1$ & Quy tắc chung \\
+M6 & Chia đều tần suất, 3 khoảng, $\alpha=1$ & Quy tắc chung, Log Loss trước hiệu chỉnh \\
+M7 & Như M6, $\alpha$ = 9.709,3 & Brent, cực tiểu Log Loss \\
+M8 & Như M7, 30 biến theo Mutual Information & Quy tắc chung \\
+\textbf{M9} & Tần suất, 10 khoảng, $\alpha=1$, $T$ = 3,817, $\tau$ = 0,508 & Quy tắc chung, Log Loss sau hiệu chỉnh \\
+M10 & Như M6, $T$ = 3,383 & Brent, dự đoán ngoài fold \\
+M10b & Như M6, $A$ = 0,293, $B$ = 0,091 & Newton, dự đoán ngoài fold \\
+M10c & Như M6, hàm bậc thang & Dự đoán ngoài fold \\
+M11 & 10 khoảng, $\alpha=1$, $s=10^{-9}$, ngưỡng lặp 5\% & Cố định trong đề cương \\
+M12 & $C=1$, tối đa 2.000 vòng lặp & Mặc định \\
+M13 & 300 cây, ít nhất 5 bài mỗi lá & Cố định trong đề cương \\
+\bottomrule
+\end{tabular}

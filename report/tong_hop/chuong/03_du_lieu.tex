@@ -1,0 +1,105 @@
+\chapter{Dữ liệu và tiền xử lý}\label{ch:dulieu}
+
+\section{Nguồn và làm sạch}
+
+Bộ Online News Popularity \cite{uci2015} được thu thập ngày 08/01/2015. Mỗi dòng là một bài viết với 61 cột: 58 đặc trưng, địa chỉ bài (\texttt{url}), số ngày từ lúc đăng đến lúc thu thập (\texttt{timedelta}) và số lượt chia sẻ (\texttt{shares}). Tệp CSV có 39.644 dòng, trong khi tệp mô tả ghi 39.797; nhóm chưa tìm được nguyên nhân và dùng số đếm từ CSV. Không có ô trống và không có bài trùng.
+
+Một dòng bị loại vì có ba biến tỷ lệ vượt xa 1 (chẳng hạn 701), trong khi theo định nghĩa chúng phải nằm từ 0 đến 1. Còn lại \textbf{39.643 bài}. Quy tắc này dựa trên định nghĩa biến, không học từ dữ liệu, nên áp dụng trước khi chia tập không làm lộ thông tin.
+
+\section{Nhãn và đặc trưng}
+
+Nhãn Popular được gán khi \texttt{shares} từ 1.400 trở lên, theo ngưỡng của tệp mô tả. Kết quả có 21.153 bài Popular (53,36\%) và 18.490 bài Unpopular (46,64\%), tức hai lớp gần cân bằng. Ba cột không được đưa vào mô hình: \texttt{shares} vì sinh ra nhãn, \texttt{url} vì chỉ là định danh, và \texttt{timedelta} vì phụ thuộc ngày thu thập. Bảng~\ref{tab:nhombien} tóm tắt 58 đặc trưng còn lại, gồm 44 biến số và 14 biến nhị phân.
+
+\begin{table}[H]\centering\small
+\caption{Các nhóm đặc trưng}\label{tab:nhombien}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.2cm}r>{\raggedright\arraybackslash}p{9cm}}
+\toprule
+Nhóm & Số biến & Ví dụ\\
+\midrule
+Tiêu đề, nội dung & 7 & số từ của tiêu đề và nội dung, độ dài từ trung bình, số từ khóa\\
+Liên kết, ảnh, video & 4 & số liên kết, số ảnh, số video\\
+Chủ đề & 6 & thế giới, công nghệ, giải trí, kinh doanh, mạng xã hội, đời sống (0/1)\\
+Thống kê từ khóa & 9 & lượt chia sẻ của các bài cùng từ khóa (\texttt{kw\_*})\\
+Bài Mashable được dẫn & 3 & lượt chia sẻ của các bài được dẫn (\texttt{self\_reference\_*})\\
+Ngày đăng & 8 & bảy ngày trong tuần và cờ cuối tuần (0/1)\\
+Chủ đề ẩn LDA & 5 & mức gần với năm chủ đề ẩn\\
+Sắc thái, tính chủ quan & 16 & mức chủ quan, tỷ lệ từ tích cực, tiêu cực\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Mười hai biến cần thận trọng}
+Chín biến \texttt{kw\_*} về lượt chia sẻ và ba biến \texttt{self\_reference\_*} lấy từ lượt chia sẻ của \emph{các bài khác}. Tài liệu đi kèm không nói các con số đó được đo khi nào. Nếu được đo lúc thu thập dữ liệu, chúng có thể chứa thông tin chưa tồn tại khi bài đang xét được đăng. Kiểm tra trên dữ liệu cho thấy giá trị lớn nhất của \texttt{kw\_max\_max} trong ngày luôn bằng lượt chia sẻ cao nhất của các bài đăng trước đó, ở cả 723 ngày so sánh được. Điều này phù hợp với khả năng nêu trên nhưng chưa chứng minh được. Vì vậy báo cáo \textbf{không khẳng định mô hình dự báo được trước khi đăng}, và đo thêm kết quả khi bỏ cả 12 biến (mục~\ref{sec:a2}).
+
+\section{Chia dữ liệu}\label{sec:chia}
+
+\begin{table}[H]\centering
+\caption{Hai cách chia cùng 39.643 bài}\label{tab:chia}
+\bangso{chia}
+\end{table}
+
+Cách chia ngẫu nhiên là cách chính. Việc phân tầng giữ tỷ lệ hai lớp giống nhau ở hai phần. Phần huấn luyện được chia tiếp thành 5 phần bằng nhau (\emph{fold}) để kiểm định chéo. Cách chia theo ngày đăng dùng để kiểm tra độ bền: học trên bài cũ, chấm trên bài mới. Các cách chia được lưu thành tệp, có mã băm để phát hiện thay đổi.
+
+Hai cách chia dùng chung một dữ liệu nên không độc lập: 6.365 trong 7.929 bài kiểm tra nằm trong phần bài cũ. Do đó các đánh giá theo thời gian cũng chỉ được chạy sau khi khóa cấu hình.
+
+\section{Khám phá dữ liệu huấn luyện}
+
+Mọi số trong mục này chỉ tính trên 31.714 bài huấn luyện.
+
+\begin{figure}[H]\centering
+\hinh[width=0.86\linewidth]{eda/hist_shares.png}
+\caption{Phân bố số lượt chia sẻ trên tập huấn luyện, thang log}\label{fig:shares}
+\end{figure}
+
+\textbf{Ngưỡng nằm trong vùng đông bài.} Trung vị của số lượt chia sẻ bằng đúng 1.400, trong khi trung bình là 3.357 do một số ít bài rất nổi (Hình~\ref{fig:shares}). Có 1.252 bài (3,9\%) có đúng 1.400 lượt. Nhiều bài ở hai lớp vì vậy gần như giống nhau về số lượt chia sẻ. Một phần lỗi quanh ngưỡng là khó tránh với mọi mô hình.
+
+\begin{figure}[H]\centering
+\hinhve{popular_theo_nhom.png}
+\caption{Tỷ lệ Popular theo chủ đề và ngày đăng, với khoảng tin cậy 95\%. Đường đứt là tỷ lệ chung. Trục ngang không bắt đầu từ 0}\label{fig:nhom}
+\end{figure}
+
+\textbf{Chủ đề và ngày đăng có liên quan đến nhãn} (Hình~\ref{fig:nhom}). Tỷ lệ Popular cao nhất ở Mạng xã hội (75,3\%), thấp nhất ở Thế giới (38,5\%). Thứ Bảy (74,3\%) và Chủ nhật (68,4\%) cao hơn các ngày trong tuần (49,0\% đến 54,6\%). Đây là quan hệ quan sát được. Nó không cho biết đăng bài vào cuối tuần có \emph{làm tăng} lượt chia sẻ hay không.
+
+\textbf{Các đặc trưng phụ thuộc nhau.} Có 18 cặp biến có hệ số tương quan tuyệt đối trên 0,7; ba cặp cao nhất đạt từ 0,938 đến 0,945. Tương quan này vẫn cao khi tính riêng từng lớp. Ngoài ra, năm biến LDA có tổng bằng 1, và mỗi bài chỉ có một ngày đăng. Giả định độc lập của Naive Bayes vì vậy không đúng với dữ liệu, và có thể dự đoán trước rằng xác suất sẽ quá tự tin.
+
+\textbf{Phân phối rất lệch.} Độ lệch (skewness) bằng 0 với phân phối đối xứng. Ở đây 44 trong 58 đặc trưng có độ lệch tuyệt đối trên 1.
+
+\section{Biến đổi biến số}\label{sec:biendoi}
+
+Với nhánh Gaussian, 44 biến số được xử lý theo một trong ba cách. Biến nhị phân giữ nguyên.
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Chuẩn hóa}: trừ trung bình, chia độ lệch chuẩn.
+\item \textbf{Log1p}: $\ln(1+x)$ cho 14 biến đếm hoặc lượt chia sẻ không âm, rồi chuẩn hóa. Ba biến từ khóa có giá trị âm không dùng phép này.
+\item \textbf{Yeo-Johnson} \cite{yeo2000}: áp dụng cho cả 44 biến, rồi chuẩn hóa. Mỗi biến có một tham số $\lambda$ riêng, chọn để dữ liệu sau biến đổi gần phân phối chuẩn nhất theo hàm hợp lý.
+\end{itemize}
+Với $u=\ln(1+|x|)$, đặt $\mu=\lambda$ khi $x\ge0$ và $\mu=2-\lambda$ khi $x<0$, phép Yeo-Johnson viết gọn là
+\[
+T_\lambda(x)=\operatorname{sign}(x)\,\frac{e^{\mu u}-1}{\mu},\qquad T_\lambda(x)=\operatorname{sign}(x)\,u\ \text{ khi }\mu=0.
+\]
+Khi $\mu$ gần 0, $e^{\mu u}-1$ là hiệu của hai số gần bằng nhau nên mất chữ số có nghĩa. Chương trình dùng hàm \texttt{expm1} để tránh việc này. Tham số $\lambda$ được tìm bằng phương pháp Brent.
+
+\begin{table}[H]\centering
+\caption{Độ lệch của 44 biến số trong từng lớp. ``Lệch'' nghĩa là độ lệch tuyệt đối trên 1}\label{tab:dolech}
+\bangso{do_lech}
+\end{table}
+
+Yeo-Johnson giảm độ lệch ở phần lớn biến (Bảng~\ref{tab:dolech}). Log1p chỉ hợp với một số biến: với \texttt{num\_hrefs}, độ lệch giảm từ 4,05 xuống $-$0,21, nhưng với \texttt{kw\_avg\_avg} nó nén quá mạnh, đổi độ lệch từ 6,27 thành $-$8,40. Yeo-Johnson chọn mức nén riêng nên đưa biến này về 0,63. Tuy vậy, không phép biến đổi nào sửa được biến gần như chỉ nhận hai giá trị hoặc có phần lớn số bài trùng một giá trị.
+
+\section{Chia biến thành khoảng}\label{sec:roirac}
+
+Với nhánh Categorical, mỗi biến số được chia thành 3, 5, 7 hoặc 10 khoảng theo hai cách:
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{chia đều độ rộng}: các khoảng dài bằng nhau;
+\item \textbf{chia đều tần suất}: các khoảng có số bài gần bằng nhau.
+\end{itemize}
+
+\begin{table}[H]\centering
+\caption{Số khoảng thực tế của 44 biến số ở fold thứ nhất}\label{tab:khoang}
+\bangso{khoang}
+\end{table}
+
+Khi một giá trị lặp lại nhiều, một số điểm cắt trùng nhau và khoảng có độ rộng bằng 0 bị gộp. Số khoảng thực tế $K_i$ vì vậy có thể nhỏ hơn con số danh nghĩa (Bảng~\ref{tab:khoang}). Công thức của Categorical NB phải dùng $K_i$ thực tế; mục~\ref{sec:kqcat} cho thấy điều gì xảy ra khi khai sai. Chia đều độ rộng không bị gộp nhưng có nhược điểm khác: biến có đuôi dài dồn gần hết số bài vào một khoảng, và một số khoảng không có bài nào.
+
+Mọi tham số của tiền xử lý (trung bình, $\lambda$, điểm cắt) chỉ học từ phần học của từng fold. Kiểm tra tự động xác nhận thay đổi dữ liệu của phần chấm không làm đổi tham số nào.
+
+\traloi{Dữ liệu sạch nhưng khó: hai lớp gần cân bằng, ngưỡng nằm giữa vùng đông bài, phân phối rất lệch và các đặc trưng phụ thuộc nhau. Các tính chất này quyết định cách thiết kế giải pháp ở chương sau.}

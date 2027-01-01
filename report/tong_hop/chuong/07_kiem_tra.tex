@@ -1,0 +1,143 @@
+\chapter{Kết quả trên tập kiểm tra}\label{ch:test}
+
+Chương này đánh giá giải pháp trên 7.929 bài chưa được dùng khi chọn mô hình. Mỗi mô hình được học lại trên toàn bộ 31.714 bài huấn luyện với tham số đã khóa, rồi chấm một lần.
+
+\section{Kết quả chung}
+
+\begin{table}[H]\centering
+\caption{Kết quả trên tập kiểm tra. Hai cột CV là kiểm định chéo trên tập huấn luyện (với M9 là nested CV); KTC là khoảng tin cậy của Macro-F1; LL: Log Loss}\label{tab:test}
+\bangso{test}
+\end{table}
+
+\begin{figure}[H]\centering
+\hinhve{hai_chi_so.png}
+\caption{Macro-F1 và Log Loss trên tập kiểm tra. Góc trên bên trái là tốt nhất. Mũi tên là tác dụng của hiệu chỉnh lên mô hình cuối}\label{fig:haichiso}
+\end{figure}
+
+Mô hình cuối đạt Macro-F1 0,648, accuracy 64,9\%, ROC-AUC 0,699 và Log Loss 0,629. Ba điểm đáng chú ý:
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Kết quả khớp với ước lượng trước đó.} Nested CV cho Macro-F1 0,6477 và Log Loss 0,6274. Việc chọn mô hình không làm kết quả bị thổi phồng đáng kể.
+\item \textbf{Hiệu chỉnh cải thiện rõ xác suất mà không đổi nhãn ở ngưỡng 0,5.} Trước hiệu chỉnh, cùng mô hình có Log Loss 0,893, tệ hơn mốc 0,691. Sau hiệu chỉnh, nó vượt qua mốc này.
+\item \textbf{Mức phân biệt vẫn thấp.} ROC-AUC 0,699 nghĩa là khi lấy ngẫu nhiên một bài Popular và một bài Unpopular, mô hình xếp đúng thứ tự trong khoảng 70\% trường hợp. Các mô hình tốt nhất cũng chỉ nhỉnh hơn một chút, gợi ý rằng phần lớn giới hạn nằm ở thông tin có trong đặc trưng.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\hinhve{nham_lan.png}
+\caption{Ma trận nhầm lẫn. Phần trăm tính theo từng hàng, tức theo nhãn thật}\label{fig:nhamlan}
+\end{figure}
+
+Gaussian NB sau Yeo-Johnson nghiêng về Unpopular: nó bỏ sót 46,3\% số bài Popular (Hình~\ref{fig:nhamlan}). Mô hình cuối cân bằng hơn, bỏ sót 33,1\%, đổi lại nhầm nhiều bài Unpopular hơn.
+
+\begin{figure}[H]\centering
+\hinhve{roc_pr.png}
+\caption{Đường ROC và precision--recall. Đường đứt là mức đoán ngẫu nhiên}\label{fig:roc}
+\end{figure}
+
+\section{Kiểm định sáu bước của giải pháp}\label{sec:saucap}
+
+\begin{table}[H]\centering
+\caption{Sáu cặp so sánh đã chỉ định trước. Hiệu là mô hình sau trừ mô hình trước. F1: Macro-F1; LL: Log Loss, giảm là tốt lên}\label{tab:kiemdinh}
+\bangso{kiem_dinh}
+\end{table}
+
+\begin{figure}[H]\centering
+\hinh[width=0.93\linewidth]{phan_tich/sau_cap.png}
+\caption{Hiệu của sáu cặp với khoảng tin cậy 95\%}\label{fig:saucap}
+\end{figure}
+
+Ba trong sáu bước có khác biệt được xác nhận (Bảng~\ref{tab:kiemdinh}, Hình~\ref{fig:saucap}):
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Yeo-Johnson} tăng Macro-F1 0,0342 so với chỉ chuẩn hóa.
+\item \textbf{Tối ưu $\alpha$} giảm Log Loss 0,1743. Tuy nhiên Macro-F1 giảm từ 0,636 xuống 0,618 (Bảng~\ref{tab:test}).
+\item \textbf{Temperature Scaling} tốt hơn tối ưu $\alpha$: Log Loss thấp hơn 0,0096, và giữ được Macro-F1 0,636.
+\end{itemize}
+Ba bước còn lại không đủ bằng chứng:
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Categorical 3 khoảng thay Gaussian}: Macro-F1 cao hơn 0,0125, nhưng $p$ sau hiệu chỉnh Holm là 0,084. Khoảng tin cậy của riêng cặp này không chứa 0; Holm đòi bằng chứng mạnh hơn vì có sáu phép so sánh. Quy tắc đã khóa là dùng $p$ sau Holm, nên đề tài không kết luận Categorical tốt hơn.
+\item \textbf{NB hỗn hợp} không cho thấy lợi ích so với Categorical cùng số khoảng.
+\item \textbf{Ngưỡng tối ưu} gần như không thay đổi gì: hiệu $-$0,0001.
+\end{itemize}
+``Chưa đủ bằng chứng'' không có nghĩa là hai mô hình đã được chứng minh bằng nhau.
+
+\section{So với Logistic Regression và Random Forest}
+
+\begin{table}[H]\centering
+\caption{Đối chứng trừ mô hình cuối (mô tả)}\label{tab:doichung}
+\bangso{doi_chung}
+\end{table}
+
+Cả hai đối chứng tốt hơn mô hình cuối về Log Loss (Bảng~\ref{tab:doichung}). Về Macro-F1, chỉ Random Forest tốt hơn rõ; khoảng tin cậy của Logistic Regression còn chứa 0. Naive Bayes sau cải tiến đến gần nhưng \textbf{không vượt} hai mô hình này. Ưu điểm còn lại của nó là học nhanh (khoảng 0,1 giây so với 2,6 và 6,7 giây trong một lần đo) và dễ giải thích từng đặc trưng.
+
+\section{Đóng góp của các thành phần khác}
+
+\begin{table}[H]\centering
+\caption{Các thay đổi ngoài sáu cặp (mô tả, không kiểm định)}\label{tab:ablation}
+\bangso{ablation}
+\end{table}
+
+Macro-F1 và Log Loss thường đi ngược nhau (Bảng~\ref{tab:ablation}). Chuẩn hóa và tăng số khoảng giúp phân loại nhưng làm mô hình tự tin hơn. Tối ưu $s$ thì ngược lại. Trong bảng này, chỉ Temperature Scaling giảm mạnh Log Loss mà không đổi nhãn nào.
+
+Một phân tích khám phá cho thấy Categorical \emph{10 khoảng} cao hơn Gaussian sau Yeo-Johnson 0,024 Macro-F1 (KTC 95\%: 0,014 đến 0,034), rõ hơn bản 3 khoảng. Cặp này không được chỉ định trước, nên chỉ gợi ý điều nên kiểm định trong nghiên cứu sau.
+
+\begin{figure}[H]\centering
+\hinhve{reliability.png}
+\caption{Xác suất đoán và tỷ lệ Popular thật. Điểm càng gần đường chéo, xác suất càng đáng tin. Thanh dọc là khoảng tin cậy 95\%}\label{fig:reliability}
+\end{figure}
+
+Hình~\ref{fig:reliability} cho thấy tác dụng của hiệu chỉnh. Trước hiệu chỉnh, những bài được gán xác suất gần 0 vẫn có khoảng 30\% là Popular. Sau hiệu chỉnh, các điểm gần đường chéo hơn nhiều, nhưng ở vài mức tỷ lệ thật vẫn cao hơn xác suất đoán khoảng 4 đến 5 điểm phần trăm; ECE giảm từ 0,196 xuống 0,024. Ở hai đầu chỉ có vài bài nên khoảng tin cậy rất rộng.
+
+\section{Độ bền theo thời gian}\label{sec:t1t2}
+
+\begin{table}[H]\centering
+\caption{Hai phép thử theo thời gian. Khoảng tin cậy tính theo ngày đăng. F1: Macro-F1, LL: Log Loss}\label{tab:thoigian}
+\bangso{thoi_gian}
+\end{table}
+
+\textbf{Mô hình cuối giữ được chất lượng}: Macro-F1 0,645 ở T1 và 0,661 ở T2, so với 0,648 trên tập kiểm tra ngẫu nhiên (Bảng~\ref{tab:thoigian}). Con số cao hơn ở T2 không có nghĩa là mô hình đoán bài tương lai giỏi hơn, vì hai tập gồm những bài khác nhau và tỷ lệ Popular cũng khác (48,0\% so với 53,4\%). Kết luận phù hợp là chưa thấy dấu hiệu suy giảm.
+
+\begin{figure}[H]\centering
+\hinh[width=0.86\linewidth]{phan_tich/t1_theo_cua_so.png}
+\caption{Macro-F1 ở năm cửa sổ của T1}\label{fig:t1}
+\end{figure}
+
+\subsection{Mô hình dùng \texorpdfstring{$\alpha$}{alpha} tối ưu kém bền}
+
+M7 giảm mạnh ở T1, chỉ còn 0,514. Bảng~\ref{tab:cuaso} cho thấy vấn đề nằm ở các cửa sổ đầu.
+
+\begin{table}[H]\centering
+\caption{T1 theo cửa sổ. F1 là Macro-F1. Tỷ lệ đoán của M7 là phân tích khám phá}\label{tab:cuaso}
+\bangso{cua_so}
+\end{table}
+
+Giá trị $\alpha=9.709$ được chọn bằng kiểm định chéo 5 fold trên 31.714 bài, tức mỗi lần học khoảng 25.400 bài. Ở cửa sổ đầu chỉ có 5.255 bài để học. Mức làm trơn này lấn át dữ liệu, kéo mọi xác suất có điều kiện về gần nhau, và mô hình đoán tất cả là Popular. Giảm $\alpha$ theo cỡ phần học chỉ nâng Macro-F1 gộp lên 0,565, nên cỡ của $\alpha$ chỉ giải thích một phần. Phần còn lại phù hợp với việc tỷ lệ Popular lúc học khác lúc chấm, nhưng thí nghiệm chưa tách được hai nguyên nhân.
+
+Đây là một khác biệt thực tế giữa hai cách sửa độ tự tin. Temperature Scaling giữ nguyên nhãn ở ngưỡng 0,5 dù phần học lớn hay nhỏ. $\alpha$ lớn có thể làm hỏng cả nhãn.
+
+\subsection{So với Logistic Regression ở T1 (khám phá)}
+
+Khi gộp cả năm cửa sổ, mô hình cuối cao hơn Logistic Regression 0,0107 Macro-F1 (KTC 95\%: 0,0044 đến 0,0177). Tách theo cửa sổ thì bức tranh khác.
+
+\begin{table}[H]\centering
+\caption{Mô hình cuối trừ Logistic Regression ở T1}\label{tab:m9m12}
+\bangso{m9_m12}
+\end{table}
+
+Ưu thế chủ yếu đến từ cửa sổ 1 (Bảng~\ref{tab:m9m12}). Bỏ cửa sổ này, khoảng tin cậy của hiệu Macro-F1 chứa 0, còn Log Loss nghiêng về Logistic Regression. Kết luận được hỗ trợ là mô hình cuối \textbf{tốt hơn ở hai cửa sổ đầu, không phải tốt hơn nói chung}. Ở hai cửa sổ đó, phần học vừa nhỏ vừa có tỷ lệ Popular khác phần chấm. Vì vậy không thể quy lợi thế này cho riêng việc có ít dữ liệu. Ở T2, hai mô hình chưa phân biệt được: hiệu $-$0,006 (KTC 95\%: $-$0,015 đến 0,004).
+
+\subsection{Ba giới hạn khi đọc T1 và T2}
+\begin{itemize}\setlength\itemsep{1pt}
+\item $\alpha$, $T$ và $\tau$ được chọn trên tập huấn luyện ngẫu nhiên, có cả bài mới.
+\item Trong 26.437 bài được chấm ở T1, 5.345 bài cũng thuộc tập kiểm tra ngẫu nhiên.
+\item Khoảng 80\% số bài của T2 đã được dùng trong quá trình phát triển.
+\end{itemize}
+
+\section{Tổng hợp độ bền}
+
+\begin{table}[H]\centering
+\caption{Macro-F1 trong bốn điều kiện; trong ngoặc là thứ hạng của sáu mô hình}\label{tab:doben}
+\bangso{do_ben}
+\end{table}
+
+M6 và M10 có cùng nhãn nên được ghi chung và tính là hai mô hình đồng hạng. Mọi mô hình đều đổi hạng ít nhất một lần, nhưng nhiều lần đổi hạng đến từ chênh lệch rất nhỏ. Vì vậy nên đọc độ lớn, không chỉ đọc thứ hạng (Bảng~\ref{tab:doben}). Mô hình cuối không tham gia xếp hạng vì nó chính là M6 bản 10 khoảng; ở cột cuối, nó dùng ngưỡng 0,5.
+
+\traloi{Trên tập kiểm tra, giải pháp đưa Naive Bayes từ Macro-F1 0,492 và Log Loss 1,108 (dữ liệu gốc) lên 0,648 và 0,629. Yeo-Johnson và Temperature Scaling được xác nhận là có ích. Random Forest vẫn tốt hơn mô hình cuối ở cả hai chỉ số.}

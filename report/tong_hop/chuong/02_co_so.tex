@@ -1,0 +1,59 @@
+\chapter{Cơ sở lý thuyết và nghiên cứu liên quan}\label{ch:coso}
+
+\section{Naive Bayes}
+
+Gọi $x=(x_1,\dots,x_d)$ là các đặc trưng của một bài và $c$ là lớp. Theo công thức Bayes,
+\[
+P(c\mid x)=\frac{P(c)\,P(x\mid c)}{\sum_{k}P(k)\,P(x\mid k)}.
+\]
+$P(c)$ là \emph{xác suất tiên nghiệm}, tức tỷ lệ của lớp $c$ trong dữ liệu học. Ước lượng trực tiếp $P(x\mid c)$ cho 58 đặc trưng cùng lúc là không khả thi. Naive Bayes giả định các đặc trưng độc lập khi biết lớp, nên
+\[
+P(x\mid c)=\prod_{i=1}^{d}P(x_i\mid c).
+\]
+Mỗi thừa số chỉ liên quan đến một đặc trưng, do đó dễ ước lượng. Hai cách ước lượng thường dùng là:
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Gaussian NB}: coi $x_i$ trong mỗi lớp có phân phối chuẩn.
+\item \textbf{Categorical NB}: $x_i$ nhận một số hữu hạn giá trị, xác suất là tần suất đếm được.
+\end{itemize}
+
+Giả định độc lập hiếm khi đúng. Domingos và Pazzani \cite{domingos1997} chỉ ra rằng bộ phân lớp vẫn có thể tối ưu theo lỗi phân loại dù giả định này bị vi phạm. Lý do trực quan là nhãn chỉ phụ thuộc lớp nào có điểm cao hơn, không cần điểm đó đúng. Xác suất thì khác. Khi hai đặc trưng mang cùng thông tin, Naive Bayes tính bằng chứng đó hai lần, và xác suất bị đẩy về gần 0 hoặc gần 1. Niculescu-Mizil và Caruana \cite{niculescu2005} quan sát đúng xu hướng này trong thực nghiệm.
+
+\section{Xử lý biến liên tục}
+
+Có hai hướng. Hướng thứ nhất giữ biến liên tục và đưa nó gần phân phối chuẩn hơn. Yeo và Johnson \cite{yeo2000} đề xuất một họ phép biến đổi lũy thừa xác định trên toàn trục số, nên dùng được cả với giá trị âm; điều này cần thiết vì dữ liệu có biến nhận giá trị $-1$.
+
+Hướng thứ hai chia biến thành khoảng rồi dùng Categorical NB. Cách chia đơn giản nhất là chia đều độ rộng (equal-width) hoặc chia đều tần suất (equal-frequency). Fayyad và Irani \cite{fayyad1993} chọn điểm cắt theo entropy của nhãn. Các nghiên cứu sau tiếp tục phát triển hướng này: Wong \cite{wong2012} kết hợp nhiều cách rời rạc hóa; Zhang và cộng sự \cite{zhang2023} xử lý có hệ thống các giá trị lặp; Wang và cộng sự \cite{wang2024} cân bằng giữa thông tin phân biệt và khả năng tổng quát hóa. Đề tài dùng hai cách chia đơn giản làm chính và phương pháp của Fayyad--Irani làm thí nghiệm mở rộng, vì mục tiêu là đánh giá các bước tính toán số, không phải đề xuất một cách rời rạc hóa mới.
+
+\section{Tính toán với số rất nhỏ}
+
+Máy tính lưu số thực với độ chính xác hữu hạn \cite{higham2002}. Số dương nhỏ nhất của kiểu 64 bit (float64) vào khoảng $5\cdot10^{-324}$, của kiểu 32 bit (float32) khoảng $10^{-45}$. Kết quả nhỏ hơn mức này bị làm tròn về 0; hiện tượng đó gọi là \emph{underflow}. Cách xử lý chuẩn là chuyển sang miền log và dùng phép Log-Sum-Exp. Blanchard, Higham và Higham \cite{blanchard2021} phân tích sai số của phép này và cho thấy công thức có trừ giá trị lớn nhất chính xác ngang công thức không trừ, đồng thời tránh được tràn số.
+
+Khi cộng rất nhiều số, sai số làm tròn tích lũy dần. Thuật toán của Kahan \cite{kahan1965} giữ lại phần bị mất ở mỗi bước để bù vào bước sau. Đề tài kiểm tra xem việc này có cần thiết với 58 đặc trưng hay không.
+
+\section{Tối ưu một chiều không dùng đạo hàm}
+
+Nhiều tham số của mô hình là một con số duy nhất, và việc đánh giá mỗi giá trị đòi hỏi chấm lại mô hình. Tìm kiếm trên lưới thử mọi giá trị cho trước. Golden Section Search thu hẹp dần khoảng chứa cực tiểu theo tỷ lệ vàng. Phương pháp Brent \cite{brent1973} kết hợp bước tỷ lệ vàng với nội suy parabol để hội tụ nhanh hơn gần cực tiểu. Cả hai phương pháp này chỉ tìm cực tiểu trong một khoảng đã cho, không bảo đảm đó là cực tiểu toàn cục.
+
+\section{Hiệu chỉnh xác suất}\label{sec:lthieuchinh}
+
+Một mô hình được gọi là \emph{hiệu chỉnh tốt} khi trong số các bài được gán xác suất 70\%, có khoảng 70\% thật sự là Popular. Có ba cách hiệu chỉnh sau khi mô hình đã học xong:
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Isotonic regression} tìm một hàm không giảm, dạng bậc thang. Zadrozny và Elkan \cite{zadrozny2002} dùng cách này để chuyển điểm của bộ phân lớp thành xác suất.
+\item \textbf{Platt scaling} \cite{platt1999} dùng hàm sigmoid hai tham số, ban đầu cho máy vectơ hỗ trợ.
+\item \textbf{Temperature Scaling} chỉ dùng một tham số. Guo và cộng sự \cite{guo2017} cho thấy cách này hiệu quả trên phần lớn các bộ dữ liệu họ thử với mạng nơ-ron.
+\end{itemize}
+Với Naive Bayes, Niculescu-Mizil và Caruana \cite{niculescu2005} cho rằng sigmoid không phải dạng phù hợp nhất và isotonic tốt hơn khi có đủ dữ liệu, nhưng dễ quá khớp khi dữ liệu ít. Đề tài so cả ba cách trên cùng điều kiện. Kết quả ở Chương~\ref{ch:train} không hoàn toàn giống nhận định này.
+
+\section{Chọn mô hình và đánh giá không thiên lệch}
+
+Nếu dùng cùng một dữ liệu vừa để chọn tham số vừa để báo cáo kết quả, con số thu được thường đẹp hơn thực tế. Varma và Simon \cite{varma2006} cho thấy hiện tượng này bằng mô phỏng và chỉ ra rằng kiểm định chéo lồng nhau (nested cross-validation) cho ước lượng gần như không lệch. Khi so sánh nhiều cặp mô hình, khả năng có ít nhất một kết luận sai tăng lên. Phương pháp Holm \cite{holm1979} hiệu chỉnh các giá trị $p$ để kiểm soát khả năng đó.
+
+Để chọn đặc trưng, đề tài dùng Mutual Information và tiêu chí mRMR của Peng, Long và Ding \cite{peng2005}. Tiêu chí này ưu tiên biến liên quan nhiều đến nhãn nhưng ít trùng với các biến đã chọn.
+
+\section{Các nghiên cứu trên cùng bộ dữ liệu}
+
+Bộ dữ liệu do Fernandes, Vinagre và Cortez công bố cùng bài báo năm 2015 \cite{fernandes2015}. Tệp mô tả kèm dữ liệu ghi kết quả tốt nhất của các tác giả là accuracy 67\% và AUC 0,73, đạt bằng Random Forest với cửa sổ trượt theo thời gian. Tsai và Wu \cite{tsai2022} sau đó thử Random Forest, LightGBM, XGBoost và One-Class SVM cho bài toán phổ biến của tin trực tuyến. Các con số này không so trực tiếp được với đề tài vì cách chia dữ liệu khác nhau. Chúng chỉ cho thấy đây là bài toán khó: ngay cả mô hình mạnh cũng chỉ đạt AUC khoảng 0,73.
+
+Khoảng trống mà đề tài nhắm tới là đánh giá \emph{từng bước} của một quy trình Naive Bayes: bước nào thật sự có ích, ích cho nhãn hay cho xác suất, và ích bao nhiêu trên dữ liệu chưa dùng khi chọn mô hình. Mô hình và phép biến đổi được đối chiếu với thư viện scikit-learn \cite{sklearn}, các phép tối ưu và hàm số học với SciPy \cite{scipy}.
+
+\traloi{Naive Bayes thường gán nhãn tốt hơn mức giả định độc lập gợi ý, nhưng xác suất của nó quá tự tin. Vì vậy đề tài đánh giá nhãn và xác suất riêng, và xem hiệu chỉnh xác suất là một phần của giải pháp.}
