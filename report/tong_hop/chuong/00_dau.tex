@@ -30,6 +30,7 @@ Nhóm thực hiện: & \thanhvien
 \item Hiệu chỉnh xác suất là phần có tác dụng rõ nhất: Log Loss giảm từ 0,893 xuống 0,629, sai số hiệu chỉnh ECE giảm từ 0,196 xuống 0,024, không đổi nhãn nào ở ngưỡng 0,5.
 \item Yeo-Johnson cải thiện Macro-F1 so với chỉ chuẩn hóa (+0,034). Chưa đủ bằng chứng rằng Categorical tốt hơn Gaussian ở cặp đã chỉ định, hoặc rằng mô hình hỗn hợp có lợi. Tối ưu ngưỡng không cải thiện Macro-F1.
 \item Random Forest tốt hơn mô hình cuối ở cả Macro-F1 (0,657) và Log Loss (0,611). Logistic Regression tốt hơn rõ về Log Loss (0,622); về Macro-F1 thì chưa phân biệt được.
+\item Trong phân tích bổ sung sau khi đã có các kết quả trên, Naive Bayes chọn biến đạt Log Loss 0,618 và Macro-F1 0,658; tổ hợp Naive Bayes đạt 0,604 và 0,664 (Phụ lục~\ref{ch:caitien}).
 \end{itemize}
 Như vậy, biến đổi và chia khoảng giúp việc gán nhãn, hiệu chỉnh giúp chất lượng xác suất, còn Log-Sum-Exp giữ phép tính ổn định. Tối ưu tham số làm trơn và ngưỡng không cải thiện việc gán nhãn. Mức phân biệt chung vẫn thấp, nên mô hình không phù hợp để quyết định cho từng bài riêng lẻ.
 

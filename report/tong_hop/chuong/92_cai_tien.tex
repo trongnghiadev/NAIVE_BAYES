@@ -121,3 +121,46 @@ Mô hình này tốt hơn mô hình cuối về Log Loss ở cả hai cách ch�
 \textbf{Ghép biến.} Nhóm thử thêm 100 biến ghép từ các cặp tương tác mạnh và bốn số khoảng cho mỗi biến. Log Loss giảm thêm 0,003 khi chia ngẫu nhiên và 0,002 khi học lại hằng tháng, nhưng không đạt tiêu chí ($p$ sau Holm là 0,073 và 0,184). Vì vậy bản 27 biến vẫn là đề xuất.
 
 \traloi{Với Naive Bayes trên dữ liệu này, bỏ bớt biến trùng thông tin có ích hơn thêm biến hay đổi cách gán nhãn. Mô hình cuối đã khóa giữ nguyên; chọn biến từng bước là cải tiến nên kiểm định đầu tiên khi có dữ liệu mới, vì nó vẫn là Naive Bayes và vẫn dễ giải thích.}
+
+\section*{Chấm các cải tiến trên tập kiểm tra}
+
+Nghiên cứu tiếp tục thêm bốn vòng với hai ý tưởng chính. \textbf{Biến hàng xóm}: trong các bài học giống bài đang xét, bao nhiêu phần là phổ biến. \textbf{Naive Bayes địa phương}~\cite{frank2003}: học một Naive Bayes riêng từ 2.000 bài giống nhất, nên giả định độc lập chỉ cần đúng trong vùng lân cận. Khi hai vòng liên tiếp không cải thiện đủ, nhóm dừng theo quy tắc đặt trước và khóa ba phương án:
+
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{NB chọn biến:} Naive Bayes thuần với các biến được chọn từng bước~\cite{langley1994}, một hệ số $T$.
+\item \textbf{NB lân cận:} thêm biến hàng xóm và Naive Bayes địa phương.
+\item \textbf{NB tổ hợp:} trung bình của bốn mô hình, gồm ba bản có trọng số và phụ thuộc một cha.
+\end{itemize}
+
+Ba phương án, tiêu chí và mã nguồn được gắn tag \texttt{khoa-cai-tien} trước khi chấm. Tập kiểm tra được chấm một lần.
+
+\begin{table}[H]\centering
+\caption{Ba cải tiến trên 7.929 bài kiểm tra; mọi mô hình dùng ngưỡng 0,5}\label{tab:chamcaitien}
+\small\bangso{cham_cai_tien}
+\end{table}
+
+\textbf{Cả ba đạt tiêu chí}: Log Loss thấp hơn mô hình cuối với $p$ sau Holm là 0,0003. NB tổ hợp có Log Loss thấp hơn Random Forest (hiệu −0,006), còn Macro-F1 thì chưa phân biệt được. Đây là phân tích bổ sung: nhóm đã biết kết quả của mô hình cuối trên tập này, nhưng không dùng tập kiểm tra để thiết kế hay chọn ba phương án.
+
+\section*{Chỉ kết luận khi đủ chắc chắn}
+
+Bài có gần 1.400 lượt chia sẻ gần như không đoán được: Gradient Boosting học riêng vùng này cũng chỉ đạt AUC 0,547. Thay vì cố đoán, mô hình có thể trả lời ``chưa chắc'' khi xác suất gần 0,5. Mức từ chối được khóa trước và không dùng nhãn.
+
+\begin{figure}[H]\centering
+\hinh{nghien_cuu_du_lieu/tu_choi.png}
+\caption{Tỷ lệ đoán đúng khi chỉ trả lời những bài chắc nhất, trên 30\% tập huấn luyện để riêng}\label{fig:tuchoi}
+\end{figure}
+
+Trên tập kiểm tra, NB chọn biến trả lời 50,8\% số bài và đúng 74,0\%, so với 66,0\% khi trả lời mọi bài. Cơ chế này không làm bài khó thành dễ, nên luôn phải ghi kèm tỷ lệ bài được trả lời.
+
+\section*{Naive Bayes nói gì về bài phổ biến}
+
+Mỗi biến trong Naive Bayes cộng một lượng bằng chứng riêng, nên có thể đọc trực tiếp dấu hiệu nào đi cùng bài phổ biến (Hình~\ref{fig:bangchung}).
+
+\begin{figure}[H]\centering
+\hinh{nghien_cuu_du_lieu/bang_chung.png}
+\caption{Tỷ lệ bài phổ biến ở nhóm cao nhất và thấp nhất của các biến đóng góp nhiều, phần phát triển}\label{fig:bangchung}
+\end{figure}
+
+Bài đăng cuối tuần có 70,8\% bài phổ biến, ngày thường 50,7\%. Kênh Social Media đạt 75,0\%, kênh Entertainment 41,5\%. Từ khóa từng phổ biến và bài được dẫn từng được chia sẻ nhiều là hai dấu hiệu mạnh nhất. Phần lớn quan hệ giữ nguyên chiều khi chia dữ liệu thành bốn giai đoạn. Đây là tương quan, không phải nguyên nhân: đổi ngày đăng chưa chắc làm bài được chia sẻ nhiều hơn.
+
+\traloi{Trên tập kiểm tra, chọn biến giúp Naive Bayes thuần tốt hơn mô hình cuối, và tổ hợp Naive Bayes đạt Log Loss thấp hơn Random Forest. Nếu cần giải thích thì dùng NB chọn biến; nếu chỉ cần dự đoán tốt thì dùng NB tổ hợp.}

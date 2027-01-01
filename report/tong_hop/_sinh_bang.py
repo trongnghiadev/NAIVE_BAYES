@@ -470,6 +470,20 @@ def b_nb_chon_bien():
     return bang("llrrrl", ["Cách chấm", "Chỉ số", "C0", "NB chọn biến", "TB3", "NB chọn biến trừ C0"], dong, (2,))
 
 
+KTC2 = "kiem_thu_cai_tien/"
+
+
+def b_cham_cai_tien():
+    ten = {"M9": "Mô hình cuối (M9)", "M12": "Logistic Regression", "M13": "Random Forest", "SEL20_LICH_BO": "NB chọn biến", "GT_HX_DP": "NB lân cận", "TB_HX_DP": "NB tổ hợp"}
+    dong = []
+    for m, t in ten.items():
+        r = tim(KTC2 + "chi_so.csv", mo_hinh=m).iloc[0]
+        q = tim(KTC2 + "kiem_dinh.csv", a="M9", b=m, chi_so="log_loss") if m.isupper() and "_" in m else []
+        dong.append([t, so(r["macro_f1"]), ktc(r["macro_f1_duoi"], r["macro_f1_tren"], 3), so(r["roc_auc"]), so(r["log_loss"]),
+                     f"{so(q.iloc[0]['hieu'], 3, True)} {ktc(q.iloc[0]['ktc_duoi'], q.iloc[0]['ktc_tren'], 3)}" if len(q) else "--"])
+    return bang("lrlrrl", ["Mô hình", "Macro-F1", "KTC 95\\%", "AUC", "Log Loss", "Log Loss trừ M9"], dong, (3,))
+
+
 BANG = {k[2:]: f for k, f in list(globals().items()) if k.startswith("b_")}
 
 # ---------------------------------------------------------------- kiểm số trong lời văn
@@ -564,6 +578,11 @@ def so_loi_van():
         "chọn biến: xác nhận": " ".join(ng(mot(DLN + "kiem_chung_chi_so.csv", "so_bai", cau_hinh="C0", cach=c)) for c in ("ngau_nhien", "hang_thang"))
         + " " + " ".join(so(v, 4) for v in tim(DLN + "kiem_chung_kiem_dinh.csv", b="SEL20_LICH_BO", chi_so="log_loss")["p_holm"]),
         "đường học": " ".join(f"{ng(r['so_bai_hoc'])} {so(r['log_loss'])} {so(r['macro_f1'])}" for m in ("C0", "SEL20_LICH_BO") for _, r in tim(DLN + "duong_hoc.csv", cau_hinh=m).iterrows()),
+        "chấm cải tiến": " ".join(so(x) for x in tim(KTC2 + "kiem_dinh.csv", a="M9", chi_so="log_loss")["p_holm"]) + " " + " ".join(so(x, 4) for x in tim(KTC2 + "kiem_dinh.csv", a="M9", chi_so="log_loss")["p_holm"])
+        + " " + " ".join(f"{so(r['hieu'])} {so(r['ktc_duoi'])} {so(r['ktc_tren'])} {so(r['p'])}" for _, r in tim(KTC2 + "kiem_dinh.csv", a="M13", b="TB_HX_DP").iterrows()),
+        "chưa chắc trên test (%)": " ".join(pt(x, 1) for c in ("ty_le_tra_loi", "dung_moi_bai", "dung_tra_loi") for x in tim(KTC2 + "chua_chac.csv")[c]),
+        "vùng gần ngưỡng": " ".join(so(x) for x in tim(DLN + "vung_gan_nguong.csv")["auc_vung"]),
+        "bằng chứng (%)": " ".join(pt(x, n) for c in ("ty_le_popular_cao_nhat", "ty_le_popular_thap_nhat") for x in tim(DLN + "bang_chung.csv")[c] for n in (0, 1)),
         "độ trễ": " ".join(f"{ng(r['so_bai'])} {so(r['log_loss'])}" for m in ("C0", "SEL20_LICH_BO") for t in (0, 150, 240) for _, r in tim(DLN + "do_tre.csv", cau_hinh=m, tre=t).iterrows()),
         "ghép biến: kiểm chứng": " ".join(f"{so(abs(r['hieu']))} {so(r['p_holm'])}" for _, r in tim(DLN + "kiem_chung_kiem_dinh_ghep.csv", chi_so="log_loss").iterrows()),
         "chọn biến: 11 biến": so(o(DLN + "bien_duoc_chon.csv", "buoc", 11, "log_loss")),

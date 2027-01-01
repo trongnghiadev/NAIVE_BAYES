@@ -31,6 +31,8 @@ Thông tin thư mục được đối chiếu qua Crossref, trang của tác gi�
 | 23 | – | webb2005 | Phụ lục C | Chưa đọc toàn văn. Tóm tắt: lấy trung bình mọi mô hình một cha. Thư mục và DOI đối chiếu qua Springer |
 | 24 | – | saerens2002 | Phụ lục C | Chưa đọc toàn văn. Tóm tắt: chỉnh đầu ra theo tỷ lệ lớp mới bằng EM. Thư mục đối chiếu qua Crossref |
 | 25 | – | friedman1997 | Phụ lục C | Chưa đọc toàn văn. Tóm tắt: TAN thêm cây phụ thuộc giữa các biến. Thư mục đã đối chiếu; DOI chưa mở được để xác nhận |
+| 26 | – | frank2003 | Phụ lục C | Chưa đọc toàn văn. Tóm tắt: học Naive Bayes trên vùng lân cận của từng điểm lúc dự đoán. Tác giả, trang đối chiếu qua kết quả tìm kiếm (dblp, kho Waikato) ngày 01/01/2027 |
+| 27 | – | langley1994 | Phụ lục C | Chưa đọc toàn văn. Tóm tắt: tìm kiếm tham lam tập biến cho Naive Bayes khi các biến tương quan. Tác giả, trang đối chiếu qua kết quả tìm kiếm (arXiv, mlanthology) ngày 01/01/2027 |
 
 ## Hạng tạp chí (Q1/Q2)
 
