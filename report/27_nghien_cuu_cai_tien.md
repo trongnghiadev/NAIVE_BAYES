@@ -32,3 +32,9 @@ Các vòng sau kết hợp và tinh chỉnh ý tưởng tốt; mọi cấu hình
 **Quy tắc chọn.** Trong các mô hình họ Naive Bayes, lấy Log Loss 5 fold thấp nhất, với điều kiện so với C0: Macro-F1 5 fold không thấp hơn, và Log Loss gộp không cao hơn ở cả 6 khối lẫn 10 khối.
 
 **Xác nhận.** So phương án được chọn với C0 trên phần xác nhận, mô hình chỉ học từ phần phát triển, theo hai cách: học toàn bộ phần phát triển; và học bài cũ chấm bài mới (6 khối). Mỗi cách xét Log Loss và Macro-F1: bốn kiểm định hoán vị, hiệu chỉnh Holm, mức 0,05. Gọi là **được xác nhận** khi Log Loss tốt hơn có ý nghĩa ở cả hai cách và Macro-F1 không kém có ý nghĩa ở cách nào.
+
+## 2. Phương án được chọn, ghi trước khi mở phần xác nhận
+
+Sau tám vòng, quy tắc chọn cho **TB_3**: trung bình log-odds của ba mô hình K20_S5_HB, K20_S8_HB và K20_S12. Chưa có con số nào trên phần xác nhận được tính.
+
+Mốc tham khảo cũng được chấm ở phần xác nhận nhưng không kiểm định: TB_3+N50, C0+N50, C1, K20, K20_S8_HB, M12, M13, GBM, GBM_HB.

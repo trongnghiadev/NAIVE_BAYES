@@ -132,3 +132,96 @@ def test_khong_doi_dau_vao_va_tat_dinh(dl, ma):
     a, b = (rr.CAU_HINH[ma]().fit(X, y, n).log_odds(X[:50]) for _ in range(2))
     np.testing.assert_array_equal(a, b)
     pd.testing.assert_frame_equal(X, goc)
+
+
+def test_hang_gan_day_tinh_tay():
+    """Ngày 0..3 (timedelta 3..0), cửa sổ 2 ngày: chỉ so với bài của hai ngày trước, không với bài cùng ngày."""
+    X = pd.DataFrame({"a": [5.0, 1.0, 3.0, 3.0, 9.0, 4.0]})
+    ngay = np.array([3, 3, 2, 1, 1, 0])
+    np.testing.assert_allclose(rn.hang_gan_day(X, ngay, ["a"], 2, 1)[:, 0], [0.5, 0.5, 0.5, 2.5 - 1, 3, 2 / 1][:3] + [1.5 / 3, 1, 2 / 3])
+
+
+def test_hang_gan_day_khong_nhin_tuong_lai(dl):
+    X, _, n = dl
+    cot, cu = ["kw_avg_avg", "self_reference_min_shares"], (n > n.median()).to_numpy()
+    a, hong = rn.hang_gan_day(X, n, cot), X.copy()
+    hong.loc[~cu, cot] = 1e9
+    np.testing.assert_array_equal(a[cu], rn.hang_gan_day(hong, n, cot)[cu])
+    assert ((a >= 0) & (a <= 1)).all() and a.std() > 0.2
+
+
+def test_ty_le_nen():
+    assert rn.ty_le_nen(np.log(0.6 / 0.4), 0.6) == pytest.approx(0)
+
+
+def test_spode_gop_lai_la_aode(dl):
+    X, y, _ = (v.iloc[:800] for v in dl)
+    s = np.ones(800)
+    a, b = rn.Aode(3).fit(X, y.to_numpy(), s), rn.Spode(3).fit(X, y.to_numpy(), s)
+    S0, S1, V = a._diem(X)
+    np.testing.assert_allclose(b.transform(X), S1 - S0)
+    a.du_[:] = True
+    np.testing.assert_allclose(a.transform(X)[:, 0], np.logaddexp.reduce(S1, 1) - np.logaddexp.reduce(S0, 1))
+
+
+def test_san_so_dem_giu_tong_va_giam_dao_dong(dl):
+    X, y, _ = dl
+    a, b = (rn.DonBien(20, lan).fit(X, y.to_numpy(), np.ones(len(X))) for lan in (0.0, 1.5))
+    i = list(X).index("kw_avg_avg")
+    assert np.abs(np.diff(b.r_[i])).sum() < np.abs(np.diff(a.r_[i])).sum()
+    j = list(X).index("is_weekend")
+    np.testing.assert_array_equal(a.r_[j], b.r_[j])
+
+
+def test_ty_le_gan_day_chi_dung_bai_truoc():
+    hoc, y = np.array([9.0, 8, 7, 3, 2]), np.array([1, 1, 0, 0, 0])  # timedelta: 9 là cũ nhất
+    np.testing.assert_allclose(rn.ty_le_gan_day([9.0, 7.0, 2.0], hoc, y, cua_so=2, it_nhat=2), [0.5, 3 / 4, 1 / 4])
+
+
+def test_xac_nhan_hoc_tu_phat_trien_cham_tren_xac_nhan():
+    import run_research_confirm as rc
+    pt, xn = rr.chia()
+    ngay = split.doc_mo_ta_train()["timedelta"]
+    lan = rc.cac_lan_xac_nhan(ngay, pt, xn)
+    assert len(lan) == 6
+    for cach, _, hoc, kd in lan:
+        assert set(hoc) <= set(pt) and set(kd) <= set(xn)
+        if cach == "thoi_gian":
+            assert ngay.iloc[kd].max() < ngay.iloc[hoc].min()
+
+
+def test_moi_mo_hinh_mot_cha_dung_thu_tu_bien(dl):
+    """Mã HB chỉ thêm cột, không đổi cột cũ và không đụng nhãn."""
+    X, _, n = dl
+    Z = rr.bo_bien(X, n, "K20_HB")
+    pd.testing.assert_frame_equal(Z[X.columns], X)
+    assert Z.shape[1] == X.shape[1] + 12 and list(rr.bo_bien(X, n, "K20")) == list(X)
+
+
+def test_tap_hop_mot_mo_hinh_du_bien_la_mo_hinh_don(dl):
+    X, y, n = (v.iloc[:1500] for v in dl)
+    a = rn.TapHop(1, 1.0, (5,), luoi=rn.LUOI).fit(X, y, n).log_odds(X[:30])
+    b = rn.MoHinh([lambda: rn.DonBien(20), lambda: rn.Spode(5)]).fit(X, y, n).log_odds(X[:30])
+    np.testing.assert_allclose(a, b)
+
+
+def test_dem_gan_day_tinh_tay():
+    """timedelta 9, 8, 8, 1; cửa sổ 7 ngày trước, không tính bài cùng ngày."""
+    np.testing.assert_array_equal(rn.dem_gan_day([9, 8, 8, 1], [1, 1, 2, 2], 7), [[0, 0], [1, 1], [1, 0], [2, 1]])
+
+
+def test_cap_cha_khop_tinh_tay_va_hoc_duoc_xor():
+    X, y = _gia(600)
+    c = rn.CapCha(1).fit(X, y.to_numpy(), np.ones(600))
+    (i, j), = c.cap_
+    k, z = ({0, 1, 2} - {i, j}).pop(), []
+    for x in X.iloc[:10].to_numpy():
+        v = []
+        for lop in (1, 0):
+            D = X[y == lop].to_numpy()
+            u = (D[:, i] == x[i]) & (D[:, j] == x[j])
+            bien = ((D[:, k] == x[k]).sum() + 1) / (len(D) + 2)
+            v.append(np.log((u.sum() + 1) / (len(D) + 4)) + np.log(((u & (D[:, k] == x[k])).sum() + 30 * bien) / (u.sum() + 30)))
+        z.append(v[0] - v[1])
+    np.testing.assert_allclose(c.transform(X.iloc[:10])[:, 0], z, atol=1e-10)
+    assert ((c.transform(X)[:, 0] > 0) == y).mean() > 0.85
