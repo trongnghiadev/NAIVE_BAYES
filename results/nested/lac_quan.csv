@@ -1,0 +1,5 @@
+uoc_luong,macro_f1,do_lech_chuan,log_loss
+"Chọn và chấm trên cùng 5 fold, tại tau",0.648492,0.006671,0.62743
+"Chọn và chấm trên cùng 5 fold, tại 0,5",0.646748,0.006537,0.62743
+"Nested CV, tại tau",0.647711,0.006153,0.627406
+"Nested CV, tại 0,5",0.646748,0.006537,0.627406

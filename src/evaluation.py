@@ -240,7 +240,7 @@ def chon_cau_hinh(bang):
     """Quy tắc chọn của đề cương 5.1, áp dụng trên bảng chỉ số từng fold.
 
     1. Lấy cấu hình có trung bình Macro-F1 cao nhất; s là độ lệch chuẩn giữa fold của chính nó.
-    2. Ứng viên: mọi cấu hình có trung bình Macro-F1 thấp hơn mức cao nhất DƯỚI s.
+    2. Ứng viên: mọi cấu hình có trung bình Macro-F1 thấp hơn mức cao nhất KHÔNG QUÁ s.
     3. Chọn ứng viên có trung bình Log Loss thấp nhất.
     Trả về (mã được chọn, bảng xếp hạng).
     """
@@ -250,7 +250,7 @@ def chon_cau_hinh(bang):
     s = g["macro_f1"].std()[dau]
     b["kem_cao_nhat"] = b.loc[dau, "macro_f1"] - b["macro_f1"]
     b["nguong_s"] = s
-    b["ung_vien"] = ((b["kem_cao_nhat"] < s) | (b.index == dau)).astype(int)
+    b["ung_vien"] = ((b["kem_cao_nhat"] <= s) | (b.index == dau)).astype(int)
     chon = b.loc[b["ung_vien"] == 1, "log_loss"].idxmin()
     b["duoc_chon"] = (b.index == chon).astype(int)
     return chon, b.reset_index()

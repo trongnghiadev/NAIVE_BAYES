@@ -116,6 +116,13 @@ def test_quy_tac_chon(lech_b, chon):
     assert ma == chon and b["duoc_chon"].sum() == 1
 
 
+def test_quy_tac_chon_kem_dung_bang_s():
+    """Kém đúng bằng s vẫn là ứng viên ("không quá s"). Dãy -2, -2, 0, 2, 2 có phương sai 16/4 = 4
+    nên s = 2, biểu diễn đúng trong máy."""
+    a = np.array([-2, -2, 0, 2, 2.0])
+    assert dg.chon_cau_hinh(bang_gia({"A": a, "B": a - 2}, {"A": 0.9, "B": 0.7}))[0] == "B"
+
+
 # ---------- Chạy 5 fold ----------
 @pytest.fixture(scope="module")
 def train():
@@ -199,5 +206,6 @@ def kiem_tra_file(tep):
 @pytest.mark.parametrize("tep", sorted((data.GOC_REPO / "results").glob("*/du_doan_*.csv")), ids=lambda t: t.stem)
 def test_file_du_doan_khop_bang_chi_so(tep):
     """Mọi file dự đoán trong results/ phải khớp bảng chỉ số nằm cạnh nó."""
-    if tep.stem != "du_doan_M0":  # M0 chỉ có nhãn
+    # M0 chỉ có nhãn; du_doan_nested đối chiếu với nested_fold.csv trong test_run_nested_cv.py
+    if tep.stem not in ("du_doan_M0", "du_doan_nested"):
         kiem_tra_file(tep)
