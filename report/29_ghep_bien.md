@@ -35,3 +35,9 @@ Hai bản đầu (G_J40, G_J100) kém mốc. Nguyên nhân nghi ngờ: bước c
 **Lỗi đã tìm thấy khi viết vòng 2.** Danh sách cặp được chọn lại ở từng fold trong, nên cột thứ q là cặp khác nhau ở các fold khác nhau. Bước chọn nhìn vào những cột bị trộn. Kết quả G_J40 và G_J100 ở trên vì vậy không dùng được, và các bản G_* được chạy lại sau khi sửa: cặp được chọn một lần trên cả phần học rồi giữ nguyên. Các bản dùng cặp trong `report/27` (P30, P100, K20_P*, CapCha) mắc cùng lỗi; S8_P60 và K20_P60 kiểm tra lại ý tưởng đó với mã đã sửa. TB_3 và SEL20_LICH_BO không dùng cặp nên không bị ảnh hưởng.
 
 Vòng 2 buộc **mỗi biến gốc chỉ xuất hiện trong một cột được giữ**: khi thêm một cột, mọi cột đang giữ có chung biến gốc bị thay ra, và chỉ nhận bước đó nếu Log Loss vẫn giảm. Các bản: GP_K, GP_J40, GP_J100, GP_JT, GP_KJ. Quy tắc chọn giữ nguyên.
+
+## 3. Vòng 3, ghi trước khi chạy
+
+Chọn biến một lần dễ dao động: khi hai biến gần trùng nhau, chênh lệch nhỏ quyết định biến nào được giữ. Vòng 3 chọn biến 10 lần, mỗi lần trên một nửa số bài của phần học, rồi nhân bằng chứng của mỗi biến với **tần suất nó được chọn**. Sau đó vẫn chỉ có một hệ số T.
+
+Các bản: TS (20 khoảng), TS_J40 (thêm 40 cặp tương tác), TS_HB (thêm thứ hạng gần đây). Trọng số ở đây là tần suất chọn, không tối ưu trực tiếp theo nhãn, nhưng mô hình không còn thuần như SEL20_LICH_BO và báo cáo phải nói rõ điều đó. Quy tắc chọn giữ nguyên, tính chung cho cả ba vòng.

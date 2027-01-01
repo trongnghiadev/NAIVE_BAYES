@@ -146,3 +146,12 @@ def test_phan_hoach_moi_bien_chi_dung_mot_lan_va_thay_duoc(dl):
     a, b = (g.normal(size=8000) + 1.0 * (2 * v - 1) for _ in range(2))
     F = np.column_stack([1.5 * a, b * 0.3, a + b])  # cột 2 là bản ghép đủ thông tin của biến A và B
     assert list(dn.chon_phan_hoach(F, v, [{"A"}, {"B"}, {"A", "B"}])) == [2]
+
+
+def test_tan_suat_voi_toan_bo_mau_la_chon_mot_lan(dl):
+    """Mỗi mẫu con là toàn bộ dữ liệu thì mọi lần chọn giống nhau, mô hình trùng với chọn biến một lần."""
+    X, y, n, _ = dl
+    a = dn.NBChonBien(rn.DonBien).fit(X, y, n).log_odds(X)
+    np.testing.assert_allclose(dn.NBTanSuat(rn.DonBien, 2, 1.0).fit(X, y, n).log_odds(X), a, rtol=1e-4, atol=1e-5)
+    m = dn.NBTanSuat(rn.DonBien, 4, 0.5).fit(X, y, n)
+    assert m.w_.min() >= 0 and m.w_.max() <= 1 + 1e-9 and len(np.unique(m.w_.round(6))) > 2

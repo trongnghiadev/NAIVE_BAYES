@@ -63,6 +63,10 @@ def G(*khoi, phan_hoach=False):
     return lambda: dn.NBChonBien(nhan(lambda: dn.Kho(*khoi), "bo", 0.35), phan_hoach)
 
 
+def TS(*khoi):
+    return lambda: dn.NBTanSuat(nhan(lambda: dn.Kho(*khoi), "bo", 0.35))
+
+
 def GP(*khoi):
     return G(*khoi, phan_hoach=True)
 
@@ -93,6 +97,7 @@ CAU_HINH = {
     "G_JH": ("ghep", G(d(20), gh(100)), ("hb", "db", "lich")), "G_KJ": ("ghep", G(d(5), d(10), d(20), d(40), gh(100)), ("lich",)),
     "GP_K": ("ghep", GP(d(5), d(10), d(20), d(40)), ("lich",)), "GP_J40": ("ghep", GP(d(20), gh(40)), ("lich",)), "GP_J100": ("ghep", GP(d(20), gh(100)), ("lich",)),
     "GP_JT": ("ghep", GP(d(20), gh(40), gh(40, 5, True)), ("lich",)), "GP_KJ": ("ghep", GP(d(5), d(10), d(20), d(40), gh(100)), ("lich",)),
+    "TS": ("ghep", TS(d(20)), ("lich",)), "TS_J40": ("ghep", TS(d(20), gh(40)), ("lich",)), "TS_HB": ("ghep", TS(d(20)), ("hb", "lich")),
     "S8_P60": ("day_du", lambda: MoHinh([d(20), sp(), lambda: CapBien(60, 6)], co_dinh_cap=True), ("hb",)), "K20_P60": ("day_du", lambda: MoHinh([d(20), lambda: CapBien(60, 6)], co_dinh_cap=True), ("hb",)),
     "S8": ("day_du", W(d(20), sp()), ("hb",)), "S8_DB": ("day_du", W(d(20), sp()), ("hb", "db")), "S8_LICH": ("day_du", W(d(20), sp()), ("hb", "lich")),
     "S8_TD": ("day_du", W(d(20), sp()), ("hb", "td")), "S8_MEM5": ("day_du", W(nhan(d(20), "mem", 0.5), nhan(sp(), "mem", 0.5)), ("hb",)),

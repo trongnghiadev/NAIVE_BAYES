@@ -199,6 +199,32 @@ class NBChonBien:
         return log_p_tu_log_odds(self.log_odds(X))
 
 
+class NBTanSuat(NBChonBien):
+    """Chọn biến trên so_lan mẫu con (ty_le số bài, không hoàn lại); mỗi cột nhân với tần suất nó được chọn, rồi một T chung.
+
+    Trọng số là tần suất chọn, không phải hệ số được tối ưu theo nhãn.
+    """
+
+    def __init__(self, tao_khoi, so_lan=10, ty_le=0.5, seed=42):
+        super().__init__(tao_khoi)
+        self.so_lan, self.ty_le, self.seed = so_lan, ty_le, seed
+
+    def fit(self, X, y, ngay):
+        v, s = y.to_numpy(), np.ones(len(y))
+        self.khoi_ = self.tao().fit(X, v, s)
+        F, g = self._ngoai_fold(X, y, v, s), np.random.default_rng(self.seed)
+        self.w_ = np.zeros(F.shape[1])
+        for _ in range(self.so_lan):
+            i = np.sort(g.permutation(len(v))[:round(self.ty_le * len(v))])
+            self.w_[chon_tung_buoc(F[i], v[i])] += 1 / self.so_lan
+        self.b0_ = np.log(v.mean() / (1 - v.mean()))
+        self.T_ = nhiet_do(F @ self.w_ + self.b0_, v, s)
+        return self
+
+    def log_odds(self, X):
+        return (self.khoi_.transform(X) @ self.w_ + self.b0_) / self.T_
+
+
 # ---------- Lớp con ----------
 class DiemLopCon:
     """log P(k) + tổng_i log P(x_i | k) cho 2m lớp con: mỗi lớp thật chia thành m phần đều theo shares."""
