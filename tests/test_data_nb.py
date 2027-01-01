@@ -1,0 +1,71 @@
+"""Kiểm tra các bản Naive Bayes dùng thêm thông tin từ dữ liệu (report/28)."""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+import data_nb as dn
+import research_nb as rn
+import run_research_data as rd
+import split
+
+
+@pytest.fixture(scope="module")
+def dl():
+    X, y = split.doc_phan("train")
+    m = split.doc_mo_ta_train()
+    rd.DL.update(shares=m["shares"], url=split.doc_url_train())
+    return X.iloc[:2500], y.iloc[:2500], m["timedelta"].iloc[:2500], m["shares"]
+
+
+def test_nhan_rat_cung_va_khong_bo_bai_nao_la_khoi_goc(dl):
+    X, y, _, sh = dl
+    s, goc = np.ones(len(y)), rn.DonBien().fit(X, y.to_numpy(), np.ones(len(y))).transform(X[:50])
+    np.testing.assert_allclose(dn.NhanKhac(rn.DonBien, sh, "bo", 0.0).fit(X, y.to_numpy(), s).transform(X[:50]), goc)
+    lech = sh.where(sh != dn.NGUONG, dn.NGUONG + 1)  # bài đúng ngưỡng là Popular
+    np.testing.assert_allclose(dn.NhanKhac(rn.DonBien, lech, "mem", 1e-5).fit(X, y.to_numpy(), s).transform(X[:50]), goc, atol=1e-9)
+
+
+def test_mot_lop_con_la_naive_bayes_co_T(dl):
+    X, y, n, sh = dl
+    a = dn.NBLopCon(sh, 1).fit(X, y, n)
+    b = rn.MoHinh([rn.DonBien], "nhiet_do").fit(X, y, n)
+    z, w = a.log_odds(X[:80]), b.log_odds(X[:80])
+    np.testing.assert_allclose(z - z.mean(), w - w.mean(), atol=5e-3)
+
+
+def test_lop_con_chia_deu_va_khong_lan_lop(dl):
+    X, y, _, sh = dl
+    d = dn.DiemLopCon(sh, 3).fit(X, y.to_numpy())
+    p = np.exp(d.tn_)
+    assert p[3:].sum() == pytest.approx(y.mean(), abs=0.01) and p.min() > 0.08
+
+
+def test_kenh_cha_kappa_lon_la_naive_bayes_tren_bien_con_lai(dl):
+    X, y, _, _ = dl
+    s = np.ones(len(y))
+    a = dn.KenhCha(10, 1e12).fit(X, y.to_numpy(), s).transform(X[:60])[:, 1:]
+    Z = dn.KenhCha._con(X)
+    np.testing.assert_allclose(a, rn.DonBien().fit(Z, y.to_numpy(), s).transform(Z[:60]), atol=1e-6)
+
+
+def test_bien_tu_url():
+    u = pd.Series(["http://mashable.com/2013/11/24/how-you-7-things/", "http://mashable.com/2014/01/02/cat-video/"])
+    np.testing.assert_array_equal(dn.bien_lich(u), [[11, 24], [1, 2]])
+    np.testing.assert_array_equal(dn.bien_tieu_de(u).iloc[:, :4], [[1, 1, 1, 0], [0, 0, 0, 1]])
+
+
+@pytest.mark.parametrize("ma", ["N_MEM5", "N_LOP3", "N_KENH_MEM5", "S8_LOP3"])
+def test_du_doan_khong_dung_shares_cua_bai_duoc_cham(dl, ma):
+    """Làm hỏng shares của các bài chấm: dự đoán phải giữ nguyên."""
+    X, y, n, sh = dl
+    X = rd.bo_bien(X, n, rd.CAU_HINH[ma][2])
+    ra = []
+    for hong in (False, True):
+        g = sh.copy()
+        if hong:
+            g.loc[X.index[2000:]] = 10**6
+        rd.DL["shares"] = g
+        ra.append(rd.CAU_HINH[ma][1]().fit(X[:2000], y[:2000], n[:2000]).log_odds(X[2000:2100]))
+    rd.DL["shares"] = sh
+    np.testing.assert_array_equal(*ra)

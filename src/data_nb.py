@@ -1,0 +1,165 @@
+"""Các bản Naive Bayes dùng thêm thông tin từ dữ liệu: số lượt chia sẻ của phần học, kênh, url (report/28). Khám phá."""
+
+import numpy as np
+import pandas as pd
+
+from calibration import MIEN_LOG_T, fold_trong, log_p_tu_log_odds
+from optimization import brent_co_chan
+from research_nb import KAPPA, MaHoa, mat_mat_ts
+
+NGUONG = 1400
+TROI = ("kw_min_min", "kw_max_max", "kw_max_avg", "kw_avg_max")
+
+
+# ---------- Nhãn ----------
+class NhanKhac:
+    """Bọc một khối của research_nb để nó đếm bằng nhãn mềm hoặc bỏ bài sát ngưỡng; chỉ tra shares của bài được học.
+
+    kieu "mem": P(Popular) của bài = sigmoid(ln(shares / 1.400) / do_rong). kieu "bo": bỏ bài có |ln(shares / 1.400)| < do_rong.
+    """
+
+    def __init__(self, tao, shares, kieu, do_rong):
+        self.k, self.shares, self.kieu, self.do_rong = tao(), shares, kieu, do_rong
+        self.tuong_tac = self.k.tuong_tac
+
+    def fit(self, X, y, s):
+        u = np.log(self.shares.loc[X.index].to_numpy() / NGUONG)
+        if self.kieu == "bo":
+            giu = np.abs(u) >= self.do_rong
+            self.k.fit(X[giu], y[giu], s[giu])
+        else:
+            q, n = 1 / (1 + np.exp(-u / self.do_rong)), len(y)
+            self.k.fit(pd.concat([X, X]), np.repeat([1, 0], n), np.concatenate([s * q, s * (1 - q)]))
+        return self
+
+    def transform(self, X):
+        return self.k.transform(X)
+
+
+# ---------- Lớp con ----------
+class DiemLopCon:
+    """log P(k) + tổng_i log P(x_i | k) cho 2m lớp con: mỗi lớp thật chia thành m phần đều theo shares."""
+
+    def __init__(self, shares, m, so_khoang=10):
+        self.shares, self.m, self.so_khoang = shares, m, so_khoang
+
+    def fit(self, X, y):
+        u = self.shares.loc[X.index].to_numpy()
+        lop = np.empty(len(y), dtype=int)
+        for c in (0, 1):
+            t = y == c
+            moc = np.quantile(u[t], np.arange(1, self.m) / self.m)
+            lop[t] = c * self.m + np.searchsorted(moc, u[t], side="left")
+        K = 2 * self.m
+        self.ma = a = MaHoa(self.so_khoang).fit(X)
+        C = np.eye(K)[lop].T @ a.one_hot(a.transform(X))
+        n = np.bincount(lop, minlength=K)
+        self.lp_ = np.log(C + 1) - np.log(n[:, None] + np.repeat(a.k, a.k))
+        self.tn_ = np.log((n + 1) / (n.sum() + K))
+        return self
+
+    def diem(self, X):
+        return self.ma.one_hot(self.ma.transform(X)) @ self.lp_.T + self.tn_
+
+
+class NBLopCon:
+    """Naive Bayes nhiều lớp con: z = lse(điểm các lớp con Popular / T) - lse(điểm các lớp con Unpopular / T). T học ngoài fold."""
+
+    def __init__(self, shares, m, so_khoang=10):
+        self.tao, self.m = lambda: DiemLopCon(shares, m, so_khoang), m
+
+    def _z(self, S, T):
+        return np.logaddexp.reduce(S[:, self.m:] / T, axis=1) - np.logaddexp.reduce(S[:, :self.m] / T, axis=1)
+
+    def fit(self, X, y, ngay):
+        v, S = y.to_numpy(), np.empty((len(X), 2 * self.m))
+        for hoc, kd in fold_trong(X, y):
+            S[kd] = self.tao().fit(X.iloc[hoc], v[hoc]).diem(X.iloc[kd])
+        s = np.ones(len(v))
+        self.T_ = 10.0 ** brent_co_chan(lambda t: mat_mat_ts(self._z(S, 10.0 ** t), v, s), *MIEN_LOG_T, 1e-3).x
+        self.d_ = self.tao().fit(X, v)
+        return self
+
+    def log_odds(self, X):
+        return self._z(self.d_.diem(X), self.T_)
+
+    def log_xac_suat(self, X):
+        return log_p_tu_log_odds(self.log_odds(X))
+
+
+class KhoiLopCon:
+    """Điểm các lớp con (trừ lớp con đầu) làm cột cho đầu ra có trọng số."""
+
+    tuong_tac = True
+
+    def __init__(self, shares, m, so_khoang=10):
+        self.d = DiemLopCon(shares, m, so_khoang)
+
+    def fit(self, X, y, s):
+        self.d.fit(X, y)
+        return self
+
+    def transform(self, X):
+        S = self.d.diem(X)
+        return (S[:, 1:] - S[:, :1]) / X.shape[1]
+
+
+# ---------- Phụ thuộc kênh ----------
+class KenhCha:
+    """log P(kênh|1)/P(kênh|0) và log P(x_i|kênh,1)/P(x_i|kênh,0); làm trơn P(x_i|kênh,c) về P(x_i|c) bằng kappa bài giả."""
+
+    tuong_tac = False
+
+    def __init__(self, so_khoang=10, kappa=KAPPA):
+        self.so_khoang, self.kappa = so_khoang, kappa
+
+    @staticmethod
+    def kenh(X):
+        return X[[c for c in X if c.startswith("data_channel_is_")]].to_numpy().astype(int) @ np.arange(1, 7)
+
+    @staticmethod
+    def _con(X):
+        return X[[c for c in X if not c.startswith("data_channel_is_")]]
+
+    def fit(self, X, y, s):
+        g, Z = self.kenh(X), self._con(X)
+        self.ma = a = MaHoa(self.so_khoang).fit(Z)
+        B, k = a.one_hot(a.transform(Z), s), np.repeat(a.k, a.k)
+        self.L_, self.g_ = 0.0, 0.0
+        for c, dau in ((1, 1.0), (0, -1.0)):
+            t = y == c
+            n, G = s[t].sum(), np.eye(7)[g[t]]
+            bien, ng = (B[t].sum(axis=0) + 1) / (n + k), G.T @ s[t]
+            self.L_ = self.L_ + dau * np.log((G.T @ B[t] + self.kappa * bien) / (ng[:, None] + self.kappa))
+            self.g_ = self.g_ + dau * np.log((ng + 1) / (n + 7))
+        return self
+
+    def transform(self, X):
+        g, V = self.kenh(X), self.ma.transform(self._con(X)) + self.ma.dau[:-1]
+        return np.column_stack([self.g_[g], self.L_[g[:, None], V]])
+
+
+# ---------- Biến mới ----------
+def bien_ty_le(X):
+    """Biến suy từ 58 biến gốc. Đuôi _hang để được rời rạc hóa như biến số."""
+    f = lambda c: X[c].to_numpy(dtype=np.float64)  # noqa: E731
+    return pd.DataFrame({
+        "anh_tren_tu_hang": f("num_imgs") / (f("n_tokens_content") + 1), "lien_ket_tren_tu_hang": f("num_hrefs") / (f("n_tokens_content") + 1),
+        "lien_ket_noi_bo_hang": f("num_self_hrefs") / (f("num_hrefs") + 1), "anh_va_video_hang": f("num_imgs") + f("num_videos"),
+        "bai_dan_chenh_hang": np.log((f("self_reference_max_shares") + 1) / (f("self_reference_min_shares") + 1)),
+        "tu_khoa_chenh_hang": f("kw_avg_avg") / (f("kw_max_avg") + 1),
+        "tu_khoa_so_bai_dan_hang": np.log((f("kw_avg_avg") + 1) / (f("self_reference_avg_sharess") + 1))}, X.index)
+
+
+def bien_lich(url):
+    """Tháng và ngày trong tháng, lấy từ đường dẫn .../năm/tháng/ngày/tiêu-đề/."""
+    p = url.str.extract(r"/\d{4}/(\d\d)/(\d\d)/").astype(float)
+    return p.set_axis(["thang_hang", "ngay_trong_thang_hang"], axis=1)
+
+
+def bien_tieu_de(url):
+    """Dấu hiệu đơn giản của tiêu đề: có chữ số, từ hỏi, 'you', 'video', và độ dài tính bằng ký tự."""
+    t = "-" + url.str.rstrip("/").str.rsplit("/", n=1).str[-1].str.lower() + "-"
+    ra = pd.DataFrame({ten: t.str.contains(mau, regex=True).astype(int) for ten, mau in (
+        ("td_chu_so", r"-\d+-"), ("td_hoi", "-(?:how|why|what|who|when)-"), ("td_ban", "-(?:you|your)-"), ("td_video", "-(?:video|watch)-"))})
+    return ra.assign(td_dai_hang=t.str.len().astype(float))
