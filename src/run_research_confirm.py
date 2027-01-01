@@ -70,7 +70,8 @@ def main():
                 cua_so += [{"cau_hinh": ma, "cua_so": j, "so_bai": len(h), "ty_le_popular": h["y"].mean()} | chi_so(h["y"], log_p_tu_log_odds(h["z"]))
                            for j, h in g.groupby("lan")]
     for cach in ("ngau_nhien", "thoi_gian"):
-        a, b = (lay(d, m).query("cach == @cach") for m in (MOC, CHON))
+        a, b = (g[g["cach"] == cach] for g in (lay(d, MOC), lay(d, CHON)))
+        assert (a["dong_csv"].to_numpy() == b["dong_csv"].to_numpy()).all()
         v = a["y"].to_numpy()
         tp = []
         for m in (a, b):

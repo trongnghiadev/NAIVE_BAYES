@@ -1,0 +1,5 @@
+cap,cach,chi_so,hieu,ktc_duoi,ktc_tren,p,p_holm
+C0 - TB_3,ngau_nhien,log_loss,-0.03148,-0.036182,-0.026745,0.0001,0.0004
+C0 - TB_3,ngau_nhien,macro_f1,0.030414,0.02221,0.038789,0.0001,0.0004
+C0 - TB_3,thoi_gian,log_loss,-0.000794,-0.006576,0.005199,0.7643,1.0
+C0 - TB_3,thoi_gian,macro_f1,-0.002272,-0.011782,0.007174,0.6096,1.0

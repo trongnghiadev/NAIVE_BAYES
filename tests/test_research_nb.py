@@ -225,3 +225,13 @@ def test_cap_cha_khop_tinh_tay_va_hoc_duoc_xor():
         z.append(v[0] - v[1])
     np.testing.assert_allclose(c.transform(X.iloc[:10])[:, 0], z, atol=1e-10)
     assert ((c.transform(X)[:, 0] > 0) == y).mean() > 0.85
+
+
+@pytest.mark.parametrize("tre", [0, 30])
+def test_hoc_lai_hang_thang_khong_dung_bai_moi(tre):
+    import run_research_monthly as rm
+    ngay = split.doc_mo_ta_train()["timedelta"]
+    ky = rm.cac_ky(ngay, tre)
+    assert sorted(np.concatenate([k for *_, k in ky])) == sorted(np.flatnonzero(ngay.max() - ngay >= rm.BO_DAU))
+    for _, hoc, kd in ky:
+        assert ngay.iloc[hoc].min() > ngay.iloc[kd].max() + tre

@@ -38,3 +38,14 @@ Các vòng sau kết hợp và tinh chỉnh ý tưởng tốt; mọi cấu hình
 Sau tám vòng, quy tắc chọn cho **TB_3**: trung bình log-odds của ba mô hình K20_S5_HB, K20_S8_HB và K20_S12. Chưa có con số nào trên phần xác nhận được tính.
 
 Mốc tham khảo cũng được chấm ở phần xác nhận nhưng không kiểm định: TB_3+N50, C0+N50, C1, K20, K20_S8_HB, M12, M13, GBM, GBM_HB.
+
+## 3. Câu hỏi bổ sung, ghi trước khi chạy
+
+Phần xác nhận cho kết quả hai mặt: TB_3 tốt hơn hẳn khi chia ngẫu nhiên, nhưng chỉ ngang C0 khi học bài cũ chấm bài mới. Chia 6 khối nghĩa là mô hình không được cập nhật trong khoảng bốn tháng. Câu hỏi: **nếu học lại mỗi 30 ngày thì lợi thế có còn không?**
+
+- Dùng cả 31.714 bài huấn luyện. Bỏ 90 ngày đầu để có bài học; sau đó cứ 30 ngày học lại bằng mọi bài cũ hơn và chấm 30 ngày kế tiếp.
+- Hai mức trễ: 0 ngày, và 30 ngày (bài mới đăng chưa biết số chia sẻ cuối cùng nên chưa dùng để học).
+- Mô hình: C0, TB_3, mốc M13 và GBM_HB. Ba cách đặt tỷ lệ nền: giữ nguyên, N50, G60.
+- Xem hiệu gộp với C0 và khoảng tin cậy bootstrap theo ngày, cùng số kỳ tốt hơn.
+
+Phần xác nhận đã mở nên đây là kết quả khám phá, không phải xác nhận.
