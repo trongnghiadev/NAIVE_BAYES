@@ -29,7 +29,7 @@ Demo: mở `demo/demo.html` bằng trình duyệt, không cần mạng. Trang hi
 
 (*) Tham số được chọn trên chính 5 fold dùng để chấm nên kết quả lạc quan. Tham số của M10 và M10b được chọn bên trong phần học của từng fold.
 
-Cách đọc: `report/10_hon_hop_va_doi_chung.md` (mô hình cơ sở), `report/12_on_dinh_so.md` (Log-Sum-Exp), `report/14_so_sanh_toi_uu.md` (Grid Search, Golden Section, Brent), `report/15_hieu_chinh_xac_suat.md` (hiệu chỉnh), `report/16_nguong_va_nested_cv.md` (ngưỡng, chọn mô hình), `report/17_phan_tich_bo_tro.md` (chọn biến, bỏ nhóm biến nghi ngờ), `report/18_thi_nghiem_mo_rong.md` (Kahan, isotonic, MDLP, PCA), `report/19_kiem_dinh_va_quy_trinh_cham.md` (kiểm định, cách chấm), `report/21_ket_qua_kiem_thu.md` (kết quả kiểm thử), `report/22_phan_tich_ket_qua.md` (phân tích lỗi, trả lời câu hỏi nghiên cứu).
+Cách đọc: `report/10_hon_hop_va_doi_chung.md` (mô hình cơ sở), `report/12_on_dinh_so.md` (Log-Sum-Exp), `report/14_so_sanh_toi_uu.md` (Grid Search, Golden Section, Brent), `report/15_hieu_chinh_xac_suat.md` (hiệu chỉnh), `report/16_nguong_va_nested_cv.md` (ngưỡng, chọn mô hình), `report/17_phan_tich_bo_tro.md` (chọn biến, bỏ nhóm biến nghi ngờ), `report/18_thi_nghiem_mo_rong.md` (Kahan, isotonic, MDLP, PCA), `report/19_kiem_dinh_va_quy_trinh_cham.md` (kiểm định, cách chấm), `report/21_ket_qua_kiem_thu.md` (kết quả kiểm thử), `report/22_phan_tich_ket_qua.md` (phân tích lỗi, trả lời câu hỏi nghiên cứu), `report/24_kiem_tra_tai_lap.md` (chạy lại trên bản tải mới).
 
 ## 1. Dữ liệu
 
@@ -132,7 +132,8 @@ Dùng Git Bash trên Windows: đối số bắt đầu bằng `/data/...` bị t
 | `tests/` | Kiểm tra tự động |
 | `configs/` | File chia dữ liệu, fold, cấu hình |
 | `results/` | Bảng chỉ số, biểu đồ, log đo |
-| `report/` | Các phần của báo cáo |
+| `report/` | Các phần của báo cáo; bản ghép ở `report/tong_hop/` |
+| `demo/` | Trang demo và chương trình sinh trang |
 
 `results/chay_kho/` là kết quả chạy thử chương trình chấm trên tập huấn luyện, **không phải kết quả của đề tài**. Các thư mục `nested`, `bo_tro`, `mo_rong` ứng với `report/16`, `17`, `18`.
 
