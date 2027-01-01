@@ -1,0 +1,40 @@
+{
+  "phuong_an": [
+    "SEL20_LICH_BO",
+    "GT_HX_DP",
+    "TB_HX_DP"
+  ],
+  "doi_chung": [
+    "M9",
+    "M12",
+    "M13"
+  ],
+  "tieu_chi": "Log Loss thấp hơn M9, hoán vị hai phía 9999 lần, p sau Holm trên các phương án < 0,05",
+  "muc_chua_chac": {
+    "SEL20_LICH_BO": {
+      "0.8": 0.05813352305190155,
+      "0.5": 0.15126458346149443
+    },
+    "GT_HX_DP": {
+      "0.8": 0.06508958267663022,
+      "0.5": 0.16661812657018846
+    },
+    "TB_HX_DP": {
+      "0.8": 0.06349493324113252,
+      "0.5": 0.16410062942007303
+    }
+  },
+  "seed": 2029,
+  "sha256": {
+    "calibration.py": "d31d1fbb2bac1d42168ea33495aa7130cc16dc870b4593949acfd0242575246c",
+    "data_nb.py": "c8c9f894a35643e11ade068fc89fbc220800d874d26479c13157112f9c190e97",
+    "local_nb.py": "102aef8df4a5584cc114bea2c20eb6be70294eba3e2e3abb1774c51e3ef91f47",
+    "research_nb.py": "f15f980709685ab48282bc7ab5745227b4de50e58b6318c26c807458f56843e2",
+    "run_final_improvement.py": "7636043774fe8cfc01dac5fc330531b62de8cda6ca1c661612d9e514e56432f2",
+    "run_research.py": "5e9d3fcd04630cda2c481fdf2e46c32901e3117902893ced2c5a91a84913ff53",
+    "run_research_data.py": "ac3bd2cec3aaf2967a88a7cb0210d31c318406d8bd3f36afda71acd4ee30e6a4",
+    "preprocessing.py": "9c33c99f50e37be5ff5d93caa817bc7de99abebb4346faf29a95c8ff0967a2f7",
+    "discretization.py": "491094e41a34e99a43fcb995bc029f6f5b313466bb744a14383b2fcade6205d9",
+    "split.py": "381ad96a28d74ca2f03bdaa4681f2553d83f4814c3c22c56e4bd7fe3ff8bd746"
+  }
+}

@@ -40,3 +40,10 @@ def test_mo_hinh_khong_thay_nhan_va_shares_cua_bai_cham(monkeypatch, tmp_path):
     d = fi.du_doan(["C0"], X, y, s * 1.0, s, s, np.arange(7), np.arange(7, n), tmp_path)
     assert (thay["y"].iloc[7:] == 0).all() and thay["s"].iloc[7:].isna().all() and thay["s"].iloc[:7].eq(3000).all()
     assert list(d["y"]) == [1, 1, 1] and s.eq(3000).all() and y.eq(1).all()
+
+
+def test_url_cua_test_bi_khoa_nhu_du_lieu():
+    import split
+    with pytest.raises(PermissionError):
+        split.doc_url("test")
+    assert split.doc_url("train").index.equals(split.doc_phan("train")[0].index)

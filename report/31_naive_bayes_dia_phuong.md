@@ -64,3 +64,15 @@ Dừng khi hai vòng liên tiếp không có phương án hợp lệ nào giảm
 - Vòng 4, nhánh chọn biến: không quá 0,6039 (GT_HX_DP là 0,6059).
 
 Nếu cả hai vòng không đạt thì dừng, khóa tối đa ba phương án và chấm một lần trên tập kiểm tra.
+
+## 7. Dừng và khóa, ghi trước khi chấm
+
+Vòng 3 tốt nhất 0,5980 (cần 0,5968), vòng 4 tốt nhất 0,6059 (cần 0,6039): hai vòng liên tiếp không đạt nên dừng. Khóa phương án đứng đầu của ba nhánh theo quy tắc chọn:
+
+| Mã | Tên gọi | Mô hình |
+|---|---|---|
+| SEL20_LICH_BO | NB chọn biến | Naive Bayes thuần, chọn biến từng bước, một hệ số T |
+| GT_HX_DP | NB lân cận | Naive Bayes chọn biến có biến hàng xóm và cột giá trị chính xác, kết hợp với Naive Bayes địa phương bằng hai hệ số |
+| TB_HX_DP | NB tổ hợp | Trung bình của ba Naive Bayes có trọng số, phụ thuộc một cha, có biến hàng xóm, và bản NB chọn biến kết hợp NB địa phương |
+
+Cách chấm: học trên 31.714 bài huấn luyện, chấm 7.929 bài kiểm tra một lần bằng `src/run_final_improvement.py`. Tiêu chí: Log Loss thấp hơn mô hình cuối M9, hoán vị hai phía 9.999 lần, p sau Holm trên ba phương án dưới 0,05. So sánh với Logistic Regression (M12) và Random Forest (M13) là phụ, không hiệu chỉnh. Mức "chưa chắc" được khóa cùng lúc từ dự đoán trên phần phát triển. Kết quả nào cũng được báo cáo.

@@ -192,10 +192,17 @@ def doc_mo_ta_train():
     return doc_mo_ta("train")
 
 
+def doc_url(phan="train", cho_phep_test=False):
+    """url của một phần, để lấy tháng và ngày đăng (report/31). Khóa như doc_phan."""
+    kiem_tra_quyen(phan, cho_phep_test)
+    ten, tap = PHAN[phan]
+    chia = doc_file_chia(ten)
+    return doc_sach().loc[chia.loc[chia["tap"] == tap, "dong_csv"], "url"]
+
+
 def doc_url_train():
-    """url của các bài TRAIN, để tách từ trong tiêu đề (report/25). Thêm sau khi đã chấm; không có bản cho phần khác."""
-    chia = doc_file_chia("chia_ngau_nhien.csv")
-    return doc_sach().loc[chia.loc[chia["tap"] == "train", "dong_csv"], "url"]
+    """url của các bài TRAIN (report/25, report/28)."""
+    return doc_url("train")
 
 
 def doc_fold():

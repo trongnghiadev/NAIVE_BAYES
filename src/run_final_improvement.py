@@ -25,14 +25,14 @@ from evaluation import chi_so
 from hypothesis_tests import bootstrap, hoan_vi_macro_f1, hoan_vi_trung_binh, holm, khoang_tin_cay, thanh_phan
 from run_final import NhatKy
 from run_research_abstain import MUC_TIEU, do_chac, khoang_hieu, muc_tu_choi
-from split import co_tag_khoa, doc_file_chia, doc_fold, doc_mo_ta, doc_mo_ta_train, doc_phan, doc_sach, doc_url_train
+from split import co_tag_khoa, doc_file_chia, doc_fold, doc_mo_ta, doc_mo_ta_train, doc_phan, doc_url, doc_url_train
 
 KHOA = GOC_REPO / "configs" / "khoa_cai_tien.json"
 TAG = "khoa-cai-tien"
 RA = GOC_REPO / "results" / "kiem_thu_cai_tien"
 CU = GOC_REPO / "results" / "kiem_thu" / "test" / "du_doan.csv"
 DOI_CHUNG = ("M9", "M12", "M13")
-NGUON = ("calibration.py", "data_nb.py", "local_nb.py", "research_nb.py", "run_final_improvement.py", "run_research.py", "run_research_data.py", "preprocessing.py", "discretization.py")
+NGUON = ("calibration.py", "data_nb.py", "local_nb.py", "research_nb.py", "run_final_improvement.py", "run_research.py", "run_research_data.py", "preprocessing.py", "discretization.py", "split.py")
 
 
 def sha(f):
@@ -120,7 +120,7 @@ def cham():
         mt = pd.concat([doc_mo_ta_train(), doc_mo_ta("test", cho_phep_test=True)])
         X, y = pd.concat([Xh, Xk]), pd.concat([yh, yk])
         assert X.index.is_unique and X.index.equals(mt.index) and set(Xk.index) == set(doc_file_chia("chia_ngau_nhien.csv").query("tap == 'test'")["dong_csv"])
-        d = du_doan(k["phuong_an"], X, y, mt["timedelta"], mt["shares"], doc_sach().loc[X.index, "url"], np.arange(len(Xh)), np.arange(len(Xh), len(X)), rd.DU_DOAN / "test_cai_tien")
+        d = du_doan(k["phuong_an"], X, y, mt["timedelta"], mt["shares"], pd.concat([doc_url_train(), doc_url("test", cho_phep_test=True)]), np.arange(len(Xh)), np.arange(len(Xh), len(X)), rd.DU_DOAN / "test_cai_tien")
         cu = pd.read_csv(CU).set_index("dong_csv").loc[d["dong_csv"]]
         assert np.array_equal(cu["y"], d["y"])
         for m in k["doi_chung"]:
