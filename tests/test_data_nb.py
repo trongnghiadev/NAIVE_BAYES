@@ -88,3 +88,12 @@ def test_nb_chon_bien_bang_naive_bayes_tren_tap_da_chon(dl):
     k = rn.MoHinh([rn.DonBien], "nhiet_do").fit(Z, y, n)
     assert 2 <= len(m.chon_) < 58
     np.testing.assert_allclose(m.log_odds(X[:60]), k.log_odds(Z[:60]), atol=1e-6)
+
+
+@pytest.mark.filterwarnings("error")
+def test_chon_tung_buoc_khong_tran_so_khi_diem_lon():
+    """Nhân mọi cột với 100 không đổi tập được chọn."""
+    g = np.random.default_rng(1)
+    y = g.integers(0, 2, 5000)
+    F = g.normal(size=(5000, 6)) + np.outer(2 * y - 1, [0.6, 0.5, 0.3, 0.1, 0, 0])
+    np.testing.assert_array_equal(dn.chon_tung_buoc(F, y), dn.chon_tung_buoc(100 * F, y))

@@ -40,16 +40,17 @@ class NhanKhac:
 def chon_tung_buoc(F, y, toi_thieu=2e-5):
     """Chỉ số các cột được chọn: tham lam tiến, cực tiểu hóa Log Loss của a * tổng các cột đã chọn + b.
 
-    Ở mỗi bước, a và b của mọi ứng viên được tìm cùng lúc bằng Newton hai ẩn. Dừng khi Log Loss giảm ít hơn toi_thieu.
+    Ở mỗi bước, a và b của mọi ứng viên được tìm cùng lúc bằng Newton hai ẩn. Bước đầu xuất phát từ a = 0 để không tràn
+    số khi điểm rất lớn; các bước sau xuất phát từ nghiệm trước. Dừng khi Log Loss giảm ít hơn toi_thieu.
     """
     F, y = np.asarray(F, dtype=np.float32), np.asarray(y, dtype=np.float32)[:, None]
     n, d = F.shape
     con, chon, tong, truoc = list(range(d)), [], np.zeros((n, 1), dtype=np.float32), np.inf
-    a, b = 1.0, float(np.log(y.mean() / (1 - y.mean())))
+    a, b = 0.0, float(np.log(y.mean() / (1 - y.mean())))
     while con:
         Z = tong + F[:, con]
         A, B = np.full(len(con), a, dtype=np.float32), np.full(len(con), b, dtype=np.float32)
-        for _ in range(6 if not chon else 3):
+        for _ in range(8 if not chon else 3):
             p = 1 / (1 + np.exp(-(A * Z + B)))
             r, w = p - y, p * (1 - p)
             wZ = w * Z

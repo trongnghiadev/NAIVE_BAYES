@@ -40,3 +40,10 @@ Các bản: SEL (10 khoảng), SEL20 (20 khoảng), thêm BO35, LICH, DB và th�
 ## 3. Vòng 3, ghi trước khi chạy
 
 Vòng 2 cho thấy chọn tập biến giúp nhiều. Vòng cuối chỉ ghép các ý đã có ích: chọn biến với đủ các biến mới (HB, DB, LICH) và bỏ bài sát ngưỡng khi đếm; chọn trong các mô hình một cha với cùng dữ liệu đó; và bản TB_3 dùng nhãn mềm. Sau vòng này áp quy tắc chọn rồi kiểm chứng.
+
+## 4. Phương án được chọn, ghi trước khi kiểm chứng
+
+- **Nhánh thuần: SEL20_LICH_BO.** Naive Bayes 20 khoảng trên tập biến chọn từng bước, thêm tháng và ngày trong tháng, bỏ bài sát ngưỡng khi đếm.
+- **Nhánh đầy đủ: TB_3M.** Là TB_3 với ba mô hình thành viên đếm bằng nhãn mềm.
+
+Trong vòng 3, phép chọn biến ở hai bản SELSP bị tràn số. Đã sửa điểm khởi đầu và chạy lại; các bản khác không đổi.

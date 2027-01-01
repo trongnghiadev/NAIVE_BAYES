@@ -169,7 +169,8 @@ def kiem_chung():
     rng, cs, kd = np.random.default_rng(2028), [], []
     for cach in lan:
         for ma in ds:
-            g = doc(ma, tm).query("cach == @cach", local_dict={"cach": cach})
+            g = doc(ma, tm)
+            g = g[g["cach"] == cach]
             cs.append({"cau_hinh": ma, "cach": cach, "so_bai": len(g)} | {k: v for k, v in chi_so(g["y"], log_p_tu_log_odds(g["z"])).items() if k in ("accuracy", "macro_f1", "roc_auc", "log_loss", "ece")})
         for n, moc in MOC.items():
             if c[n] == moc:
