@@ -108,23 +108,88 @@ def chon_tung_buoc(F, y, toi_thieu=2e-5, duong=None):
     return np.array(chon)
 
 
+def cac_khoi_ghep(khoi):
+    """Các khối BienGhep nằm trong một khối, theo thứ tự cố định."""
+    if isinstance(khoi, NhanKhac):
+        return cac_khoi_ghep(khoi.k)
+    if isinstance(khoi, Kho):
+        return [g for k in khoi.ks for g in cac_khoi_ghep(k)]
+    return [khoi] if isinstance(khoi, BienGhep) else []
+
+
+def co_dinh_cap(khoi, mau):
+    """Ấn định danh sách cặp của khoi theo mau đã học, để cột thứ q là cùng một cặp ở mọi fold trong."""
+    for k, m in zip(cac_khoi_ghep(khoi), cac_khoi_ghep(mau)):
+        k.c.co_dinh = m.c.cap_
+
+
+def bien_cua_cot(khoi, ten):
+    """Tập biến gốc của từng cột mà một khối sinh ra."""
+    if isinstance(khoi, NhanKhac):
+        return bien_cua_cot(khoi.k, ten)
+    if isinstance(khoi, Kho):
+        return [b for k in khoi.ks for b in bien_cua_cot(k, ten)]
+    if isinstance(khoi, BienGhep):
+        return [{ten[i], ten[j]} for i, j in khoi.c.cap_]
+    return [{t} for t in ten]
+
+
+def chon_phan_hoach(F, y, nhom, toi_thieu=2e-5, max_buoc=150):
+    """Như chon_tung_buoc nhưng mỗi biến gốc chỉ nằm trong một cột được giữ: thêm cột nào thì thay mọi cột trùng biến với nó."""
+    F, yc = np.asarray(F, dtype=np.float32), np.asarray(y, dtype=np.float32)[:, None]
+    p = F.shape[1]
+    trung = np.array([[bool(a & b) for b in nhom] for a in nhom], dtype=np.float32)
+    giu, tong, truoc = np.zeros(p, dtype=bool), np.zeros((len(F), 1), dtype=np.float32), np.inf
+    a, b = 0.0, float(np.log(yc.mean() / (1 - yc.mean())))
+    for buoc in range(max_buoc):
+        con = np.flatnonzero(~giu)
+        Z = tong + F[:, con]
+        if giu.any():
+            Z -= F[:, giu] @ trung[np.ix_(giu, con)]
+        A, B = np.full(len(con), a, dtype=np.float32), np.full(len(con), b, dtype=np.float32)
+        for _ in range(8 if buoc == 0 else 4):
+            q = 1 / (1 + np.exp(-(A * Z + B)))
+            r, w = q - yc, q * (1 - q)
+            wZ = w * Z
+            g1, g0, h11, h10, h00 = (r * Z).mean(0), r.mean(0), (wZ * Z).mean(0) + 1e-9, wZ.mean(0), w.mean(0)
+            det = np.maximum(h11 * h00 - h10 ** 2, 1e-12)
+            A, B = A - (h00 * g1 - h10 * g0) / det, B - (h11 * g0 - h10 * g1) / det
+        z = A * Z + B
+        J = (np.logaddexp(0, z) - yc * z).mean(0, dtype=np.float64)
+        k = int(np.argmin(np.where(A > 0, J, np.inf)))
+        if not J[k] < truoc - toi_thieu:
+            break
+        giu[trung[con[k]] > 0] = False
+        giu[con[k]] = True
+        truoc, a, b, tong = J[k], float(A[k]), float(B[k]), Z[:, [k]]
+    return np.flatnonzero(giu)
+
+
 class NBChonBien:
     """Naive Bayes trên tập cột được chọn từng bước; mọi cột có chung hệ số 1/T. Cột được chọn và T học từ điểm ngoài fold."""
 
-    def __init__(self, tao_khoi):
-        self.tao = tao_khoi
+    def __init__(self, tao_khoi, phan_hoach=False):
+        self.tao, self.phan_hoach = tao_khoi, phan_hoach
 
-    def fit(self, X, y, ngay):
-        v, s, F = y.to_numpy(), np.ones(len(y)), None
+    def _ngoai_fold(self, X, y, v, s):
+        F = None
         for hoc, kd in fold_trong(X, y):
-            f = self.tao().fit(X.iloc[hoc], v[hoc], s[hoc]).transform(X.iloc[kd])
+            k = self.tao()
+            co_dinh_cap(k, self.khoi_)
+            f = k.fit(X.iloc[hoc], v[hoc], s[hoc]).transform(X.iloc[kd])
             F = np.empty((len(X), f.shape[1])) if F is None else F
             F[kd] = f
+        return F
+
+    def fit(self, X, y, ngay):
+        v, s = y.to_numpy(), np.ones(len(y))
+        self.khoi_ = self.tao().fit(X, v, s)
+        F = self._ngoai_fold(X, y, v, s)
         self.duong_ = []  # Log Loss ngoài fold sau từng bước chọn
-        self.chon_ = chon_tung_buoc(F, v, duong=self.duong_)
+        self.bien_ = bien_cua_cot(self.khoi_, list(X.columns)) if self.phan_hoach else None
+        self.chon_ = chon_phan_hoach(F, v, self.bien_) if self.phan_hoach else chon_tung_buoc(F, v, duong=self.duong_)
         self.b0_ = np.log(v.mean() / (1 - v.mean()))
         self.T_ = nhiet_do(F[:, self.chon_].sum(axis=1) + self.b0_, v, s)
-        self.khoi_ = self.tao().fit(X, v, s)
         return self
 
     def log_odds(self, X):

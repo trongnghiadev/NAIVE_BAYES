@@ -27,3 +27,11 @@ Ghép hai biến nghĩa là coi cặp giá trị của chúng như một biến 
 
 1. Thêm bài thì có tốt hơn không? Học với 5% đến 100% phần phát triển, chấm trên 30% để riêng.
 2. Chỉ học bài gần đây (180, 365 ngày) có tốt hơn học mọi bài cũ không, khi học lại mỗi 30 ngày?
+
+## 2. Vòng 2, ghi trước khi chạy
+
+Hai bản đầu (G_J40, G_J100) kém mốc. Nguyên nhân nghi ngờ: bước chọn giữ cả biến A lẫn cặp (A, B), hoặc hai bản số khoảng của cùng một biến, nên bằng chứng của A lại bị đếm lặp.
+
+**Lỗi đã tìm thấy khi viết vòng 2.** Danh sách cặp được chọn lại ở từng fold trong, nên cột thứ q là cặp khác nhau ở các fold khác nhau. Bước chọn nhìn vào những cột bị trộn. Kết quả G_J40 và G_J100 ở trên vì vậy không dùng được, và các bản G_* được chạy lại sau khi sửa: cặp được chọn một lần trên cả phần học rồi giữ nguyên. Các bản dùng cặp trong `report/27` (P30, P100, K20_P*, CapCha) mắc cùng lỗi; S8_P60 và K20_P60 kiểm tra lại ý tưởng đó với mã đã sửa. TB_3 và SEL20_LICH_BO không dùng cặp nên không bị ảnh hưởng.
+
+Vòng 2 buộc **mỗi biến gốc chỉ xuất hiện trong một cột được giữ**: khi thêm một cột, mọi cột đang giữ có chung biến gốc bị thay ra, và chỉ nhận bước đó nếu Log Loss vẫn giảm. Các bản: GP_K, GP_J40, GP_J100, GP_JT, GP_KJ. Quy tắc chọn giữ nguyên.

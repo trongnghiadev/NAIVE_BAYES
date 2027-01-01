@@ -21,7 +21,7 @@ from calibration import log_p_tu_log_odds
 from data import GOC_REPO, ghi_csv
 from evaluation import chi_so
 from hypothesis_tests import bootstrap, hoan_vi_macro_f1, hoan_vi_trung_binh, holm, khoang_tin_cay, thanh_phan
-from research_nb import Aode, DonBien, MoHinh, Spode
+from research_nb import Aode, CapBien, DonBien, MoHinh, Spode
 from run_research_monthly import cac_ky
 from split import doc_mo_ta_train, doc_phan, doc_url_train
 
@@ -59,8 +59,12 @@ def gh(m, b=5, trung_lap=False):
     return lambda: dn.BienGhep(m, b, trung_lap)
 
 
-def G(*khoi):
-    return lambda: dn.NBChonBien(nhan(lambda: dn.Kho(*khoi), "bo", 0.35))
+def G(*khoi, phan_hoach=False):
+    return lambda: dn.NBChonBien(nhan(lambda: dn.Kho(*khoi), "bo", 0.35), phan_hoach)
+
+
+def GP(*khoi):
+    return G(*khoi, phan_hoach=True)
 
 
 # mã: (nhánh, hàm tạo mô hình, các nhóm biến thêm hoặc bớt)
@@ -87,6 +91,9 @@ CAU_HINH = {
     "G_K": ("ghep", G(d(5), d(10), d(20), d(40)), ("lich",)), "G_J40": ("ghep", G(d(20), gh(40)), ("lich",)), "G_J100": ("ghep", G(d(20), gh(100)), ("lich",)),
     "G_JT": ("ghep", G(d(20), gh(40), gh(40, 5, True)), ("lich",)), "G_J8": ("ghep", G(d(20), gh(40, 8)), ("lich",)),
     "G_JH": ("ghep", G(d(20), gh(100)), ("hb", "db", "lich")), "G_KJ": ("ghep", G(d(5), d(10), d(20), d(40), gh(100)), ("lich",)),
+    "GP_K": ("ghep", GP(d(5), d(10), d(20), d(40)), ("lich",)), "GP_J40": ("ghep", GP(d(20), gh(40)), ("lich",)), "GP_J100": ("ghep", GP(d(20), gh(100)), ("lich",)),
+    "GP_JT": ("ghep", GP(d(20), gh(40), gh(40, 5, True)), ("lich",)), "GP_KJ": ("ghep", GP(d(5), d(10), d(20), d(40), gh(100)), ("lich",)),
+    "S8_P60": ("day_du", lambda: MoHinh([d(20), sp(), lambda: CapBien(60, 6)], co_dinh_cap=True), ("hb",)), "K20_P60": ("day_du", lambda: MoHinh([d(20), lambda: CapBien(60, 6)], co_dinh_cap=True), ("hb",)),
     "S8": ("day_du", W(d(20), sp()), ("hb",)), "S8_DB": ("day_du", W(d(20), sp()), ("hb", "db")), "S8_LICH": ("day_du", W(d(20), sp()), ("hb", "lich")),
     "S8_TD": ("day_du", W(d(20), sp()), ("hb", "td")), "S8_MEM5": ("day_du", W(nhan(d(20), "mem", 0.5), nhan(sp(), "mem", 0.5)), ("hb",)),
     "S8_BO35": ("day_du", W(nhan(d(20), "bo", 0.35), nhan(sp(), "bo", 0.35)), ("hb",)), "S8_KENH": ("day_du", W(d(20), sp(), dn.KenhCha), ("hb",)),

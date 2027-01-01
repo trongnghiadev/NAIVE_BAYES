@@ -129,6 +129,7 @@ class CapBien:
 
     def __init__(self, m=30, so_khoang=4, trung_lap=False):
         self.m, self.so_khoang, self.trung_lap = m, so_khoang, trung_lap  # trung_lap: lấy cặp trùng thông tin nhất
+        self.co_dinh = None  # danh sách cặp ấn định sẵn, để cột thứ q là CÙNG một cặp ở mọi fold trong
 
     def fit(self, X, y, s):
         self.ma = a = MaHoa(self.so_khoang).fit(X)
@@ -146,6 +147,8 @@ class CapBien:
             diem = np.where(np.isfinite(diem), -diem, -np.inf)
         chon = np.argsort(-diem, axis=None, kind="stable")[:self.m]
         self.cap_ = [divmod(int(c), d) for c in chon if np.isfinite(diem.flat[c])]
+        if self.co_dinh is not None:
+            self.cap_ = list(self.co_dinh)
         self.diem_ = [float(diem[c]) for c in self.cap_]
         self.f_ = []
         for i, j in self.cap_:
@@ -305,22 +308,31 @@ def trong_so_tuoi(ngay, tau):
 
 
 class MoHinh:
-    """Ghép các khối rồi học đầu ra. cac_khoi: danh sách hàm tạo khối; khối đầu kéo về 1/T."""
+    """Ghép các khối rồi học đầu ra. cac_khoi: danh sách hàm tạo khối; khối đầu kéo về 1/T.
 
-    def __init__(self, cac_khoi, dau="trong_so", tau=None, luoi=LUOI):
-        self.cac_khoi, self.dau, self.tau, self.luoi = cac_khoi, dau, tau, luoi
+    co_dinh_cap: chọn các cặp của CapBien một lần trên cả phần học rồi giữ nguyên ở mọi fold trong. Mặc định False là
+    cách chạy của report/27, ở đó mỗi fold trong tự chọn cặp nên các cột tương tác không khớp nhau (xem report/29).
+    """
 
-    def _hoc(self, X, y, s):
-        return [t().fit(X, y, s) for t in self.cac_khoi]
+    def __init__(self, cac_khoi, dau="trong_so", tau=None, luoi=LUOI, co_dinh_cap=False):
+        self.cac_khoi, self.dau, self.tau, self.luoi, self.co_dinh_cap = cac_khoi, dau, tau, luoi, co_dinh_cap
+
+    def _hoc(self, X, y, s, mau=None):
+        ks = [t() for t in self.cac_khoi]
+        for k, m in zip(ks, mau or []):
+            if isinstance(k, CapBien):
+                k.co_dinh = m.cap_
+        return [k.fit(X, y, s) for k in ks]
 
     def fit(self, X, y, ngay):
         v, s = y.to_numpy(), trong_so_tuoi(np.asarray(ngay, dtype=np.float64), self.tau)
         trong, F = fold_trong(X, y), None
+        mau = self._hoc(X, v, s) if self.co_dinh_cap else None
         for hoc, kd in trong:
-            f = np.column_stack([k.transform(X.iloc[kd]) for k in self._hoc(X.iloc[hoc], v[hoc], s[hoc])])
+            f = np.column_stack([k.transform(X.iloc[kd]) for k in self._hoc(X.iloc[hoc], v[hoc], s[hoc], mau)])
             F = np.empty((len(X), f.shape[1])) if F is None else F
             F[kd] = f
-        self.khoi_ = self._hoc(X, v, s)
+        self.khoi_ = mau or self._hoc(X, v, s)
         cot_tt = np.concatenate([np.full(k.transform(X.iloc[:2]).shape[1], k.tuong_tac) for k in self.khoi_])
         goc = F[:, ~cot_tt].sum(axis=1)
         b0 = np.log(s[v == 1].sum() / s[v == 0].sum())

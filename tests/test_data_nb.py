@@ -119,3 +119,30 @@ def test_cap_trung_lap_tim_ra_ban_sao(dl):
     Z = X[["kw_avg_avg", "num_imgs", "LDA_00"]].assign(kw_max_avg=X["kw_avg_avg"])
     c = rn.CapBien(1, 5, True).fit(Z, y.to_numpy(), np.ones(len(y)))
     assert set(c.cap_[0]) == {0, 3}
+
+
+def test_cot_ghep_la_cung_mot_cap_o_moi_fold_trong(dl, monkeypatch):
+    """Lỗi từng có: mỗi fold trong tự chọn cặp nên cột thứ q trộn nhiều cặp khác nhau."""
+    X, y, n, _ = dl
+    thay, goc = [], dn.CapBien.fit
+    monkeypatch.setattr(dn.CapBien, "fit", lambda k, *a: (goc(k, *a), thay.append(list(k.cap_)))[0])
+    dn.NBChonBien(lambda: dn.Kho(rn.DonBien, lambda: dn.BienGhep(15))).fit(X, y, n)
+    assert len(thay) >= 4 and all(c == thay[0] for c in thay)
+    thay.clear()
+    rn.MoHinh([rn.DonBien, lambda: rn.CapBien(15)], co_dinh_cap=True).fit(X, y, n)
+    assert len(thay) >= 4 and all(c == thay[0] for c in thay)
+    thay.clear()
+    rn.MoHinh([rn.DonBien, lambda: rn.CapBien(15)]).fit(X, y, n)
+    assert any(c != thay[0] for c in thay)  # mặc định vẫn là cách chạy cũ của report/27
+
+
+def test_phan_hoach_moi_bien_chi_dung_mot_lan_va_thay_duoc(dl):
+    X, y, n, _ = dl
+    m = dn.NBChonBien(lambda: dn.Kho(rn.DonBien, lambda: dn.BienGhep(20)), True).fit(X, y, n)
+    dung = [b for c in m.chon_ for b in m.bien_[c]]
+    assert len(dung) == len(set(dung)) and len(m.chon_) > 2
+    g = np.random.default_rng(0)
+    v = g.integers(0, 2, 8000)
+    a, b = (g.normal(size=8000) + 1.0 * (2 * v - 1) for _ in range(2))
+    F = np.column_stack([1.5 * a, b * 0.3, a + b])  # cột 2 là bản ghép đủ thông tin của biến A và B
+    assert list(dn.chon_phan_hoach(F, v, [{"A"}, {"B"}, {"A", "B"}])) == [2]
