@@ -55,3 +55,12 @@ Khi viết kế hoạch này đã có kết quả của TS_GT_HX (Log Loss 5 fol
 | TS_J40_HX | Thêm 40 biến ghép |
 | TB_NB | Trung bình log-odds của TS_GT_HX, DP2000_C và HX |
 | TB_NB2 | Trung bình của TS_J40_HX, DP2000_C và TS_GT_HX |
+
+## 6. Quy tắc dừng, ghi trước khi có kết quả vòng 3 và vòng 4
+
+Dừng khi hai vòng liên tiếp không có phương án hợp lệ nào giảm Log Loss 5 fold thêm ít nhất 0,002 so với bản tốt nhất đã có của cùng nhánh. Mức phải đạt:
+
+- Vòng 3, nhánh có trọng số: không quá 0,5968 (TB_3M là 0,5988).
+- Vòng 4, nhánh chọn biến: không quá 0,6039 (GT_HX_DP là 0,6059).
+
+Nếu cả hai vòng không đạt thì dừng, khóa tối đa ba phương án và chấm một lần trên tập kiểm tra.
