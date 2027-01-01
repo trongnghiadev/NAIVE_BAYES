@@ -100,6 +100,11 @@ CAU_HINH = {
     "GP_JT": ("ghep", GP(d(20), gh(40), gh(40, 5, True)), ("lich",)), "GP_KJ": ("ghep", GP(d(5), d(10), d(20), d(40), gh(100)), ("lich",)),
     "C0_BN": ("bo_nghi_ngo", lambda: CAU_HINH["C0"][1](), ("bonghi",)), "SEL20_BN": ("bo_nghi_ngo", lambda: dn.NBChonBien(nhan(d(20), "bo", 0.35)), ("lich", "bonghi")),
     "S8_BN": ("bo_nghi_ngo", W(d(20), sp()), ("bonghi",)),
+    # report/30: vùng gần ngưỡng
+    "NN3": ("vung", lambda: dn.NBNhieuNguong(d(20), sh(), (1000, 1400, 2000)), ("lich",)), "NN5": ("vung", lambda: dn.NBNhieuNguong(d(20), sh(), (700, 1000, 1400, 2000, 4000)), ("lich",)),
+    "VUNG_NB": ("chan_doan", lambda: dn.ChiVung(lambda: dn.NBChonBien(d(20)), sh()), ("lich",)), "VUNG_GBM": ("chan_doan", lambda: dn.ChiVung(rr.CAU_HINH["GBM"], sh()), ("lich",)),
+    "GBM_L": ("chan_doan", lambda: rr.CAU_HINH["GBM"](), ("lich",)),
+    "CHUNG_VUNG": ("vung", lambda: dn.ChungVaVung(CAU_HINH["SEL20_LICH_BO"][1], CAU_HINH["VUNG_NB"][1]), ("lich",)),
     "TS": ("ghep", TS(d(20)), ("lich",)), "TS_J40": ("ghep", TS(d(20), gh(40)), ("lich",)), "TS_HB": ("ghep", TS(d(20)), ("hb", "lich")),
     "S8_P60": ("day_du", lambda: MoHinh([d(20), sp(), lambda: CapBien(60, 6)], co_dinh_cap=True), ("hb",)), "K20_P60": ("day_du", lambda: MoHinh([d(20), lambda: CapBien(60, 6)], co_dinh_cap=True), ("hb",)),
     "S8": ("day_du", W(d(20), sp()), ("hb",)), "S8_DB": ("day_du", W(d(20), sp()), ("hb", "db")), "S8_LICH": ("day_du", W(d(20), sp()), ("hb", "lich")),
@@ -109,7 +114,7 @@ CAU_HINH = {
     "S5": ("day_du", W(d(20), sp(5)), ("hb",)), "S12_goc": ("day_du", W(d(20), sp(12)), ()),
 }
 TRUNG_BINH = {"TB_3": ("day_du", ("S5", "S8", "S12_goc")), "TB_3M": ("day_du", ("S5_MEM5", "S8_MEM5", "S12_MEM5"))}
-MOC = {"thuan": "C0", "day_du": "TB_3", "ghep": "SEL20_LICH_BO"}
+MOC = {"thuan": "C0", "day_du": "TB_3", "ghep": "SEL20_LICH_BO", "vung": "SEL20_LICH_BO"}
 
 
 def thanh_vien(ma):

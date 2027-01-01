@@ -5,7 +5,7 @@ import pandas as pd
 
 from calibration import MIEN_LOG_T, fold_trong, log_p_tu_log_odds
 from optimization import brent_co_chan
-from research_nb import CapBien, DonBien, KAPPA, MaHoa, mat_mat_ts, nhiet_do
+from research_nb import CapBien, DonBien, KAPPA, MaHoa, mat_mat_ts, newton, nhiet_do
 
 NGUONG = 1400
 TROI = ("kw_min_min", "kw_max_max", "kw_max_avg", "kw_avg_max")
@@ -18,12 +18,12 @@ class NhanKhac:
     kieu "mem": P(Popular) của bài = sigmoid(ln(shares / 1.400) / do_rong). kieu "bo": bỏ bài có |ln(shares / 1.400)| < do_rong.
     """
 
-    def __init__(self, tao, shares, kieu, do_rong):
-        self.k, self.shares, self.kieu, self.do_rong = tao(), shares, kieu, do_rong
+    def __init__(self, tao, shares, kieu, do_rong, nguong=NGUONG):
+        self.k, self.shares, self.kieu, self.do_rong, self.nguong = tao(), shares, kieu, do_rong, nguong
         self.tuong_tac = self.k.tuong_tac
 
     def fit(self, X, y, s):
-        u = np.log(self.shares.loc[X.index].to_numpy() / NGUONG)
+        u = np.log(self.shares.loc[X.index].to_numpy() / self.nguong)
         if self.kieu == "bo":
             giu = np.abs(u) >= self.do_rong
             self.k.fit(X[giu], y[giu], s[giu])
@@ -189,7 +189,9 @@ class NBChonBien:
         self.bien_ = bien_cua_cot(self.khoi_, list(X.columns)) if self.phan_hoach else None
         self.chon_ = chon_phan_hoach(F, v, self.bien_) if self.phan_hoach else chon_tung_buoc(F, v, duong=self.duong_)
         self.b0_ = np.log(v.mean() / (1 - v.mean()))
-        self.T_ = nhiet_do(F[:, self.chon_].sum(axis=1) + self.b0_, v, s)
+        z = F[:, self.chon_].sum(axis=1) + self.b0_
+        self.T_ = nhiet_do(z, v, s)
+        self.z_ngoai_ = z / self.T_  # log-odds ngoài fold của chính bài học
         return self
 
     def log_odds(self, X):
@@ -197,6 +199,60 @@ class NBChonBien:
 
     def log_xac_suat(self, X):
         return log_p_tu_log_odds(self.log_odds(X))
+
+
+class NBNhieuNguong:
+    """Trung bình log-odds của NB chọn biến học với nhiều ngưỡng chia sẻ, rồi w * z + b học ngoài fold theo nhãn 1.400."""
+
+    def __init__(self, tao_khoi, shares, nguong, do_rong=0.35):
+        self.tao, self.shares, self.nguong, self.do_rong = tao_khoi, shares, nguong, do_rong
+
+    def fit(self, X, y, ngay):
+        sh = self.shares.loc[X.index]
+        self.m_ = [NBChonBien(lambda t=t: NhanKhac(self.tao, self.shares, "bo", self.do_rong, t)).fit(X, (sh >= t).astype(y.dtype), ngay) for t in self.nguong]
+        self.w_, self.b_ = _hoi_quy(np.column_stack([np.mean([m.z_ngoai_ for m in self.m_], axis=0)]), y)
+        return self
+
+    def log_odds(self, X):
+        return self.w_[0] * np.mean([m.log_odds(X) for m in self.m_], axis=0) + self.b_
+
+
+def _hoi_quy(F, y):
+    v = newton(F, y.to_numpy(), np.ones(len(y)), np.full(F.shape[1], 1e-6), np.zeros(F.shape[1]), np.zeros(F.shape[1] + 1))
+    return v[:-1], v[-1]
+
+
+class ChiVung:
+    """Chỉ học những bài có shares trong [duoi, tren); chấm được mọi bài."""
+
+    def __init__(self, tao, shares, duoi=1000, tren=2000):
+        self.tao, self.shares, self.duoi, self.tren = tao, shares, duoi, tren
+
+    def fit(self, X, y, ngay):
+        k = self.shares.loc[X.index].between(self.duoi, self.tren, inclusive="left").to_numpy()
+        self.m_ = self.tao().fit(X[k], y[k], ngay[k])
+        return self
+
+    def log_odds(self, X):
+        return self.m_.log_odds(X)
+
+
+class ChungVaVung:
+    """w1 * log-odds của mô hình chung + w2 * log-odds của mô hình vùng + b; hệ số học từ điểm ngoài fold."""
+
+    def __init__(self, tao_chung, tao_vung):
+        self.tao_chung, self.tao_vung = tao_chung, tao_vung
+
+    def fit(self, X, y, ngay):
+        zv = np.empty(len(y))
+        for hoc, kd in fold_trong(X, y):
+            zv[kd] = self.tao_vung().fit(X.iloc[hoc], y.iloc[hoc], ngay.iloc[hoc]).log_odds(X.iloc[kd])
+        self.c_, self.v_ = self.tao_chung().fit(X, y, ngay), self.tao_vung().fit(X, y, ngay)
+        self.w_, self.b_ = _hoi_quy(np.column_stack([self.c_.z_ngoai_, zv]), y)
+        return self
+
+    def log_odds(self, X):
+        return self.w_[0] * self.c_.log_odds(X) + self.w_[1] * self.v_.log_odds(X) + self.b_
 
 
 class NBTanSuat(NBChonBien):
