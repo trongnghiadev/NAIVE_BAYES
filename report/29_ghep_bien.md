@@ -41,3 +41,7 @@ Vòng 2 buộc **mỗi biến gốc chỉ xuất hiện trong một cột đư�
 Chọn biến một lần dễ dao động: khi hai biến gần trùng nhau, chênh lệch nhỏ quyết định biến nào được giữ. Vòng 3 chọn biến 10 lần, mỗi lần trên một nửa số bài của phần học, rồi nhân bằng chứng của mỗi biến với **tần suất nó được chọn**. Sau đó vẫn chỉ có một hệ số T.
 
 Các bản: TS (20 khoảng), TS_J40 (thêm 40 cặp tương tác), TS_HB (thêm thứ hạng gần đây). Trọng số ở đây là tần suất chọn, không tối ưu trực tiếp theo nhãn, nhưng mô hình không còn thuần như SEL20_LICH_BO và báo cáo phải nói rõ điều đó. Quy tắc chọn giữ nguyên, tính chung cho cả ba vòng.
+
+## 4. Phương án được chọn, ghi trước khi kiểm chứng
+
+Theo quy tắc ở mục 1, chọn **G_KJ**: Log Loss 5 fold 0,6114, Macro-F1 5 fold 0,6658, Log Loss khi học lại mỗi 30 ngày 0,6161; mốc là 0,6143, 0,6643 và 0,6176. TS_J40 có Log Loss thấp hơn (0,6106) nhưng Macro-F1 5 fold kém mốc nên bị loại. Chênh lệch nhỏ, nên có thể không được xác nhận.
