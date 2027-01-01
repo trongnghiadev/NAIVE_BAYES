@@ -6,11 +6,12 @@ Nối tiếp `report/28`. Chỉ dùng tập huấn luyện; tập kiểm tra, T1
 
 **Không có phương án nào được xác nhận là tốt hơn NB chọn biến 27 biến của `report/28`.** Bản phức tạp nhất, thêm 100 biến ghép và bốn số khoảng, tốt hơn chút ít nhưng không đạt tiêu chí đặt trước. Vì vậy bản đơn giản vẫn là đề xuất.
 
-Phần về dữ liệu cho bốn kết quả đáng dùng:
+Phần về dữ liệu cho năm kết quả đáng dùng:
 
 - **Chọn đúng biến đáng giá hơn có thêm bài.** NB chọn biến học 2.220 bài có Log Loss 0,625 và Macro-F1 0,652. Mô hình cuối (C0) học 22.199 bài có 0,627 và 0,646.
 - **Naive Bayes thuần gần như đã bão hòa.** Từ 15.539 lên 22.199 bài, Log Loss của C0 và NB chọn biến không giảm nữa. Mô hình có trọng số và phụ thuộc một cha thì vẫn tiếp tục tốt lên.
 - **Mô hình cũ đi chậm.** Để 150 ngày không học lại, Log Loss của NB chọn biến chỉ tăng từ 0,609 lên 0,613; đến 240 ngày mới tụt rõ (0,626).
+- **Lợi ích của chọn biến không đến từ các biến nghi ngờ về thời điểm đo.** Bỏ 12 biến từ khóa và bài được dẫn, nó vẫn giảm Log Loss thêm 0,014 so với C0.
 - **Không nên bỏ bài cũ.** Khi học lại mỗi 30 ngày, học mọi bài trước đó có Log Loss thấp hơn chỉ học 180 hoặc 365 ngày gần nhất.
 
 ![Đường học theo số bài](../results/nghien_cuu_du_lieu/duong_hoc.png)
@@ -131,6 +132,16 @@ Kết quả trên 8.415 bài:
 - Độ trễ lớn hơn cũng có nghĩa là ít bài để học hơn, nên bảng này gộp cả hai tác động.
 
 **Lợi ích có chỉ đến từ các biến nghi ngờ về thời điểm đo không?** (kế hoạch, ghi trước khi chạy) Bỏ nhóm biến từ khóa và bài được dẫn theo đúng định nghĩa của `report/17`, rồi chạy lại C0, NB chọn biến và S8 trên phần phát triển. Đây là mô tả, không dùng để chọn mô hình.
+
+| Mô hình | Log Loss 5 fold, đủ biến | Log Loss 5 fold, bỏ 12 biến | Macro-F1 5 fold, bỏ 12 biến | Log Loss 30 ngày, bỏ 12 biến | Log Loss 6 khối, bỏ 12 biến |
+|---|---:|---:|---:|---:|---:|
+| C0 | 0,629 | 0,651 | 0,613 | 0,650 | 0,651 |
+| NB chọn biến | 0,614 | 0,637 | 0,633 | 0,643 | 0,657 |
+| Có trọng số, phụ thuộc một cha (S8, không có thứ hạng gần đây) | | 0,628 | 0,645 | 0,638 | 0,648 |
+
+- **Phần lợi của chọn biến không đến từ nhóm biến nghi ngờ.** Chọn biến giảm Log Loss 0,014–0,015 dù có hay không có nhóm này.
+- Nhưng **chất lượng chung phụ thuộc nhiều vào nhóm này**: bỏ đi thì mọi mô hình kém hẳn. Nếu các biến này được đo sau khi đăng bài, kết quả thực tế sẽ gần với bảng trên hơn.
+- Ở 6 khối, khi bỏ nhóm này NB chọn biến kém C0.
 
 ## 8. Đính chính cho `report/27`
 

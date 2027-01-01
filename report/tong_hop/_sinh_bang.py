@@ -567,7 +567,7 @@ def so_loi_van():
         "độ trễ": " ".join(f"{ng(r['so_bai'])} {so(r['log_loss'])}" for m in ("C0", "SEL20_LICH_BO") for t in (0, 150, 240) for _, r in tim(DLN + "do_tre.csv", cau_hinh=m, tre=t).iterrows()),
         "ghép biến: kiểm chứng": " ".join(f"{so(abs(r['hieu']))} {so(r['p_holm'])}" for _, r in tim(DLN + "kiem_chung_kiem_dinh_ghep.csv", chi_so="log_loss").iterrows()),
         "chọn biến: 11 biến": so(o(DLN + "bien_duoc_chon.csv", "buoc", 11, "log_loss")),
-        "chọn biến: 5 fold": " ".join(so(o(DLN + "phat_trien.csv", "cau_hinh", m, c)) for m in ("C0", "SEL20_LICH_BO") for c in ("5_fold_log_loss", "6_khoi_log_loss")),
+        "chọn biến: 5 fold": " ".join(so(o(DLN + "phat_trien.csv", "cau_hinh", m, c)) for m in ("C0", "SEL20_LICH_BO", "C0_BN", "SEL20_BN") for c in ("5_fold_log_loss", "6_khoi_log_loss")),
         "chọn biến: độ khó (%)": " ".join(pt(v, n) for v in tim(DLN + "do_kho_theo_shares.csv", tu=1200)["ty_le_dung"] for n in (0, 1)),
         "alpha của M7": ng(khoa_json()["mo_hinh"]["M7"]["alpha"]),
     }

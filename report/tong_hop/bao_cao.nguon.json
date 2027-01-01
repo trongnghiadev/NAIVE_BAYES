@@ -16,7 +16,7 @@
   "chuong/11_ket_luan.tex": "fedf925dd9e7d5c2",
   "chuong/90_tai_lieu.tex": "080af98114758610",
   "chuong/91_phu_luc.tex": "61073e77c714b871",
-  "chuong/92_cai_tien.tex": "2332f58feb84e822",
+  "chuong/92_cai_tien.tex": "836c0b18e5e12ddb",
   "bang/a2.tex": "31ee8e23c8936853",
   "bang/ablation.tex": "6eecc0c083e42fc6",
   "bang/bo_dac_trung.tex": "c670326ffd6653db",
@@ -70,5 +70,5 @@
   "results/phan_tich/sau_cap.png": "0da0b96dcb5a87ea",
   "results/phan_tich/t1_theo_cua_so.png": "a35dab4040e4b274"
  },
- "pdf_sha256": "3f2a8a85b587c1efef2ccc6871ab9d5fe742f30f2fef5d84afda3cd0e3b842ea"
+ "pdf_sha256": "b798dd63770b4e7b2e810ee01e065d78568d44fa092af900b7dafcb169914813"
 }

@@ -122,7 +122,7 @@ Thứ tự chọn không phải thứ tự quan trọng. Khi hai biến trùng t
 
 - 30% để riêng đã được mở một lần ở `report/27`, nên đây là bằng chứng yếu hơn một tập hoàn toàn mới.
 - Chưa phương án nào được chấm trên tập kiểm tra. Mô hình cuối của bài giữ nguyên.
-- Khi học một lần rồi chấm nhiều tháng sau (6 khối), NB chọn biến không hơn C0: Log Loss 0,635 ở cả hai.
+- Ở phép chia 6 khối, gồm cả giai đoạn đầu khi còn ít bài, NB chọn biến không hơn C0: Log Loss 0,635 ở cả hai. Độ trễ được đo riêng ở `report/29_ghep_bien.md` mục 7.
 - Phép kiểm định hoán vị coi các bài là độc lập; khoảng tin cậy theo ngày ở cách chấm hằng tháng thận trọng hơn.
 
 ## 10. Chạy lại

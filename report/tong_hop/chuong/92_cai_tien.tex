@@ -105,7 +105,7 @@ TB3 tốt hơn nhưng có học trọng số. Phần này hỏi: nếu vẫn là
 \caption{Trái: tỷ lệ đoán đúng theo số lượt chia sẻ thật, 5 fold. Phải: Log Loss ngoài fold khi thêm dần biến}\label{fig:dulieunb}
 \end{figure}
 
-Mô hình này tốt hơn mô hình cuối về Log Loss ở cả hai cách chấm ($p$ sau Holm là 0,0004 và 0,0099), đúng tiêu chí đặt trước. Macro-F1 tăng rõ khi chia ngẫu nhiên, còn khi học lại hằng tháng thì chưa khác rõ. Hai giới hạn: phần để riêng đã được mở một lần ở mục trước, nên bằng chứng yếu hơn một tập hoàn toàn mới; và khi để nhiều tháng không học lại, nó không hơn mô hình cuối (Log Loss 0,635 ở cả hai).
+Mô hình này tốt hơn mô hình cuối về Log Loss ở cả hai cách chấm ($p$ sau Holm là 0,0004 và 0,0099), đúng tiêu chí đặt trước. Macro-F1 tăng rõ khi chia ngẫu nhiên, còn khi học lại hằng tháng thì chưa khác rõ. Hai giới hạn: phần để riêng đã được mở một lần ở mục trước, nên bằng chứng yếu hơn một tập hoàn toàn mới; và ở phép chia 6 khối, gồm cả giai đoạn đầu khi còn ít bài, nó không hơn mô hình cuối (Log Loss 0,635 ở cả hai).
 
 \textbf{Thêm bài hay chọn biến?} NB chọn biến học 2.220 bài có Log Loss 0,625 và Macro-F1 0,652, tốt hơn mô hình cuối học 22.199 bài (0,627 và 0,646). Cả hai gần như không tốt lên khi thêm từ 15.539 lên 22.199 bài (Hình~\ref{fig:duonghoc}). Mô hình có trọng số và phụ thuộc một cha chỉ vượt NB chọn biến khi có nhiều hơn 4.440 bài, nhưng còn tốt lên tiếp.
 
@@ -115,6 +115,8 @@ Mô hình này tốt hơn mô hình cuối về Log Loss ở cả hai cách ch�
 \end{figure}
 
 \textbf{Bao lâu nên học lại?} Trên 8.415 bài của giai đoạn sau, NB chọn biến có Log Loss 0,609 khi học đến sát ngày chấm, 0,613 khi để 150 ngày không học lại, và 0,626 khi để 240 ngày. Mô hình cuối lần lượt là 0,615, 0,621 và 0,629. Khi đã có đủ bài, học lại mỗi quý là hợp lý.
+
+\textbf{Có phải chỉ nhờ các biến nghi ngờ?} Bỏ 12 biến từ khóa và bài được dẫn, Log Loss 5 fold của mô hình cuối là 0,651, của NB chọn biến là 0,637. Khoảng cách gần như giữ nguyên so với khi đủ biến (0,629 và 0,614), nên lợi ích của chọn biến không đến từ nhóm này. Tuy vậy mọi mô hình đều kém đi khi bỏ nhóm.
 
 \textbf{Ghép biến.} Nhóm thử thêm 100 biến ghép từ các cặp tương tác mạnh và bốn số khoảng cho mỗi biến. Log Loss giảm thêm 0,003 khi chia ngẫu nhiên và 0,002 khi học lại hằng tháng, nhưng không đạt tiêu chí ($p$ sau Holm là 0,073 và 0,184). Vì vậy bản 27 biến vẫn là đề xuất.
 
