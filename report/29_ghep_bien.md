@@ -6,10 +6,11 @@ Nối tiếp `report/28`. Chỉ dùng tập huấn luyện; tập kiểm tra, T1
 
 **Không có phương án nào được xác nhận là tốt hơn NB chọn biến 27 biến của `report/28`.** Bản phức tạp nhất, thêm 100 biến ghép và bốn số khoảng, tốt hơn chút ít nhưng không đạt tiêu chí đặt trước. Vì vậy bản đơn giản vẫn là đề xuất.
 
-Phần về dữ liệu cho ba kết quả đáng dùng:
+Phần về dữ liệu cho bốn kết quả đáng dùng:
 
 - **Chọn đúng biến đáng giá hơn có thêm bài.** NB chọn biến học 2.220 bài có Log Loss 0,625 và Macro-F1 0,652. Mô hình cuối (C0) học 22.199 bài có 0,627 và 0,646.
 - **Naive Bayes thuần gần như đã bão hòa.** Từ 15.539 lên 22.199 bài, Log Loss của C0 và NB chọn biến không giảm nữa. Mô hình có trọng số và phụ thuộc một cha thì vẫn tiếp tục tốt lên.
+- **Mô hình cũ đi chậm.** Để 150 ngày không học lại, Log Loss của NB chọn biến chỉ tăng từ 0,609 lên 0,613; đến 240 ngày mới tụt rõ (0,626).
 - **Không nên bỏ bài cũ.** Khi học lại mỗi 30 ngày, học mọi bài trước đó có Log Loss thấp hơn chỉ học 180 hoặc 365 ngày gần nhất.
 
 ![Đường học theo số bài](../results/nghien_cuu_du_lieu/duong_hoc.png)
@@ -113,6 +114,22 @@ Dữ liệu có trôi, nhưng ít bài hơn gây hại nhiều hơn phần lợi
 
 **Mô hình cũ đi nhanh đến đâu?** (kế hoạch, ghi trước khi chạy) Chấm trên cùng các bài từ kỳ thứ 14 trở đi của phần phát triển. Mô hình chỉ học những bài đăng trước đó ít nhất 0, 30, 60, 90, 150 hoặc 240 ngày. So C0, NB chọn biến và TB_3. Đây là mô tả, không dùng để chọn mô hình.
 
+Kết quả trên 8.415 bài:
+
+| Học đến trước đó (ngày) | Log Loss: C0 | NB chọn biến | TB_3 | Macro-F1: C0 | NB chọn biến | TB_3 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 0,615 | 0,609 | 0,596 | 0,668 | 0,671 | 0,681 |
+| 30 | 0,616 | 0,610 | 0,599 | 0,665 | 0,666 | 0,678 |
+| 60 | 0,617 | 0,612 | 0,604 | 0,665 | 0,667 | 0,675 |
+| 90 | 0,618 | 0,612 | 0,606 | 0,665 | 0,670 | 0,671 |
+| 150 | 0,621 | 0,613 | 0,608 | 0,661 | 0,667 | 0,669 |
+| 240 | 0,628 | 0,626 | 0,612 | 0,643 | 0,643 | 0,672 |
+
+- Trong 150 ngày đầu, Log Loss của C0 và NB chọn biến tăng chậm, khoảng 0,004–0,006. Đến 240 ngày thì tụt rõ: Macro-F1 của cả hai còn 0,643.
+- NB chọn biến có Log Loss thấp hơn C0 ở mọi độ trễ. Ở phép chia 6 khối hai mô hình ngang nhau; khác biệt là 6 khối chấm cả giai đoạn đầu, khi có ít bài để học.
+- Học lại mỗi quý là đủ với Naive Bayes thuần. TB_3 được lợi nhiều hơn nếu học lại mỗi tháng.
+- Độ trễ lớn hơn cũng có nghĩa là ít bài để học hơn, nên bảng này gộp cả hai tác động.
+
 ## 8. Đính chính cho `report/27`
 
 Các bản dùng cặp biến ở `report/27` học trọng số trên các cột bị lệch giữa các fold trong. Chạy lại với mã đã sửa, trên cùng phần phát triển:
@@ -140,4 +157,5 @@ Cặp biến có ích hơn `report/27` đã ghi, nhưng vẫn kém phụ thuộc
 | Các bản ghép biến | `docker compose run --rm lab python src/run_research_data.py --chay G_K G_J40 G_J100 G_JT G_J8 G_JH G_KJ GP_K GP_J40 GP_J100 GP_JT GP_KJ TS TS_J40 TS_HB K20_P60 S8_P60` |
 | Kiểm chứng | `docker compose run --rm lab python src/run_research_data.py --kiem-chung ghep` |
 | Đường học, cửa sổ thời gian | `docker compose run --rm lab python src/run_research_data.py --luong-du-lieu` |
+| Mô hình cũ đi nhanh đến đâu | `docker compose run --rm lab python src/run_research_data.py --do-tre` |
 | Hình | `docker compose run --rm lab python src/run_research_data.py --ve-duong-hoc` |

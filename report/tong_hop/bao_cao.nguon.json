@@ -13,10 +13,10 @@
   "chuong/08_phan_tich_loi.tex": "3e094ddafd507dab",
   "chuong/09_tra_loi.tex": "bddf750b858dfd8d",
   "chuong/10_han_che.tex": "0d806a7699000aa9",
-  "chuong/11_ket_luan.tex": "85f16d039f668108",
+  "chuong/11_ket_luan.tex": "fedf925dd9e7d5c2",
   "chuong/90_tai_lieu.tex": "080af98114758610",
   "chuong/91_phu_luc.tex": "61073e77c714b871",
-  "chuong/92_cai_tien.tex": "bc40f6d697ea8e2e",
+  "chuong/92_cai_tien.tex": "2332f58feb84e822",
   "bang/a2.tex": "31ee8e23c8936853",
   "bang/ablation.tex": "6eecc0c083e42fc6",
   "bang/bo_dac_trung.tex": "c670326ffd6653db",
@@ -39,6 +39,7 @@
   "bang/m9_m12.tex": "2d77a24d009fba0d",
   "bang/mo_rong.tex": "726cb6ab1d770e38",
   "bang/muc_phat.tex": "0f3eaf8126765fdf",
+  "bang/nb_chon_bien.tex": "de6a0588ba5594dc",
   "bang/nested.tex": "295a383ef8a8b4ee",
   "bang/nghien_cuu.tex": "c25b26f37b1a5cc7",
   "bang/nghien_cuu_buoc.tex": "e4e43e9e66d401f0",
@@ -63,9 +64,11 @@
   "results/cai_tien/cai_tien.png": "2fa9f6bc56fa6595",
   "results/eda/hist_shares.png": "d9660200f8f0da78",
   "results/nghien_cuu/nghien_cuu.png": "b6b02aaa0fb8095c",
+  "results/nghien_cuu_du_lieu/du_lieu_va_nb.png": "29a5bd0cccbf4530",
+  "results/nghien_cuu_du_lieu/duong_hoc.png": "5d248b036725712a",
   "results/on_dinh_so/n2_underflow.png": "57b31fd2d98b2638",
   "results/phan_tich/sau_cap.png": "0da0b96dcb5a87ea",
   "results/phan_tich/t1_theo_cua_so.png": "a35dab4040e4b274"
  },
- "pdf_sha256": "253e83e519aa2dc3380f395f05de8ed9d02b3931e432c2064d446af191408863"
+ "pdf_sha256": "3f2a8a85b587c1efef2ccc6871ab9d5fe742f30f2fef5d84afda3cd0e3b842ea"
 }
