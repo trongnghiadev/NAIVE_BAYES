@@ -54,11 +54,14 @@ class RoiRac:
 
     def fit(self, X):
         self._kiem_tra_huu_han(X)
-        self.bien_ = {c: bien_trong(X[c].to_numpy(dtype=np.float64), self.kieu, self.so_khoang)
-                      for c in X if c in BIEN_SO}
-        self.k_ = pd.Series({c: len(self.bien_[c]) + 1 if c in self.bien_ else SO_NHOM.get(c, 2)
-                             for c in X})
+        self._dat_bien({c: bien_trong(X[c].to_numpy(dtype=np.float64), self.kieu, self.so_khoang)
+                        for c in X if c in BIEN_SO}, X)
         return self
+
+    def _dat_bien(self, bien, X):
+        """Ghi biên trong của các biến số và K_i thực tế của mọi cột."""
+        self.bien_ = bien
+        self.k_ = pd.Series({c: len(bien[c]) + 1 if c in bien else SO_NHOM.get(c, 2) for c in X})
 
     def transform(self, X):
         self._kiem_tra_huu_han(X)

@@ -1,0 +1,6 @@
+fold,tong_k_bien_so,so_bien_mot_khoang,k_trung_vi,k_lon_nhat,bien_mot_khoang
+1,133,6,2.0,10,num_videos global_rate_negative_words avg_negative_polarity min_negative_polarity max_negative_polarity abs_title_subjectivity
+2,144,5,2.0,16,num_videos avg_negative_polarity min_negative_polarity max_negative_polarity abs_title_subjectivity
+3,143,6,2.0,11,num_videos global_rate_negative_words avg_negative_polarity min_negative_polarity max_negative_polarity abs_title_subjectivity
+4,142,5,3.0,11,num_videos avg_negative_polarity min_negative_polarity max_negative_polarity abs_title_subjectivity
+5,142,4,2.0,14,avg_negative_polarity min_negative_polarity max_negative_polarity abs_title_subjectivity

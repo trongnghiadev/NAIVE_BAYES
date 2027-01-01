@@ -1,0 +1,5 @@
+cau_hinh,so_bai_sai_o_muc_chan,dong_gop_log_loss,log_loss_bo_cac_bai_do
+M10c,4,0.001743,0.633931
+M7_long_Isotonic,40,0.017425,0.639775
+M10c_10,2,0.000871,0.627103
+M7_long_Isotonic_10,23,0.010019,0.629804

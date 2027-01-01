@@ -1,0 +1,17 @@
+mo_hinh,kieu,cach,sai_so_tuong_doi_trung_vi,sai_so_tuong_doi_lon_nhat,lech_p_lon_nhat,so_nhan_khac
+M3,float32,Tuần tự,7.38e-08,4.48e-07,1.16e-05,0
+M3,float32,Cộng cặp,2.72e-08,1.71e-07,4.25e-06,0
+M3,float32,Kahan,1.98e-08,6.98e-08,3.11e-06,0
+M3,float32,fsum,1.98e-08,5.91e-08,3.11e-06,0
+M3,float64,Tuần tự,1.26e-16,8.00e-16,3.09e-14,0
+M3,float64,Cộng cặp,5.10e-17,2.94e-16,8.22e-15,0
+M3,float64,Kahan,3.66e-17,1.33e-16,3.55e-15,0
+M3,float64,fsum,3.66e-17,1.10e-16,0.00e+00,0
+M6_10,float32,Tuần tự,9.02e-08,4.15e-07,9.39e-06,0
+M6_10,float32,Cộng cặp,2.75e-08,1.38e-07,4.29e-06,0
+M6_10,float32,Kahan,2.11e-08,5.21e-08,1.88e-06,0
+M6_10,float32,fsum,2.11e-08,4.73e-08,1.88e-06,0
+M6_10,float64,Tuần tự,1.38e-16,9.09e-16,2.41e-14,0
+M6_10,float64,Cộng cặp,4.98e-17,2.27e-16,7.16e-15,0
+M6_10,float64,Kahan,3.89e-17,8.78e-17,0.00e+00,0
+M6_10,float64,fsum,3.89e-17,8.78e-17,0.00e+00,0

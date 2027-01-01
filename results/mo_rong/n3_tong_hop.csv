@@ -1,0 +1,97 @@
+loai_day,n,kieu,cach,so_dieu_kien,sai_so_tuong_doi_trung_vi,sai_so_tuong_doi_lon_nhat,sai_so_theo_u
+cung_dau,58,float32,Tuần tự,1.0,7.75e-08,2.69e-07,1.300723
+cung_dau,58,float32,Cộng cặp,1.0,3.15e-08,8.86e-08,0.529186
+cung_dau,58,float32,Kahan,1.0,2.55e-08,5.39e-08,0.427585
+cung_dau,58,float32,fsum,1.0,2.55e-08,5.19e-08,0.427585
+cung_dau,58,float64,Tuần tự,1.0,1.19e-16,6.14e-16,1.069391
+cung_dau,58,float64,Cộng cặp,1.0,4.07e-17,1.48e-16,0.366238
+cung_dau,58,float64,Kahan,1.0,4.07e-17,8.86e-17,0.366238
+cung_dau,58,float64,fsum,1.0,4.07e-17,8.86e-17,0.366238
+cung_dau,1000,float32,Tuần tự,1.0,4.68e-07,1.26e-06,7.850266
+cung_dau,1000,float32,Cộng cặp,1.0,3.33e-08,1.02e-07,0.558727
+cung_dau,1000,float32,Kahan,1.0,2.66e-08,4.54e-08,0.446376
+cung_dau,1000,float32,fsum,1.0,2.66e-08,4.54e-08,0.446376
+cung_dau,1000,float64,Tuần tự,1.0,6.64e-16,1.60e-15,5.97786
+cung_dau,1000,float64,Cộng cặp,1.0,6.70e-17,1.53e-16,0.603278
+cung_dau,1000,float64,Kahan,1.0,3.89e-17,9.11e-17,0.350433
+cung_dau,1000,float64,fsum,1.0,3.89e-17,9.11e-17,0.350433
+cung_dau,10000,float32,Tuần tự,1.0,9.08e-07,3.11e-06,15.229591
+cung_dau,10000,float32,Cộng cặp,1.0,4.55e-08,1.35e-07,0.76419
+cung_dau,10000,float32,Kahan,1.0,2.19e-08,3.64e-08,0.368001
+cung_dau,10000,float32,fsum,1.0,2.19e-08,3.64e-08,0.368001
+cung_dau,10000,float64,Tuần tự,1.0,1.84e-15,7.81e-15,16.552774
+cung_dau,10000,float64,Cộng cặp,1.0,4.35e-17,2.12e-16,0.392198
+cung_dau,10000,float64,Kahan,1.0,3.74e-17,7.08e-17,0.336514
+cung_dau,10000,float64,fsum,1.0,3.74e-17,7.08e-17,0.336514
+cung_dau,100000,float32,Tuần tự,1.0,4.51e-06,8.39e-06,75.605885
+cung_dau,100000,float32,Cộng cặp,1.0,2.40e-08,5.82e-08,0.403403
+cung_dau,100000,float32,Kahan,1.0,1.70e-08,3.12e-08,0.285837
+cung_dau,100000,float32,fsum,1.0,1.70e-08,3.12e-08,0.285837
+cung_dau,100000,float64,Tuần tự,1.0,3.01e-15,1.52e-14,27.135801
+cung_dau,100000,float64,Cộng cặp,1.0,3.96e-17,1.70e-16,0.35635
+cung_dau,100000,float64,Kahan,1.0,3.34e-17,5.38e-17,0.301216
+cung_dau,100000,float64,fsum,1.0,3.34e-17,5.38e-17,0.301216
+khu_lon,58,float32,Tuần tự,31770.202695,1.32e-04,1.24e-03,0.076534
+khu_lon,58,float32,Cộng cặp,31770.202695,1.92e-04,7.58e-04,0.112533
+khu_lon,58,float32,Kahan,31770.202695,8.67e-05,3.06e-04,0.051581
+khu_lon,58,float32,fsum,31770.202695,1.89e-08,3.97e-08,1e-05
+khu_lon,58,float64,Tuần tự,31770.202692,8.45e-13,2.33e-12,0.250814
+khu_lon,58,float64,Cộng cặp,31770.202692,2.27e-13,1.10e-12,0.062423
+khu_lon,58,float64,Kahan,31770.202692,1.85e-13,6.27e-13,0.053069
+khu_lon,58,float64,fsum,31770.202692,3.90e-17,7.27e-17,1.2e-05
+khu_lon,1000,float32,Tuần tự,31325.064964,3.47e-04,8.37e-04,0.179836
+khu_lon,1000,float32,Cộng cặp,31325.064964,7.03e-05,2.93e-04,0.039268
+khu_lon,1000,float32,Kahan,31325.064964,2.12e-05,7.84e-05,0.011089
+khu_lon,1000,float32,fsum,31325.064964,1.82e-08,4.16e-08,9e-06
+khu_lon,1000,float64,Tuần tự,31325.064977,5.26e-13,1.78e-12,0.146347
+khu_lon,1000,float64,Cộng cặp,31325.064977,2.02e-13,5.43e-13,0.056115
+khu_lon,1000,float64,Kahan,31325.064977,7.84e-14,2.27e-13,0.022017
+khu_lon,1000,float64,fsum,31325.064977,3.88e-17,8.05e-17,1.1e-05
+khu_lon,10000,float32,Tuần tự,32010.955651,4.00e-04,1.12e-03,0.208929
+khu_lon,10000,float32,Cộng cặp,32010.955651,3.16e-05,8.58e-05,0.016477
+khu_lon,10000,float32,Kahan,32010.955651,6.78e-06,1.98e-05,0.003516
+khu_lon,10000,float32,fsum,32010.955651,1.93e-08,3.64e-08,1e-05
+khu_lon,10000,float64,Tuần tự,32010.955616,7.09e-13,2.53e-12,0.202795
+khu_lon,10000,float64,Cộng cặp,32010.955616,6.09e-14,2.35e-13,0.017059
+khu_lon,10000,float64,Kahan,32010.955616,1.46e-14,3.80e-14,0.004175
+khu_lon,10000,float64,fsum,32010.955616,4.26e-17,6.75e-17,1.2e-05
+khu_lon,100000,float32,Tuần tự,31997.315624,2.70e-04,8.71e-04,0.141305
+khu_lon,100000,float32,Cộng cặp,31997.315624,1.44e-05,4.02e-05,0.007545
+khu_lon,100000,float32,Kahan,31997.315624,1.88e-06,7.38e-06,0.000985
+khu_lon,100000,float32,fsum,31997.315624,3.62e-08,5.71e-08,1.9e-05
+khu_lon,100000,float64,Tuần tự,31997.315623,5.64e-13,1.41e-12,0.158232
+khu_lon,100000,float64,Cộng cặp,31997.315623,2.18e-14,5.73e-14,0.006131
+khu_lon,100000,float64,Kahan,31997.315623,4.94e-15,1.87e-14,0.001389
+khu_lon,100000,float64,fsum,31997.315623,4.97e-17,1.07e-16,1.4e-05
+lon_truoc,58,float32,Tuần tự,1.0,2.98e-07,3.26e-07,4.992033
+lon_truoc,58,float32,Cộng cặp,1.0,3.72e-08,1.19e-07,0.623751
+lon_truoc,58,float32,Kahan,1.0,2.15e-08,3.87e-08,0.360694
+lon_truoc,58,float32,fsum,1.0,2.15e-08,3.87e-08,0.360694
+lon_truoc,58,float64,Tuần tự,1.0,2.16e-16,6.72e-16,1.949721
+lon_truoc,58,float64,Cộng cặp,1.0,6.97e-17,1.98e-16,0.627571
+lon_truoc,58,float64,Kahan,1.0,3.73e-17,7.32e-17,0.335828
+lon_truoc,58,float64,fsum,1.0,3.73e-17,7.32e-17,0.335828
+lon_truoc,1000,float32,Tuần tự,1.0,5.01e-06,5.14e-06,84.123416
+lon_truoc,1000,float32,Cộng cặp,1.0,5.42e-08,1.61e-07,0.908841
+lon_truoc,1000,float32,Kahan,1.0,1.49e-08,3.99e-08,0.249658
+lon_truoc,1000,float32,fsum,1.0,1.49e-08,3.99e-08,0.249658
+lon_truoc,1000,float64,Tuần tự,1.0,5.78e-16,1.54e-15,5.206908
+lon_truoc,1000,float64,Cộng cặp,1.0,8.24e-17,2.14e-16,0.741975
+lon_truoc,1000,float64,Kahan,1.0,4.56e-17,7.33e-17,0.41111
+lon_truoc,1000,float64,fsum,1.0,4.56e-17,7.33e-17,0.41111
+lon_truoc,10000,float32,Tuần tự,1.0,4.99e-05,5.02e-05,836.589603
+lon_truoc,10000,float32,Cộng cặp,1.0,3.63e-08,1.23e-07,0.609716
+lon_truoc,10000,float32,Kahan,1.0,1.68e-08,3.84e-08,0.281464
+lon_truoc,10000,float32,fsum,1.0,1.68e-08,3.84e-08,0.281464
+lon_truoc,10000,float64,Tuần tự,1.0,3.79e-15,9.01e-15,34.158004
+lon_truoc,10000,float64,Cộng cặp,1.0,1.01e-16,4.27e-16,0.911717
+lon_truoc,10000,float64,Kahan,1.0,3.78e-17,7.25e-17,0.340075
+lon_truoc,10000,float64,fsum,1.0,3.78e-17,7.25e-17,0.340075
+lon_truoc,100000,float32,Tuần tự,1.0,5.00e-04,5.02e-04,8380.585645
+lon_truoc,100000,float32,Cộng cặp,1.0,7.70e-08,1.61e-07,1.292464
+lon_truoc,100000,float32,Kahan,1.0,2.46e-08,3.97e-08,0.412235
+lon_truoc,100000,float32,fsum,1.0,2.46e-08,3.97e-08,0.412235
+lon_truoc,100000,float64,Tuần tự,1.0,1.10e-14,2.27e-14,98.949642
+lon_truoc,100000,float64,Cộng cặp,1.0,9.60e-17,4.23e-16,0.86431
+lon_truoc,100000,float64,Kahan,1.0,3.04e-17,7.37e-17,0.27375
+lon_truoc,100000,float64,fsum,1.0,3.04e-17,7.37e-17,0.27375

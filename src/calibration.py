@@ -1,7 +1,7 @@
-"""Hiệu chỉnh xác suất từ log-odds z của mô hình: Temperature Scaling và Platt (đề cương 5.1).
+"""Hiệu chỉnh xác suất từ log-odds z của mô hình: Temperature Scaling, Platt và isotonic (đề cương 5.1).
 
 Mỗi bộ hiệu chỉnh có fit(z, y) và log_xac_suat(z) trả về mảng n x 2 gồm log P(0), log P(1). Thêm
-cách mới (ví dụ isotonic) chỉ cần một lớp cùng giao diện và một dòng trong CACH.
+cách mới chỉ cần một lớp cùng giao diện và một dòng trong CACH.
 
 MoHinhHieuChinh tạo z bằng kiểm định chéo BÊN TRONG phần học được đưa vào fit, nên khi chạy trong
 chay_cv, fold kiểm định bên ngoài không tham gia ước lượng T, A, B.
@@ -15,6 +15,7 @@ from split import SEED, SO_FOLD
 
 MIEN_LOG_T = (-2, 3)  # log10(T), đề cương 5.1
 MAX_LAP_NEWTON, DUNG_SAI_NEWTON = 100, 1e-10
+CHAN_ISOTONIC = 1e-6  # xác suất của isotonic nằm trong [1e-6, 1 - 1e-6]
 
 
 def log_p_tu_log_odds(z):
@@ -100,7 +101,44 @@ class Platt(KhongHieuChinh):
         return log_p_tu_log_odds(self.A_ * np.asarray(z) + self.B_)
 
 
-CACH = {"khong": KhongHieuChinh, "temperature": Temperature, "platt": Platt}
+def pava(tong, so_bai):
+    """Hàm bậc thang không giảm gần nhất theo bình phương nhỏ nhất (Pool Adjacent Violators).
+
+    tong, so_bai: số bài Popular và số bài của từng nhóm, z tăng dần. Trả về danh sách khối
+    [giá trị, nhóm đầu, nhóm cuối]. Khối mới thấp hơn hoặc bằng khối trước thì gộp hai khối, lấy tỷ lệ chung.
+    """
+    khoi = []
+    for i, (t, n) in enumerate(zip(tong, so_bai)):
+        khoi.append([t, n, i, i])
+        while len(khoi) > 1 and khoi[-2][0] * khoi[-1][1] >= khoi[-1][0] * khoi[-2][1]:
+            t2, n2, _, cuoi = khoi.pop()
+            khoi[-1] = [khoi[-1][0] + t2, khoi[-1][1] + n2, khoi[-1][2], cuoi]
+    return [[t / n, a, b] for t, n, a, b in khoi]
+
+
+class Isotonic(KhongHieuChinh):
+    """p = g(z), g là hàm không giảm bất kỳ, học bằng PAVA. Phi tham số: không giả định dạng sigmoid.
+
+    Giữa hai khối, g được nối thẳng theo z; ngoài miền đã học thì giữ giá trị ở đầu mút, như scikit-learn.
+    Khối ngoài cùng có thể có tỷ lệ 0 hoặc 1, khi đó một bài đoán sai cho Log Loss vô hạn, nên g bị chặn
+    trong [1e-6, 1 - 1e-6]. Trong một khối mọi z có cùng p: thứ hạng có thể mất, ROC-AUC đổi nhẹ.
+    """
+
+    def fit(self, z, y):
+        z, y = _kiem_tra(z, y)
+        v, nhom = np.unique(z, return_inverse=True)
+        khoi = pava(np.bincount(nhom, weights=y).tolist(), np.bincount(nhom).tolist())
+        self.moc_z_ = v[[i for _, a, b in khoi for i in (a, b)]]
+        self.moc_p_ = np.clip([p for p, _, _ in khoi for _ in range(2)], CHAN_ISOTONIC, 1 - CHAN_ISOTONIC)
+        self.so_khoi_ = len(khoi)
+        return self
+
+    def log_xac_suat(self, z):
+        p = np.interp(np.asarray(z, dtype=np.float64), self.moc_z_, self.moc_p_)
+        return np.column_stack([np.log1p(-p), np.log(p)])
+
+
+CACH = {"khong": KhongHieuChinh, "temperature": Temperature, "platt": Platt, "isotonic": Isotonic}
 
 
 def log_odds(mo_hinh, X):
