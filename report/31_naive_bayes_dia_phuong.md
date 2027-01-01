@@ -32,3 +32,14 @@ Vòng 1 cho thấy làm mượt giữa các khoảng kề nhau làm kém đi. Đ
 | S8_GT | Bản có trọng số và phụ thuộc một cha, thêm cột giá trị; so với TB_3 |
 
 Quy tắc chọn giữ nguyên.
+
+## 4. Vòng 3, ghi trước khi chạy
+
+Đưa hai ý tưởng có ích của vòng 1 vào nhánh có trọng số và phụ thuộc một cha; mốc là TB_3:
+
+| Mã | Ý tưởng |
+|---|---|
+| S5_HX, S8_HX, S12_HX | Ba thành viên của TB_3, mỗi bản thêm 12 biến hàng xóm |
+| TB_HX | Trung bình log-odds của ba bản trên |
+| TB_DP | Trung bình của ba thành viên TB_3 và DP2000_C |
+| TB_HX_DP | Trung bình của S5_HX, S8_HX, S12_HX và DP2000_C |
