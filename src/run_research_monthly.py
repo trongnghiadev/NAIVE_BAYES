@@ -25,11 +25,11 @@ MO_HINH, NEN = ("C0", "TB_3", "M13", "GBM_HB"), ("", "+N50", "+G60")
 DL = {}
 
 
-def cac_ky(ngay, tre):
-    """[(kỳ, vị trí học, vị trí chấm)]: chấm KY ngày, học mọi bài cũ hơn ngày đầu kỳ ít nhất tre ngày."""
+def cac_ky(ngay, tre, dai=KY):
+    """[(kỳ, vị trí học, vị trí chấm)]: chấm dai ngày, học mọi bài cũ hơn ngày đầu kỳ ít nhất tre ngày."""
     t = ngay.max() - np.asarray(ngay, dtype=np.float64)  # 0 là ngày cũ nhất
-    return [(k, np.flatnonzero(t < a - tre), np.flatnonzero((t >= a) & (t < a + KY)))
-            for k, a in enumerate(np.arange(BO_DAU, t.max() + 1, KY), 1)]
+    return [(k, np.flatnonzero(t < a - tre), np.flatnonzero((t >= a) & (t < a + dai)))
+            for k, a in enumerate(np.arange(BO_DAU, t.max() + 1, dai), 1)]
 
 
 def mot_lan(viec):

@@ -49,3 +49,11 @@ Phần xác nhận cho kết quả hai mặt: TB_3 tốt hơn hẳn khi chia ng�
 - Xem hiệu gộp với C0 và khoảng tin cậy bootstrap theo ngày, cùng số kỳ tốt hơn.
 
 Phần xác nhận đã mở nên đây là kết quả khám phá, không phải xác nhận.
+
+## 4. Các phép thử độ bền, ghi trước khi chạy
+
+1. **Tần suất học lại:** 30, 60, 120, 180 ngày, không trễ.
+2. **Gỡ từng thành phần** khi học lại mỗi 30 ngày: C0, C1, K20, K20_S8, K20_S8_HB, TB_3.
+3. **Chia lại 70/30 với năm hạt giống khác**, để biết kết quả chia ngẫu nhiên có phụ thuộc một lần chia hay không.
+4. **Xáo nhãn phần học:** nếu không rò rỉ nhãn, AUC trên phần chấm phải gần 0,5.
+5. **Xáo từng nhóm biến** của phần chấm: Log Loss tăng bao nhiêu thì mô hình dựa vào nhóm đó bấy nhiêu.
