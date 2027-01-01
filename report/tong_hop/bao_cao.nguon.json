@@ -1,6 +1,6 @@
 {
  "nguon": {
-  "bao_cao.tex": "3e7f8a8ed930cc31",
+  "bao_cao.tex": "dbc2920ab37ee78a",
   "thong_tin.tex": "ccb64c6dfb915b84",
   "chuong/00_dau.tex": "70e6ac87366c4a88",
   "chuong/01_gioi_thieu.tex": "c09f345ed9717f52",
@@ -13,12 +13,15 @@
   "chuong/08_phan_tich_loi.tex": "3e094ddafd507dab",
   "chuong/09_tra_loi.tex": "bddf750b858dfd8d",
   "chuong/10_han_che.tex": "0d806a7699000aa9",
-  "chuong/11_ket_luan.tex": "d3656fa7a0e2305c",
+  "chuong/11_ket_luan.tex": "15bdbc0e83272b93",
   "chuong/90_tai_lieu.tex": "ddb7566e291d5e03",
   "chuong/91_phu_luc.tex": "61073e77c714b871",
+  "chuong/92_cai_tien.tex": "7592578f8d7e3d5b",
   "bang/a2.tex": "31ee8e23c8936853",
   "bang/ablation.tex": "6eecc0c083e42fc6",
   "bang/bo_dac_trung.tex": "c670326ffd6653db",
+  "bang/cai_tien.tex": "49939a18d57eb549",
+  "bang/cai_tien_cap.tex": "f84dd02c4e605500",
   "bang/categorical.tex": "f43a6ebdb9913ada",
   "bang/chia.tex": "105e7863b66f7968",
   "bang/chon_bien.tex": "a2aa0e4ecdc5a750",
@@ -54,10 +57,11 @@
   "hinh/popular_theo_nhom.png": "99bf73572d473f65",
   "hinh/reliability.png": "f536f0195b5a04ad",
   "hinh/roc_pr.png": "30310d8ae8616f36",
+  "results/cai_tien/cai_tien.png": "2fa9f6bc56fa6595",
   "results/eda/hist_shares.png": "d9660200f8f0da78",
   "results/on_dinh_so/n2_underflow.png": "57b31fd2d98b2638",
   "results/phan_tich/sau_cap.png": "0da0b96dcb5a87ea",
   "results/phan_tich/t1_theo_cua_so.png": "a35dab4040e4b274"
  },
- "pdf_sha256": "f63b4a2ff7bcd0ed9f250a1af20a4c2f010ff849ff2cef4a498dde6f9e34da09"
+ "pdf_sha256": "0a1cc5c8cae27a16a88dbec0b7417665931ccf0f59594cb827afcf403f586dae"
 }

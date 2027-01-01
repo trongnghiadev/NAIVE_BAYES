@@ -22,9 +22,8 @@ import pandas as pd
 
 from calibration import Temperature, _kiem_tra, fold_trong, log_p_tu_log_odds, mat_mat
 from categorical_nb import QuyTrinhPhanLoai
-from data import doc_sach
 from evaluation import log_tien_nghiem
-from split import doc_file_chia
+from split import doc_url_train
 
 LUOI_LAM = tuple(10.0 ** k for k in np.arange(-5, 1.01, 0.5))
 SO_BAI_TOI_THIEU = 5  # từ có mặt ở ít bài học hơn mức này thì bỏ
@@ -72,8 +71,7 @@ def tach_tu(url):
 
 def doc_tieu_de_train():
     """Danh sách từ của từng bài TRAIN, chỉ số là dong_csv, cùng thứ tự với doc_phan('train')."""
-    chia = doc_file_chia("chia_ngau_nhien.csv")
-    return doc_sach().loc[chia.loc[chia["tap"] == "train", "dong_csv"], "url"].map(tach_tu)
+    return doc_url_train().map(tach_tu)
 
 
 class TieuDeNB:

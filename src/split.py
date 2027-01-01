@@ -192,6 +192,12 @@ def doc_mo_ta_train():
     return doc_mo_ta("train")
 
 
+def doc_url_train():
+    """url của các bài TRAIN, để tách từ trong tiêu đề (report/25). Thêm sau khi đã chấm; không có bản cho phần khác."""
+    chia = doc_file_chia("chia_ngau_nhien.csv")
+    return doc_sach().loc[chia.loc[chia["tap"] == "train", "dong_csv"], "url"]
+
+
 def doc_fold():
     """Danh sách 5 cặp (vị trí học, vị trí kiểm định), dùng với .iloc trên doc_phan("train")."""
     fold = doc_file_chia("fold.csv")["fold"].to_numpy()

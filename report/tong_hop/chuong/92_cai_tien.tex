@@ -1,0 +1,44 @@
+\chapter{Thử nghiệm cải tiến sau khi chấm}\label{ch:caitien}
+
+Phần này được làm \textbf{sau} khi đã có kết quả trên tập kiểm tra, nên chỉ có tính khám phá. Mọi số dưới đây lấy từ tập huấn luyện. Tập kiểm tra không được chấm lại, mô hình cuối và các kết luận chính giữ nguyên.
+
+\section*{Hai ý tưởng}
+
+\textbf{Trọng số riêng cho từng đặc trưng (C1).} Naive Bayes cộng bằng chứng của mọi đặc trưng như nhau, nên đặc trưng trùng thông tin bị đếm lặp. Gọi $r_i(x)=\log P(x_i\mid 1)-\log P(x_i\mid 0)$. Bản có trọng số dùng log-odds $z=b+\sum_i w_i r_i(x)$ và tìm $w,b$ bằng cách cực tiểu hóa
+\[
+J(w,b)=\frac1n\sum_{j=1}^{n}\left[\log\left(1+e^{z_j}\right)-y_jz_j\right]+\frac{\lambda}{2}\sum_i\left(w_i-\frac1T\right)^2 .
+\]
+Khi $\lambda$ rất lớn, mọi $w_i$ bằng $1/T$, tức trở về Temperature Scaling. Hàm $J$ lồi, có đạo hàm bậc hai tường minh, nên nhóm tự viết phương pháp Newton và hội tụ sau 4 bước. Các $r_i$ dùng để học $w$ là dự đoán ngoài fold trong phần học; $\lambda$ cũng được chọn ở đó. Lưu ý: đây là hồi quy logistic trên các điểm do Naive Bayes tạo ra, không còn là Naive Bayes thuần.
+
+\textbf{Từ trong tiêu đề (C2).} Phần cuối của \texttt{url} chứa các từ của tiêu đề. Một Multinomial Naive Bayes trên các từ này cho thêm một số hạng $r_i$. Phần ngày tháng trong \texttt{url} không được dùng. C3 dùng cả hai ý tưởng.
+
+\section*{Tiêu chí đặt trước}
+
+Tiêu chí được ghi và đưa lên kho mã trước khi chạy. Một cải tiến có triển vọng khi: Log Loss giảm ở cả 5 fold; Macro-F1 trung bình không giảm; và khi học bài cũ để chấm bài mới hơn, cả hai chỉ số gộp không xấu đi. Phép thử theo thời gian chia riêng tập huấn luyện thành sáu khối theo ngày, không phải T1 hay T2.
+
+\section*{Kết quả}
+
+\begin{table}[H]\centering
+\caption{Hai cách chấm trên tập huấn luyện. Ba cột đầu: trung bình 5 fold. Ba cột sau: gộp năm cửa sổ thời gian}\label{tab:caitien}
+\bangso{cai_tien}
+\end{table}
+
+\begin{table}[H]\centering
+\caption{Ba cặp chính: hiệu và khoảng tin cậy bootstrap 95\%. Log Loss âm là tốt hơn, Macro-F1 dương là tốt hơn}\label{tab:caitiencap}
+\bangso{cai_tien_cap}
+\end{table}
+
+\begin{figure}[H]\centering
+\hinh{cai_tien/cai_tien.png}
+\caption{Log Loss của các cấu hình. Chấm nhạt ở hình trái là từng fold}\label{fig:caitien}
+\end{figure}
+
+\textbf{Trọng số riêng: tốt trên 5 fold, chưa đạt tiêu chí thời gian.} Trên 5 fold, C1 tốt hơn mô hình cuối ở cả hai chỉ số và ở mọi fold, có giá trị trung bình tốt hơn Logistic Regression nhưng vẫn kém Random Forest (Bảng~\ref{tab:caitien}). Theo thời gian, Log Loss gộp lại xấu đi (Bảng~\ref{tab:caitiencap}).
+
+Nguyên nhân nằm ở cửa sổ đầu (Hình~\ref{fig:caitien}): Log Loss của C1 là 0,747, của mô hình cuối là 0,683. Ở đó mô hình chỉ học 5.292 bài cũ nhất, với 62,3\% bài Popular, trong khi phần chấm chỉ có 47,3\%. C1 đoán Popular cho 88,0\% số bài. Logistic Regression và Random Forest cũng kém đi ở cửa sổ này. Từ cửa sổ thứ hai, C1 tốt hơn mô hình cuối ở cả bốn cửa sổ; nhận xét này có sau khi xem kết quả. Thí nghiệm không tách được ảnh hưởng của số bài ít và của thay đổi theo thời gian.
+
+Có từ 14 đến 23 trong 58 trọng số mang dấu âm, tùy fold. Vì các đặc trưng trùng thông tin bù trừ nhau, không nên đọc từng $w_i$ như mức quan trọng. Đây là cái giá về khả năng giải thích.
+
+\textbf{Từ trong tiêu đề: không có ích.} C2 kém mô hình cuối ở cả hai cách chấm. Khi được học trọng số, điểm tiêu đề chỉ nhận trung bình 0,04, tức gần như bị bỏ qua. Thêm điểm này cho Logistic Regression và Random Forest cũng gần như không đổi kết quả trên 5 fold.
+
+\traloi{Trọng số riêng là hướng đáng theo nhất nếu có nhiều dữ liệu, nhưng chưa đủ điều kiện thay mô hình cuối. Muốn dùng cần kiểm định trên dữ liệu mới và chọn $\lambda$ theo thứ tự thời gian. Naive Bayes đơn giản bền hơn khi học từ ít bài cũ.}
