@@ -130,6 +130,8 @@ Kết quả trên 8.415 bài:
 - Học lại mỗi quý là đủ với Naive Bayes thuần. TB_3 được lợi nhiều hơn nếu học lại mỗi tháng.
 - Độ trễ lớn hơn cũng có nghĩa là ít bài để học hơn, nên bảng này gộp cả hai tác động.
 
+**Lợi ích có chỉ đến từ các biến nghi ngờ về thời điểm đo không?** (kế hoạch, ghi trước khi chạy) Bỏ nhóm biến từ khóa và bài được dẫn theo đúng định nghĩa của `report/17`, rồi chạy lại C0, NB chọn biến và S8 trên phần phát triển. Đây là mô tả, không dùng để chọn mô hình.
+
 ## 8. Đính chính cho `report/27`
 
 Các bản dùng cặp biến ở `report/27` học trọng số trên các cột bị lệch giữa các fold trong. Chạy lại với mã đã sửa, trên cùng phần phát triển:

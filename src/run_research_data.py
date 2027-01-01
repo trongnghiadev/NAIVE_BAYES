@@ -6,7 +6,8 @@ Chạy: docker compose run --rm lab python src/run_research_data.py --chay [mã 
 Sinh: results/nghien_cuu_du_lieu/
 """
 
-import run_research as rr  # đặt số luồng trước khi nạp NumPy
+import run_research as rr
+from run_ablation import bien_nghi_ngo  # đặt số luồng trước khi nạp NumPy
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -97,6 +98,8 @@ CAU_HINH = {
     "G_JH": ("ghep", G(d(20), gh(100)), ("hb", "db", "lich")), "G_KJ": ("ghep", G(d(5), d(10), d(20), d(40), gh(100)), ("lich",)),
     "GP_K": ("ghep", GP(d(5), d(10), d(20), d(40)), ("lich",)), "GP_J40": ("ghep", GP(d(20), gh(40)), ("lich",)), "GP_J100": ("ghep", GP(d(20), gh(100)), ("lich",)),
     "GP_JT": ("ghep", GP(d(20), gh(40), gh(40, 5, True)), ("lich",)), "GP_KJ": ("ghep", GP(d(5), d(10), d(20), d(40), gh(100)), ("lich",)),
+    "C0_BN": ("bo_nghi_ngo", lambda: CAU_HINH["C0"][1](), ("bonghi",)), "SEL20_BN": ("bo_nghi_ngo", lambda: dn.NBChonBien(nhan(d(20), "bo", 0.35)), ("lich", "bonghi")),
+    "S8_BN": ("bo_nghi_ngo", W(d(20), sp()), ("bonghi",)),
     "TS": ("ghep", TS(d(20)), ("lich",)), "TS_J40": ("ghep", TS(d(20), gh(40)), ("lich",)), "TS_HB": ("ghep", TS(d(20)), ("hb", "lich")),
     "S8_P60": ("day_du", lambda: MoHinh([d(20), sp(), lambda: CapBien(60, 6)], co_dinh_cap=True), ("hb",)), "K20_P60": ("day_du", lambda: MoHinh([d(20), lambda: CapBien(60, 6)], co_dinh_cap=True), ("hb",)),
     "S8": ("day_du", W(d(20), sp()), ("hb",)), "S8_DB": ("day_du", W(d(20), sp()), ("hb", "db")), "S8_LICH": ("day_du", W(d(20), sp()), ("hb", "lich")),
@@ -125,6 +128,8 @@ def bo_bien(X, ngay, nhom):
         if ten in nhom:
             them.append(ham())
     Z = pd.concat(them, axis=1)
+    if "bonghi" in nhom:
+        Z = Z.drop(columns=bien_nghi_ngo(X))
     return Z.drop(columns=list(dn.TROI)) if "botroi" in nhom else Z
 
 
