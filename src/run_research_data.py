@@ -123,6 +123,7 @@ CAU_HINH = {
     "GT_HX_DP": ("moi", lambda: ln.TongHop(CAU_HINH["GT_HX"][1], CAU_HINH["DP2000"][1]), ("lich",)),
     "S8_GT": ("day_du", W(d(20), sp(), gt(10)), ("hb",)), "TS_GT_HX": ("moi", TS(d(20), gt(10), lambda: ln.HangXom(sh())), ("lich",)),
     "S5_HX": ("day_du", W(d(20), sp(5), hx()), ("hb",)), "S8_HX": ("day_du", W(d(20), sp(8), hx()), ("hb",)), "S12_HX": ("day_du", W(d(20), sp(12), hx()), ()),
+    "TS_HX": ("moi", TS(d(20), hx()), ("lich",)), "TS_HX_HB": ("moi", TS(d(20), hx()), ("hb", "lich")), "TS_J40_HX": ("moi", TS(d(20), gh(40), hx()), ("lich",)),
     "TS": ("ghep", TS(d(20)), ("lich",)), "TS_J40": ("ghep", TS(d(20), gh(40)), ("lich",)), "TS_HB": ("ghep", TS(d(20)), ("hb", "lich")),
     "S8_P60": ("day_du", lambda: MoHinh([d(20), sp(), lambda: CapBien(60, 6)], co_dinh_cap=True), ("hb",)), "K20_P60": ("day_du", lambda: MoHinh([d(20), lambda: CapBien(60, 6)], co_dinh_cap=True), ("hb",)),
     "S8": ("day_du", W(d(20), sp()), ("hb",)), "S8_DB": ("day_du", W(d(20), sp()), ("hb", "db")), "S8_LICH": ("day_du", W(d(20), sp()), ("hb", "lich")),
@@ -132,6 +133,7 @@ CAU_HINH = {
     "S5": ("day_du", W(d(20), sp(5)), ("hb",)), "S12_goc": ("day_du", W(d(20), sp(12)), ()),
 }
 TRUNG_BINH = {"TB_3": ("day_du", ("S5", "S8", "S12_goc")), "TB_3M": ("day_du", ("S5_MEM5", "S8_MEM5", "S12_MEM5")),
+              "TB_NB": ("moi", ("TS_GT_HX", "DP2000_C", "HX")), "TB_NB2": ("moi", ("TS_J40_HX", "DP2000_C", "TS_GT_HX")),
               "TB_HX": ("day_du", ("S5_HX", "S8_HX", "S12_HX")), "TB_HX_DP": ("day_du", ("S5_HX", "S8_HX", "S12_HX", "DP2000_C")), "TB_DP": ("day_du", ("S5", "S8", "S12_goc", "DP2000_C"))}
 MOC = {"thuan": "C0", "day_du": "TB_3", "ghep": "SEL20_LICH_BO", "vung": "SEL20_LICH_BO", "moi": "SEL20_LICH_BO"}
 

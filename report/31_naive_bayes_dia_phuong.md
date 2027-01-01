@@ -43,3 +43,15 @@ Quy tắc chọn giữ nguyên.
 | TB_HX | Trung bình log-odds của ba bản trên |
 | TB_DP | Trung bình của ba thành viên TB_3 và DP2000_C |
 | TB_HX_DP | Trung bình của S5_HX, S8_HX, S12_HX và DP2000_C |
+
+## 5. Vòng 4, ghi trước khi chạy
+
+Khi viết kế hoạch này đã có kết quả của TS_GT_HX (Log Loss 5 fold 0,6088; 30 ngày 0,6130) và của tổ hợp HX với DP2000_C (0,6070; 0,6125), tính từ dự đoán đã lưu.
+
+| Mã | Ý tưởng |
+|---|---|
+| TS_HX | Biến gốc và biến hàng xóm, nhân với tần suất được chọn: cột giá trị chính xác có cần thiết không? |
+| TS_HX_HB | Thêm thứ hạng trong 60 ngày gần nhất |
+| TS_J40_HX | Thêm 40 biến ghép |
+| TB_NB | Trung bình log-odds của TS_GT_HX, DP2000_C và HX |
+| TB_NB2 | Trung bình của TS_J40_HX, DP2000_C và TS_GT_HX |
