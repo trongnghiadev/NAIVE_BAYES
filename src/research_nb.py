@@ -127,8 +127,8 @@ class CapBien:
 
     tuong_tac = True
 
-    def __init__(self, m=30, so_khoang=4):
-        self.m, self.so_khoang = m, so_khoang
+    def __init__(self, m=30, so_khoang=4, trung_lap=False):
+        self.m, self.so_khoang, self.trung_lap = m, so_khoang, trung_lap  # trung_lap: lấy cặp trùng thông tin nhất
 
     def fit(self, X, y, s):
         self.ma = a = MaHoa(self.so_khoang).fit(X)
@@ -142,6 +142,8 @@ class CapBien:
                 if a.k[i] > 1 and a.k[j] > 1:
                     diem[i, j] = (mi_tu_bang_dem(np.stack([c[o[i], o[j]].ravel() for c in C])) - mi[i] - mi[j]
                                   - (a.k[i] - 1) * (a.k[j] - 1) / (2 * n))
+        if self.trung_lap:
+            diem = np.where(np.isfinite(diem), -diem, -np.inf)
         chon = np.argsort(-diem, axis=None, kind="stable")[:self.m]
         self.cap_ = [divmod(int(c), d) for c in chon if np.isfinite(diem.flat[c])]
         self.diem_ = [float(diem[c]) for c in self.cap_]

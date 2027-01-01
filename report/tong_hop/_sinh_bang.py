@@ -457,6 +457,19 @@ def b_nghien_cuu_buoc():
                               ("K20_S8_HB", "+ thứ hạng gần đây"), ("TB_3", "TB3: trung bình ba mô hình"))])
 
 
+DLN = "nghien_cuu_du_lieu/"
+
+
+def b_nb_chon_bien():
+    dong = []
+    for cach, nhan in (("ngau_nhien", "Chia ngẫu nhiên"), ("hang_thang", "Học lại mỗi 30 ngày")):
+        for c, tc in (("log_loss", "Log Loss"), ("macro_f1", "Macro-F1")):
+            r = tim(DLN + "kiem_chung_kiem_dinh.csv", b="SEL20_LICH_BO", cach=cach, chi_so=c).iloc[0]
+            dong.append([nhan if c == "log_loss" else "", tc] + [so(mot(DLN + "kiem_chung_chi_so.csv", c, cau_hinh=m, cach=cach)) for m in ("C0", "SEL20_LICH_BO", "TB_3")]
+                        + [f"{so(r['hieu'], 3, True)} {ktc(r['ktc_duoi'], r['ktc_tren'], 3)}"])
+    return bang("llrrrl", ["Cách chấm", "Chỉ số", "C0", "NB chọn biến", "TB3", "NB chọn biến trừ C0"], dong, (2,))
+
+
 BANG = {k[2:]: f for k, f in list(globals().items()) if k.startswith("b_")}
 
 # ---------------------------------------------------------------- kiểm số trong lời văn
@@ -548,6 +561,11 @@ def so_loi_van():
         "nghiên cứu: hằng tháng": " ".join(f"{so(r['log_loss_tru_C0_duoi'], 3, True)} {so(r['log_loss_tru_C0_tren'], 3, True)}" for _, r in tim(NC + "hang_thang_tong_hop.csv", cau_hinh="TB_3").iterrows()),
         "nghiên cứu: tần suất": " ".join(so(mot(NC + "do_ben_tan_suat.csv", "log_loss", so_ngay=d, cau_hinh="TB_3") - mot(NC + "do_ben_tan_suat.csv", "log_loss", so_ngay=d, cau_hinh="C0"), 3, True) for d in (30, 60, 120, 180)),
         "nghiên cứu: xáo nhãn": so(doc(NC + "do_ben_xao_nhan.csv")["auc_trung_binh"].iloc[0]),
+        "chọn biến: xác nhận": " ".join(ng(mot(DLN + "kiem_chung_chi_so.csv", "so_bai", cau_hinh="C0", cach=c)) for c in ("ngau_nhien", "hang_thang"))
+        + " " + " ".join(so(v, 4) for v in tim(DLN + "kiem_chung_kiem_dinh.csv", b="SEL20_LICH_BO", chi_so="log_loss")["p_holm"]),
+        "chọn biến: 11 biến": so(o(DLN + "bien_duoc_chon.csv", "buoc", 11, "log_loss")),
+        "chọn biến: 5 fold": " ".join(so(o(DLN + "phat_trien.csv", "cau_hinh", m, c)) for m in ("C0", "SEL20_LICH_BO") for c in ("5_fold_log_loss", "6_khoi_log_loss")),
+        "chọn biến: độ khó (%)": " ".join(pt(v, n) for v in tim(DLN + "do_kho_theo_shares.csv", tu=1200)["ty_le_dung"] for n in (0, 1)),
         "alpha của M7": ng(khoa_json()["mo_hinh"]["M7"]["alpha"]),
     }
 

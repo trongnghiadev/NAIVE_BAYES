@@ -97,3 +97,25 @@ def test_chon_tung_buoc_khong_tran_so_khi_diem_lon():
     y = g.integers(0, 2, 5000)
     F = g.normal(size=(5000, 6)) + np.outer(2 * y - 1, [0.6, 0.5, 0.3, 0.1, 0, 0])
     np.testing.assert_array_equal(dn.chon_tung_buoc(F, y), dn.chon_tung_buoc(100 * F, y))
+
+
+def test_bien_ghep_khop_bang_hai_chieu():
+    """XOR: hai biến riêng vô dụng, biến ghép cho đúng log tỷ số của bảng hai chiều và được chọn đầu tiên."""
+    g = np.random.default_rng(2)
+    a, b, e = (g.integers(0, 2, 6000) for _ in range(3))
+    y = np.where(g.random(6000) < 0.9, a ^ b, 1 - (a ^ b))
+    X = pd.DataFrame({"is_weekend": a, "weekday_is_monday": b, "weekday_is_sunday": e})
+    s = np.ones(6000)
+    k = dn.BienGhep(1).fit(X, y, s)
+    dem = np.array([[[((a == i) & (b == j) & (y == c)).sum() for j in (0, 1)] for i in (0, 1)] for c in (0, 1)])
+    dung = np.log(dem[1] / (y == 1).sum()) - np.log(dem[0] / (y == 0).sum())
+    np.testing.assert_allclose(k.transform(X)[:, 0], dung[a, b], atol=0.03)
+    F = dn.Kho(rn.DonBien, lambda: dn.BienGhep(1)).fit(X, y, s).transform(X)
+    assert F.shape[1] == 4 and dn.chon_tung_buoc(F, y)[0] == 3
+
+
+def test_cap_trung_lap_tim_ra_ban_sao(dl):
+    X, y, _, _ = dl
+    Z = X[["kw_avg_avg", "num_imgs", "LDA_00"]].assign(kw_max_avg=X["kw_avg_avg"])
+    c = rn.CapBien(1, 5, True).fit(Z, y.to_numpy(), np.ones(len(y)))
+    assert set(c.cap_[0]) == {0, 3}

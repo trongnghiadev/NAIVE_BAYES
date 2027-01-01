@@ -5,7 +5,7 @@ import pandas as pd
 
 from calibration import MIEN_LOG_T, fold_trong, log_p_tu_log_odds
 from optimization import brent_co_chan
-from research_nb import KAPPA, MaHoa, mat_mat_ts, nhiet_do
+from research_nb import CapBien, DonBien, KAPPA, MaHoa, mat_mat_ts, nhiet_do
 
 NGUONG = 1400
 TROI = ("kw_min_min", "kw_max_max", "kw_max_avg", "kw_avg_max")
@@ -36,8 +36,47 @@ class NhanKhac:
         return self.k.transform(X)
 
 
+# ---------- Ghép biến ----------
+class BienGhep:
+    """Ghép hai biến thành MỘT biến phân loại: f = log P(x_i, x_j | 1) / P(x_i, x_j | 0) (semi-naive Bayes).
+
+    m cặp tương tác mạnh nhất, hoặc m cặp trùng thông tin nhất nếu trung_lap. Bảng hai chiều làm trơn như CapBien.
+    """
+
+    tuong_tac = False
+
+    def __init__(self, m=40, so_khoang=5, trung_lap=False):
+        self.c, self.d = CapBien(m, so_khoang, trung_lap), DonBien(so_khoang)
+
+    def fit(self, X, y, s):
+        self.c.fit(X, y, s)
+        self.d.fit(X, y, s)
+        return self
+
+    def transform(self, X):
+        R = self.d.transform(X)
+        return self.c.transform(X) + np.column_stack([R[:, i] + R[:, j] for i, j in self.c.cap_])
+
+
+class Kho:
+    """Nối cột của nhiều khối thành một kho ứng viên cho bước chọn."""
+
+    tuong_tac = False
+
+    def __init__(self, *tao):
+        self.ks = [t() for t in tao]
+
+    def fit(self, X, y, s):
+        for k in self.ks:
+            k.fit(X, y, s)
+        return self
+
+    def transform(self, X):
+        return np.column_stack([k.transform(X) for k in self.ks])
+
+
 # ---------- Chọn tập biến ----------
-def chon_tung_buoc(F, y, toi_thieu=2e-5):
+def chon_tung_buoc(F, y, toi_thieu=2e-5, duong=None):
     """Chỉ số các cột được chọn: tham lam tiến, cực tiểu hóa Log Loss của a * tổng các cột đã chọn + b.
 
     Ở mỗi bước, a và b của mọi ứng viên được tìm cùng lúc bằng Newton hai ẩn. Bước đầu xuất phát từ a = 0 để không tràn
@@ -64,6 +103,8 @@ def chon_tung_buoc(F, y, toi_thieu=2e-5):
             break
         truoc, a, b, tong = J[k], float(A[k]), float(B[k]), Z[:, [k]]
         chon.append(con.pop(k))
+        if duong is not None:
+            duong.append(float(J[k]))
     return np.array(chon)
 
 
@@ -79,7 +120,8 @@ class NBChonBien:
             f = self.tao().fit(X.iloc[hoc], v[hoc], s[hoc]).transform(X.iloc[kd])
             F = np.empty((len(X), f.shape[1])) if F is None else F
             F[kd] = f
-        self.chon_ = chon_tung_buoc(F, v)
+        self.duong_ = []  # Log Loss ngoài fold sau từng bước chọn
+        self.chon_ = chon_tung_buoc(F, v, duong=self.duong_)
         self.b0_ = np.log(v.mean() / (1 - v.mean()))
         self.T_ = nhiet_do(F[:, self.chon_].sum(axis=1) + self.b0_, v, s)
         self.khoi_ = self.tao().fit(X, v, s)

@@ -1,0 +1,9 @@
+nhanh,a,b,cach,chi_so,hieu,ktc_duoi,ktc_tren,p,p_holm
+thuan,C0,SEL20_LICH_BO,ngau_nhien,log_loss,-0.016681,-0.020565,-0.012922,0.0001,0.0004
+thuan,C0,SEL20_LICH_BO,ngau_nhien,macro_f1,0.018782,0.011219,0.026325,0.0001,
+day_du,TB_3,TB_3M,ngau_nhien,log_loss,-0.000909,-0.002052,0.000266,0.1231,0.1231
+day_du,TB_3,TB_3M,ngau_nhien,macro_f1,-0.0002,-0.004163,0.003861,0.9222,
+thuan,C0,SEL20_LICH_BO,hang_thang,log_loss,-0.005627,-0.00991,-0.001342,0.0033,0.0099
+thuan,C0,SEL20_LICH_BO,hang_thang,macro_f1,0.003828,-0.004117,0.011645,0.3605,
+day_du,TB_3,TB_3M,hang_thang,log_loss,-0.001783,-0.003542,-2.9e-05,0.0389,0.0778
+day_du,TB_3,TB_3M,hang_thang,macro_f1,0.002794,-0.001954,0.007504,0.2528,

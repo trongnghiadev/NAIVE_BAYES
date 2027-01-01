@@ -86,3 +86,25 @@ Phương án được chọn, gọi là TB3, đi từ C1, tăng lên 20 khoảng
 \textbf{Kiểm tra rò rỉ và hướng không giúp.} Khi xáo nhãn phần học 56 lần, AUC trung bình là 0,503, tức gần mức đoán mò. Ước lượng lại tỷ lệ lớp bằng EM~\cite{saerens2002} làm Log Loss xấu đi nhiều, vì cách này giả định $P(x\mid c)$ không đổi trong khi các biến từ khóa trôi theo thời gian. Mô hình cây phụ thuộc TAN~\cite{friedman1997} tốt hơn C0 khi chia ngẫu nhiên nhưng kém TB3. Xáo từng nhóm biến cho thấy TB3 dựa nhiều nhất vào các biến từ khóa, là nhóm đề tài nghi ngờ về thời điểm đo.
 
 \traloi{Nới giả định độc lập và học trọng số giúp Naive Bayes tốt hơn rõ khi chia ngẫu nhiên, và khi được học lại thường xuyên. Nhóm vẫn giữ mô hình cuối đã khóa, vì TB3 chưa đạt tiêu chí theo thời gian đặt trước và cần dữ liệu mới để xác nhận.}
+
+\section*{Dữ liệu và Naive Bayes thuần}
+
+TB3 tốt hơn nhưng có học trọng số. Phần này hỏi: nếu vẫn là Naive Bayes thuần, chỉ với một hệ số $T$, thì cải tiến được đến đâu?
+
+\textbf{Dữ liệu đặt ra giới hạn.} Bài có từ 1.200 đến dưới 1.400 lượt chia sẻ gần như không đoán được, kể cả với TB3 (Hình~\ref{fig:dulieunb}). Vì vậy nhóm thử dùng nhãn mềm, chia mỗi lớp thành nhiều lớp con theo số lượt chia sẻ, và bỏ bài sát ngưỡng khi đếm tần suất. Hai cách đầu không giúp, cách thứ ba giúp rất ít.
+
+\textbf{Chọn biến từng bước giúp nhiều nhất.} Bắt đầu từ tập rỗng, mỗi bước thêm biến làm Log Loss ngoài fold trong phần học giảm nhiều nhất, và dừng khi không giảm thêm. Các biến trùng thông tin bị bỏ nên bằng chứng ít bị đếm lặp. Phương án được chọn dùng 20 khoảng, thêm tháng và ngày trong tháng, bỏ bài sát ngưỡng khi đếm, và giữ 27 biến. Chỉ 11 biến đầu đã cho Log Loss 0,620 trên các điểm dùng để chọn.
+
+\begin{table}[H]\centering
+\caption{Kiểm chứng trên 30\% tập huấn luyện để riêng}\label{tab:nbchonbien}
+\small\bangso{nb_chon_bien}
+\end{table}
+
+\begin{figure}[H]\centering
+\hinh{nghien_cuu_du_lieu/du_lieu_va_nb.png}
+\caption{Trái: tỷ lệ đoán đúng theo số lượt chia sẻ thật, 5 fold. Phải: Log Loss ngoài fold khi thêm dần biến}\label{fig:dulieunb}
+\end{figure}
+
+Mô hình này tốt hơn mô hình cuối về Log Loss ở cả hai cách chấm ($p$ sau Holm là 0,0004 và 0,0099), đúng tiêu chí đặt trước. Macro-F1 tăng rõ khi chia ngẫu nhiên, còn khi học lại hằng tháng thì chưa khác rõ. Hai giới hạn: phần để riêng đã được mở một lần ở mục trước, nên bằng chứng yếu hơn một tập hoàn toàn mới; và khi để nhiều tháng không học lại, nó không hơn mô hình cuối (Log Loss 0,635 ở cả hai).
+
+\traloi{Với Naive Bayes trên dữ liệu này, bỏ bớt biến trùng thông tin có ích hơn thêm biến hay đổi cách gán nhãn. Mô hình cuối đã khóa giữ nguyên; chọn biến từng bước là cải tiến nên kiểm định đầu tiên khi có dữ liệu mới, vì nó vẫn là Naive Bayes và vẫn dễ giải thích.}
