@@ -36,3 +36,7 @@ Số lượt chia sẻ chỉ dùng của các bài trong phần học, không ba
 Vòng 1 cho thấy đổi nhãn và chia lớp con gần như không giúp nhánh thuần. Vòng 2 nhắm vào việc đếm lặp bằng chứng mà **không học trọng số**: chọn tập biến từng bước (Selective Naive Bayes). Bắt đầu từ tập rỗng, mỗi bước thêm biến làm Log Loss ngoài fold trong phần học giảm nhiều nhất, dừng khi không giảm thêm. Mọi biến được chọn có cùng hệ số 1/T, nên mô hình vẫn là Naive Bayes trên ít biến hơn.
 
 Các bản: SEL (10 khoảng), SEL20 (20 khoảng), thêm BO35, LICH, DB và thứ hạng gần đây (HB); SELSP chọn trong các mô hình một cha; AODE với một hệ số T. Quy tắc chọn giữ nguyên.
+
+## 3. Vòng 3, ghi trước khi chạy
+
+Vòng 2 cho thấy chọn tập biến giúp nhiều. Vòng cuối chỉ ghép các ý đã có ích: chọn biến với đủ các biến mới (HB, DB, LICH) và bỏ bài sát ngưỡng khi đếm; chọn trong các mô hình một cha với cùng dữ liệu đó; và bản TB_3 dùng nhãn mềm. Sau vòng này áp quy tắc chọn rồi kiểm chứng.

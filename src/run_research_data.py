@@ -68,13 +68,18 @@ CAU_HINH = {
     "SEL20_DH_BO": ("thuan", lambda: dn.NBChonBien(nhan(d(20), "bo", 0.35)), ("hb", "db")),
     "SELSP8": ("thuan", lambda: dn.NBChonBien(sp()), ()), "SELSP8_HB": ("thuan", lambda: dn.NBChonBien(sp()), ("hb",)),
     "AODE8_T": ("thuan", T(lambda: Aode(8)), ()),
+    # Vòng 3: ghép các ý có ích
+    "SEL20_LICH_BO": ("thuan", lambda: dn.NBChonBien(nhan(d(20), "bo", 0.35)), ("lich",)),
+    "SEL20_TAT": ("thuan", lambda: dn.NBChonBien(nhan(d(20), "bo", 0.35)), ("hb", "db", "lich")),
+    "SELSP8_TAT": ("thuan", lambda: dn.NBChonBien(nhan(sp(), "bo", 0.35)), ("hb", "db", "lich")),
+    "S5_MEM5": ("day_du", W(nhan(d(20), "mem", 0.5), nhan(sp(5), "mem", 0.5)), ("hb",)), "S12_MEM5": ("day_du", W(nhan(d(20), "mem", 0.5), nhan(sp(12), "mem", 0.5)), ()),
     "S8": ("day_du", W(d(20), sp()), ("hb",)), "S8_DB": ("day_du", W(d(20), sp()), ("hb", "db")), "S8_LICH": ("day_du", W(d(20), sp()), ("hb", "lich")),
     "S8_TD": ("day_du", W(d(20), sp()), ("hb", "td")), "S8_MEM5": ("day_du", W(nhan(d(20), "mem", 0.5), nhan(sp(), "mem", 0.5)), ("hb",)),
     "S8_BO35": ("day_du", W(nhan(d(20), "bo", 0.35), nhan(sp(), "bo", 0.35)), ("hb",)), "S8_KENH": ("day_du", W(d(20), sp(), dn.KenhCha), ("hb",)),
     "S8_LOP3": ("day_du", W(d(20), sp(), lambda: dn.KhoiLopCon(sh(), 3)), ("hb",)),
     "S5": ("day_du", W(d(20), sp(5)), ("hb",)), "S12_goc": ("day_du", W(d(20), sp(12)), ()),
 }
-TRUNG_BINH = {"TB_3": ("day_du", ("S5", "S8", "S12_goc"))}
+TRUNG_BINH = {"TB_3": ("day_du", ("S5", "S8", "S12_goc")), "TB_3M": ("day_du", ("S5_MEM5", "S8_MEM5", "S12_MEM5"))}
 MOC = {"thuan": "C0", "day_du": "TB_3"}
 
 
