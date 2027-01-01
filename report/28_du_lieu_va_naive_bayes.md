@@ -30,3 +30,9 @@ Số lượt chia sẻ chỉ dùng của các bài trong phần học, không ba
 **Quy tắc chọn, mỗi nhánh một phương án:** Log Loss 5 fold thấp nhất, với điều kiện Log Loss khi học lại mỗi 30 ngày và Macro-F1 5 fold không xấu hơn mốc của nhánh.
 
 **Kiểm chứng:** chấm trên 30% để riêng, chia ngẫu nhiên và học lại mỗi 30 ngày. Phần này **đã được mở một lần** ở `report/27`, nên bằng chứng yếu hơn lần đầu. Bốn kiểm định Log Loss, hiệu chỉnh Holm; một nhánh đạt khi tốt hơn mốc ở cả hai cách chấm.
+
+## 2. Vòng 2, ghi trước khi chạy
+
+Vòng 1 cho thấy đổi nhãn và chia lớp con gần như không giúp nhánh thuần. Vòng 2 nhắm vào việc đếm lặp bằng chứng mà **không học trọng số**: chọn tập biến từng bước (Selective Naive Bayes). Bắt đầu từ tập rỗng, mỗi bước thêm biến làm Log Loss ngoài fold trong phần học giảm nhiều nhất, dừng khi không giảm thêm. Mọi biến được chọn có cùng hệ số 1/T, nên mô hình vẫn là Naive Bayes trên ít biến hơn.
+
+Các bản: SEL (10 khoảng), SEL20 (20 khoảng), thêm BO35, LICH, DB và thứ hạng gần đây (HB); SELSP chọn trong các mô hình một cha; AODE với một hệ số T. Quy tắc chọn giữ nguyên.

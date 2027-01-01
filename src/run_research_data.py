@@ -19,7 +19,7 @@ from calibration import log_p_tu_log_odds
 from data import GOC_REPO, ghi_csv
 from evaluation import chi_so
 from hypothesis_tests import bootstrap, hoan_vi_macro_f1, hoan_vi_trung_binh, holm, khoang_tin_cay, thanh_phan
-from research_nb import DonBien, MoHinh, Spode
+from research_nb import Aode, DonBien, MoHinh, Spode
 from run_research_monthly import cac_ky
 from split import doc_mo_ta_train, doc_phan, doc_url_train
 
@@ -61,6 +61,13 @@ CAU_HINH = {
     "N_LOP2": ("thuan", lambda: dn.NBLopCon(sh(), 2), ()), "N_LOP3": ("thuan", lambda: dn.NBLopCon(sh(), 3), ()), "N_LOP5": ("thuan", lambda: dn.NBLopCon(sh(), 5), ()),
     "N_KENH": ("thuan", T(dn.KenhCha), ()), "N_KENH_MEM5": ("thuan", T(nhan(dn.KenhCha, "mem", 0.5)), ()),
     "N_BOTROI": ("thuan", T(d()), ("botroi",)), "N_DB": ("thuan", T(d()), ("db",)), "N_LICH": ("thuan", T(d()), ("lich",)), "N_TD": ("thuan", T(d()), ("td",)),
+    # Vòng 2: chọn tập biến từng bước, không học trọng số
+    "SEL": ("thuan", lambda: dn.NBChonBien(d()), ()), "SEL20": ("thuan", lambda: dn.NBChonBien(d(20)), ()),
+    "SEL20_BO": ("thuan", lambda: dn.NBChonBien(nhan(d(20), "bo", 0.35)), ()), "SEL20_LICH": ("thuan", lambda: dn.NBChonBien(d(20)), ("lich",)),
+    "SEL20_HB": ("thuan", lambda: dn.NBChonBien(d(20)), ("hb",)), "SEL20_DH": ("thuan", lambda: dn.NBChonBien(d(20)), ("hb", "db")),
+    "SEL20_DH_BO": ("thuan", lambda: dn.NBChonBien(nhan(d(20), "bo", 0.35)), ("hb", "db")),
+    "SELSP8": ("thuan", lambda: dn.NBChonBien(sp()), ()), "SELSP8_HB": ("thuan", lambda: dn.NBChonBien(sp()), ("hb",)),
+    "AODE8_T": ("thuan", T(lambda: Aode(8)), ()),
     "S8": ("day_du", W(d(20), sp()), ("hb",)), "S8_DB": ("day_du", W(d(20), sp()), ("hb", "db")), "S8_LICH": ("day_du", W(d(20), sp()), ("hb", "lich")),
     "S8_TD": ("day_du", W(d(20), sp()), ("hb", "td")), "S8_MEM5": ("day_du", W(nhan(d(20), "mem", 0.5), nhan(sp(), "mem", 0.5)), ("hb",)),
     "S8_BO35": ("day_du", W(nhan(d(20), "bo", 0.35), nhan(sp(), "bo", 0.35)), ("hb",)), "S8_KENH": ("day_du", W(d(20), sp(), dn.KenhCha), ("hb",)),

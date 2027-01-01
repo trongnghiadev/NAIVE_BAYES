@@ -69,3 +69,22 @@ def test_du_doan_khong_dung_shares_cua_bai_duoc_cham(dl, ma):
         ra.append(rd.CAU_HINH[ma][1]().fit(X[:2000], y[:2000], n[:2000]).log_odds(X[2000:2100]))
     rd.DL["shares"] = sh
     np.testing.assert_array_equal(*ra)
+
+
+def test_chon_tung_buoc_bo_cot_trung_va_cot_nhieu():
+    """Hai bản sao của cùng bằng chứng và hai cột nhiễu: chỉ giữ một bản sao và cột có ích còn lại."""
+    g = np.random.default_rng(0)
+    y = g.integers(0, 2, 20_000)
+    a, b = (g.normal(size=20_000) + (2 * y - 1) * m for m in (1.0, 0.8))
+    F = np.column_stack([a, a, g.normal(size=(20_000, 2)), b])
+    c = dn.chon_tung_buoc(F, y)
+    assert len(c) == 2 and 4 in c and ({0, 1} & set(c))
+
+
+def test_nb_chon_bien_bang_naive_bayes_tren_tap_da_chon(dl):
+    X, y, n, _ = dl
+    m = dn.NBChonBien(rn.DonBien).fit(X, y, n)
+    Z = X.iloc[:, np.sort(m.chon_)]
+    k = rn.MoHinh([rn.DonBien], "nhiet_do").fit(Z, y, n)
+    assert 2 <= len(m.chon_) < 58
+    np.testing.assert_allclose(m.log_odds(X[:60]), k.log_odds(Z[:60]), atol=1e-6)

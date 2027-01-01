@@ -5,7 +5,7 @@ import pandas as pd
 
 from calibration import MIEN_LOG_T, fold_trong, log_p_tu_log_odds
 from optimization import brent_co_chan
-from research_nb import KAPPA, MaHoa, mat_mat_ts
+from research_nb import KAPPA, MaHoa, mat_mat_ts, nhiet_do
 
 NGUONG = 1400
 TROI = ("kw_min_min", "kw_max_max", "kw_max_avg", "kw_avg_max")
@@ -34,6 +34,61 @@ class NhanKhac:
 
     def transform(self, X):
         return self.k.transform(X)
+
+
+# ---------- Chọn tập biến ----------
+def chon_tung_buoc(F, y, toi_thieu=2e-5):
+    """Chỉ số các cột được chọn: tham lam tiến, cực tiểu hóa Log Loss của a * tổng các cột đã chọn + b.
+
+    Ở mỗi bước, a và b của mọi ứng viên được tìm cùng lúc bằng Newton hai ẩn. Dừng khi Log Loss giảm ít hơn toi_thieu.
+    """
+    F, y = np.asarray(F, dtype=np.float32), np.asarray(y, dtype=np.float32)[:, None]
+    n, d = F.shape
+    con, chon, tong, truoc = list(range(d)), [], np.zeros((n, 1), dtype=np.float32), np.inf
+    a, b = 1.0, float(np.log(y.mean() / (1 - y.mean())))
+    while con:
+        Z = tong + F[:, con]
+        A, B = np.full(len(con), a, dtype=np.float32), np.full(len(con), b, dtype=np.float32)
+        for _ in range(6 if not chon else 3):
+            p = 1 / (1 + np.exp(-(A * Z + B)))
+            r, w = p - y, p * (1 - p)
+            wZ = w * Z
+            g1, g0, h11, h10, h00 = (r * Z).mean(0), r.mean(0), (wZ * Z).mean(0) + 1e-9, wZ.mean(0), w.mean(0)
+            det = np.maximum(h11 * h00 - h10 ** 2, 1e-12)
+            A, B = A - (h00 * g1 - h10 * g0) / det, B - (h11 * g0 - h10 * g1) / det
+        z = A * Z + B
+        J = (np.logaddexp(0, z) - y * z).mean(0, dtype=np.float64)
+        k = int(np.argmin(np.where(A > 0, J, np.inf)))
+        if not J[k] < truoc - toi_thieu:
+            break
+        truoc, a, b, tong = J[k], float(A[k]), float(B[k]), Z[:, [k]]
+        chon.append(con.pop(k))
+    return np.array(chon)
+
+
+class NBChonBien:
+    """Naive Bayes trên tập cột được chọn từng bước; mọi cột có chung hệ số 1/T. Cột được chọn và T học từ điểm ngoài fold."""
+
+    def __init__(self, tao_khoi):
+        self.tao = tao_khoi
+
+    def fit(self, X, y, ngay):
+        v, s, F = y.to_numpy(), np.ones(len(y)), None
+        for hoc, kd in fold_trong(X, y):
+            f = self.tao().fit(X.iloc[hoc], v[hoc], s[hoc]).transform(X.iloc[kd])
+            F = np.empty((len(X), f.shape[1])) if F is None else F
+            F[kd] = f
+        self.chon_ = chon_tung_buoc(F, v)
+        self.b0_ = np.log(v.mean() / (1 - v.mean()))
+        self.T_ = nhiet_do(F[:, self.chon_].sum(axis=1) + self.b0_, v, s)
+        self.khoi_ = self.tao().fit(X, v, s)
+        return self
+
+    def log_odds(self, X):
+        return (self.khoi_.transform(X)[:, self.chon_].sum(axis=1) + self.b0_) / self.T_
+
+    def log_xac_suat(self, X):
+        return log_p_tu_log_odds(self.log_odds(X))
 
 
 # ---------- Lớp con ----------
