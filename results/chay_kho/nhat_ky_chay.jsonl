@@ -1,0 +1,9 @@
+{"luc": "2027-01-01T04:12:28+00:00", "phan": "test", "su_kien": "bat_dau", "chay_kho": true, "ly_do_chay_lai": null}
+{"luc": "2027-01-01T04:12:39+00:00", "phan": "test", "su_kien": "da_ghi_du_doan", "so_dong": 6342, "sha256": "30ceeabfbfcb422c9047e8896185181df5e0303b904f36ae342b70bd0df0c404"}
+{"luc": "2027-01-01T04:12:48+00:00", "phan": "test", "su_kien": "xong", "file": ["ablation.csv", "chi_so.csv", "kiem_dinh.csv", "phan_tich_loi.csv", "sai_tu_tin_nhat.csv", "tu_tin.csv"]}
+{"luc": "2027-01-01T04:12:48+00:00", "phan": "t1", "su_kien": "bat_dau", "chay_kho": true, "ly_do_chay_lai": null}
+{"luc": "2027-01-01T04:13:09+00:00", "phan": "t1", "su_kien": "da_ghi_du_doan", "so_dong": 21092, "sha256": "ba73993087c1f6427e31cec4f98be9d39375ab8b99e0833c8f99c295ec28ff9b"}
+{"luc": "2027-01-01T04:13:11+00:00", "phan": "t1", "su_kien": "xong", "file": ["chi_so.csv", "chi_so_cua_so.csv", "hieu_voi_mo_hinh_cuoi.csv", "tong_hop_cua_so.csv"]}
+{"luc": "2027-01-01T04:13:11+00:00", "phan": "t2", "su_kien": "bat_dau", "chay_kho": true, "ly_do_chay_lai": null}
+{"luc": "2027-01-01T04:13:17+00:00", "phan": "t2", "su_kien": "da_ghi_du_doan", "so_dong": 6387, "sha256": "d0825c61418d5b26e8be01601e60b6526434579e7795cdb2cf8c5250d9e419a8"}
+{"luc": "2027-01-01T04:13:18+00:00", "phan": "t2", "su_kien": "xong", "file": ["chi_so.csv", "chi_so_cua_so.csv", "hieu_voi_mo_hinh_cuoi.csv"]}

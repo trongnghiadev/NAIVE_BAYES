@@ -4,7 +4,9 @@ Mã nguồn đề tài **"Ứng dụng các phương pháp tính toán số nh�
 
 Bài toán: phân loại nhị phân có giám sát. Từ các đặc trưng của một bài viết trên Mashable, dự đoán bài đó có đạt từ 1.400 lượt chia sẻ trở lên hay không.
 
-Trạng thái: đã có kết quả kiểm định chéo 5 fold trên tập huấn luyện của các mô hình cơ sở, thí nghiệm ổn định số, tối ưu tham số và hiệu chỉnh xác suất; **chưa chọn mô hình cuối, chưa chấm trên tập kiểm thử**.
+Trạng thái: đã có kết quả kiểm định chéo 5 fold trên tập huấn luyện của các mô hình cơ sở, thí nghiệm ổn định số, tối ưu tham số, hiệu chỉnh xác suất, nested CV, phân tích bổ trợ và thí nghiệm mở rộng. Chương trình khóa cấu hình và chấm đã chạy khô; **chưa khóa cấu hình, chưa chấm trên tập kiểm thử**.
+
+Mô hình cuối dự kiến (M9): Categorical NB, equal-frequency 10 khoảng, alpha = 1, Temperature Scaling T = 3,817, ngưỡng tau = 0,508. Nested CV của toàn bộ quy trình chọn: Macro-F1 0,648, Log Loss 0,627.
 
 | Mô hình | Macro-F1 | ROC-AUC | Log Loss |
 |---|---:|---:|---:|
@@ -23,7 +25,7 @@ Trạng thái: đã có kết quả kiểm định chéo 5 fold trên tập hu�
 
 (*) Tham số được chọn trên chính 5 fold dùng để chấm nên kết quả lạc quan. Tham số của M10 và M10b được chọn bên trong phần học của từng fold.
 
-Cách đọc: `report/10_hon_hop_va_doi_chung.md` (mô hình cơ sở), `report/12_on_dinh_so.md` (Log-Sum-Exp), `report/14_so_sanh_toi_uu.md` (Grid Search, Golden Section, Brent), `report/15_hieu_chinh_xac_suat.md` (hiệu chỉnh).
+Cách đọc: `report/10_hon_hop_va_doi_chung.md` (mô hình cơ sở), `report/12_on_dinh_so.md` (Log-Sum-Exp), `report/14_so_sanh_toi_uu.md` (Grid Search, Golden Section, Brent), `report/15_hieu_chinh_xac_suat.md` (hiệu chỉnh), `report/16_nguong_va_nested_cv.md` (ngưỡng, chọn mô hình), `report/17_phan_tich_bo_tro.md` (chọn biến, bỏ nhóm biến nghi ngờ), `report/18_thi_nghiem_mo_rong.md` (Kahan, isotonic, MDLP, PCA), `report/19_kiem_dinh_va_quy_trinh_cham.md` (kiểm định, cách chấm).
 
 ## 1. Dữ liệu
 
@@ -75,7 +77,38 @@ Cần Docker (có Docker Compose), không cần GPU. Chạy mọi lệnh trong t
 | So sánh phương pháp tối ưu O1; M4, M7 (6–7 phút) | `docker compose run --rm lab python src/run_optimization.py` |
 | Như trên, không đo lại thời gian (khoảng 2 phút) | `docker compose run --rm -e BO_DO_THOI_GIAN=1 lab python src/run_optimization.py` |
 | Hiệu chỉnh M10, M10b (chạy sau khi có kết quả O1) | `docker compose run --rm lab python src/run_calibration.py` |
+| Ngưỡng tau, nested CV, chọn mô hình cuối | `docker compose run --rm lab python src/run_nested_cv.py` |
+| Phân tích bổ trợ M8, A1, A2 (chạy sau khi có kết quả O1; khoảng 2 phút) | `docker compose run --rm lab python src/run_ablation.py` |
+| Thí nghiệm mở rộng N3, N4, M10c, E1, E2 (khoảng 6 phút) | `docker compose run --rm lab python src/run_extensions.py` |
+| Mô phỏng mức sai loại I của kiểm định | `docker compose run --rm lab python src/hypothesis_tests.py` |
+| Sinh cấu hình khóa, bản nháp | `docker compose run --rm lab python src/khoa.py` |
+| Chạy khô chương trình chấm, chỉ dùng train (sau lệnh trên) | `docker compose run --rm lab python src/run_final.py --chay-kho` |
+| Thử phần phân tích trên kết quả chạy khô (giữ dự đoán ở `/tmp` của container) | `docker compose run --rm lab sh -c "python src/run_final.py --chay-kho --thu-muc /tmp/kho && python src/run_analysis.py --chay-kho /tmp/kho"` |
 | Chạy một file | `docker compose run --rm lab python src/ten_file.py` |
+
+### Khóa cấu hình và chấm tập kiểm thử
+
+Chỉ làm một lần. Từ lúc khóa đến khi chấm xong cả ba phần, không sửa `src/`, `configs/`, `requirements.txt`, `Dockerfile`, `compose.yaml`.
+
+1. Khóa: `docker compose run --rm lab python src/khoa.py --that`, sinh `configs/khoa.json` và `configs/khoa_manifest.json`. Nếu lệnh báo khác bản nháp thì dừng lại xem.
+2. Commit, gắn tag `khoa-cau-hinh`, rồi push cả commit và tag **trước khi chấm**.
+3. Kiểm tra, cả ba lệnh đều phải đạt:
+   - `git status --porcelain` không in gì.
+   - `git diff --exit-code khoa-cau-hinh -- src configs requirements.txt Dockerfile compose.yaml` không in gì.
+   - `git ls-tree -r --name-only khoa-cau-hinh -- configs/khoa.json configs/khoa_manifest.json src/run_final.py src/khoa.py src/locked_config.py` in đủ năm file.
+4. Chấm lần lượt ba phần test, T1, T2 bằng `src/run_final.py`; cách gọi ghi ở đầu file đó.
+5. Lập bảng và hình: `docker compose run --rm lab python src/run_analysis.py`.
+
+Kết quả ghi vào `results/kiem_thu/` và `results/phan_tich/`. Chương trình chấm từ chối chạy khi thiếu tag, khi mã khác bản khóa, khi sai thứ tự hoặc khi phần đó đã chấm.
+
+Khi có lỗi:
+
+| Tình huống | Cách xử lý |
+|---|---|
+| Lỗi bên ngoài mã (ví dụ thiếu bộ nhớ), chưa có file dự đoán | Xử lý nguyên nhân, chạy lại với `--chay-lai "lý do"` |
+| Lỗi bên ngoài mã, đã có file dự đoán | Chạy lại đúng lệnh cũ; chương trình tính tiếp từ file đó |
+| Lỗi trong mã | Giữ nguyên tag cũ và file dự đoán nếu có. Chỉ sửa đúng chỗ lỗi, không đổi tham số. Chạy `src/khoa.py --bo-sung "lý do"`, commit, gắn tag `khoa-cau-hinh-2`, push, xem `git diff khoa-cau-hinh khoa-cau-hinh-2 -- src requirements.txt Dockerfile compose.yaml` để chắc chỉ có chỗ sửa lỗi, rồi chạy lại như hai dòng trên. Ghi sai lệch vào báo cáo |
+| Lỗi mã lần thứ hai | Chương trình chỉ hỗ trợ một lần bổ sung. Không xóa hay di chuyển hai tag cũ; bản kê bổ sung cũ đã nằm trong lịch sử git. Sửa tay, gắn tag mới và mô tả đầy đủ trong báo cáo |
 
 Trong container:
 
@@ -96,6 +129,8 @@ Dùng Git Bash trên Windows: đối số bắt đầu bằng `/data/...` bị t
 | `configs/` | File chia dữ liệu, fold, cấu hình |
 | `results/` | Bảng chỉ số, biểu đồ, log đo |
 | `report/` | Các phần của báo cáo |
+
+`results/chay_kho/` là kết quả chạy thử chương trình chấm trên tập huấn luyện, **không phải kết quả của đề tài**. Các thư mục `nested`, `bo_tro`, `mo_rong` ứng với `report/16`, `17`, `18`.
 
 Mỗi thư mục kết quả mô hình (`results/m0`, `gaussian`, `categorical`, `doi_chung`, `toi_uu`, `hieu_chinh`) có:
 

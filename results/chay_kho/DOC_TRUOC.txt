@@ -1,0 +1,3 @@
+CHẠY KHÔ, KHÔNG PHẢI KẾT QUẢ. Mọi bài đều thuộc tập huấn luyện; test giả là fold 5.
+Tham số trong khoa_nhap.json học trên toàn train, gồm cả fold 5, nên các chỉ số ở đây lạc quan.
+Chỉ dùng để kiểm tra chương trình chấm chạy trọn vẹn và đúng định dạng.

@@ -40,8 +40,11 @@ CAP = [("M6_10", "M11"), ("M3", "M11"), ("M11", "M12"), ("M11", "M13"),
 class LogisticSklearn:
     """M12: Logistic Regression của scikit-learn, tham số mặc định (C = 1), tối đa 2.000 vòng lặp."""
 
+    def __init__(self, C=1.0, so_vong=2000):
+        self.C, self.so_vong = C, so_vong
+
     def fit(self, X, y):
-        self.mo_hinh_ = LogisticRegression(max_iter=2000).fit(X, y)
+        self.mo_hinh_ = LogisticRegression(C=self.C, max_iter=self.so_vong).fit(X, y)
         return self
 
     def log_xac_suat(self, X):
@@ -52,12 +55,12 @@ class LogisticSklearn:
 class RungNgauNhien:
     """M13: Random Forest 300 cây, tối thiểu 5 mẫu mỗi lá. Chỉ cho xác suất nên phải lấy log có chặn."""
 
-    def __init__(self, so_cay=300):
-        self.so_cay = so_cay
+    def __init__(self, so_cay=300, mau_moi_la=5, seed=SEED):
+        self.so_cay, self.mau_moi_la, self.seed = so_cay, mau_moi_la, seed
 
     def fit(self, X, y):
-        self.mo_hinh_ = RandomForestClassifier(self.so_cay, min_samples_leaf=5, n_jobs=-1,
-                                               random_state=SEED).fit(X, y)
+        self.mo_hinh_ = RandomForestClassifier(self.so_cay, min_samples_leaf=self.mau_moi_la, n_jobs=-1,
+                                               random_state=self.seed).fit(X, y)
         self.mo_hinh_.set_params(n_jobs=1)  # cộng cây theo thứ tự cố định, chạy lại ra đúng từng bit
         return self
 

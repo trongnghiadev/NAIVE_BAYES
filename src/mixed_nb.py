@@ -27,14 +27,16 @@ class NaiveBayesHonHop:
     Nhóm Gaussian: Yeo-Johnson, chuẩn hóa, Gaussian NB. Nhóm phân loại: equal-frequency 10
     khoảng, Categorical NB với K_i thực tế. Log-prior cộng đúng một lần vì chỉ lấy log_hop_ly
     của hai mô hình con. nhom: ấn định sẵn nhóm Gaussian (dùng trong kiểm tra), mặc định theo quy tắc.
+    so_khoang, nguong_lap: để cấu hình khóa ghi tường minh; giá trị mặc định là của đề cương.
     """
 
-    def __init__(self, alpha=1.0, var_smoothing=1e-9, nhom=None):
+    def __init__(self, alpha=1.0, var_smoothing=1e-9, nhom=None, so_khoang=10, nguong_lap=NGUONG_LAP):
         self.alpha, self.var_smoothing, self.nhom = alpha, var_smoothing, nhom
+        self.so_khoang, self.nguong_lap = so_khoang, nguong_lap
 
     def fit(self, X, y):
         self.log_tien_nghiem_ = log_tien_nghiem(y)
-        self.cot_gaussian_ = nhom_gaussian(X) if self.nhom is None else list(self.nhom)
+        self.cot_gaussian_ = nhom_gaussian(X, self.nguong_lap) if self.nhom is None else list(self.nhom)
         self.cot_phan_loai_ = [c for c in X if c not in self.cot_gaussian_]
         self.phan_ = []  # (các cột, tiền xử lý, mô hình con); nhóm rỗng thì bỏ qua
         if self.cot_gaussian_:
@@ -43,7 +45,7 @@ class NaiveBayesHonHop:
             self.phan_.append((self.cot_gaussian_, t, GaussianNB(self.var_smoothing).fit(t.transform(G), y)))
         if self.cot_phan_loai_:
             C = X[self.cot_phan_loai_]
-            r = RoiRac("equal_frequency", 10).fit(C)
+            r = RoiRac("equal_frequency", self.so_khoang).fit(C)
             self.phan_.append((self.cot_phan_loai_, r, CategoricalNB(r.k_, self.alpha).fit(r.transform(C), y)))
         return self
 

@@ -127,15 +127,15 @@ def thong_ke_chia(sach):
 
 
 # ---------- Khóa tập test ----------
-def co_tag_khoa(goc_repo=None):
-    """Repo có tag khoa-cau-hinh không? Đọc thẳng .git vì image không cài lệnh git.
+def co_tag_khoa(goc_repo=None, ten=TAG_KHOA):
+    """Repo có tag ten (mặc định khoa-cau-hinh) không? Đọc thẳng .git vì image không cài lệnh git.
 
     Tag nằm ở file riêng .git/refs/tags/<tên>, hoặc trong .git/packed-refs sau khi git dọn
     refs. Không đọc được hoặc nội dung lạ thì coi như CHƯA có tag.
     """
     git = (goc_repo or GOC_REPO) / ".git"
     try:
-        if re.fullmatch(r"[0-9a-f]{40,64}", (git / "refs" / "tags" / TAG_KHOA).read_text().strip()):
+        if re.fullmatch(r"[0-9a-f]{40,64}", (git / "refs" / "tags" / ten).read_text().strip()):
             return True
     except (OSError, UnicodeDecodeError):
         pass
@@ -143,7 +143,7 @@ def co_tag_khoa(goc_repo=None):
         dong = (git / "packed-refs").read_text().splitlines()
     except (OSError, UnicodeDecodeError):
         return False
-    return any(re.fullmatch(rf"[0-9a-f]{{40,64}} refs/tags/{TAG_KHOA}", d.strip()) for d in dong)
+    return any(re.fullmatch(rf"[0-9a-f]{{40,64}} refs/tags/{ten}", d.strip()) for d in dong)
 
 
 def kiem_tra_quyen(phan, cho_phep_test=False):
@@ -179,10 +179,17 @@ def doc_phan(phan="train", cho_phep_test=False):
     return tach_dac_trung(sach), gan_nhan(sach)
 
 
+def doc_mo_ta(phan="train", cho_phep_test=False):
+    """shares và timedelta của một phần, để mô tả và phân tích lỗi; không đưa vào X. Khóa như doc_phan."""
+    kiem_tra_quyen(phan, cho_phep_test)
+    ten, tap = PHAN[phan]
+    chia = doc_file_chia(ten)
+    return doc_sach().loc[chia.loc[chia["tap"] == tap, "dong_csv"], ["shares", "timedelta"]]
+
+
 def doc_mo_ta_train():
     """shares và timedelta của các bài TRAIN, chỉ để mô tả dữ liệu (EDA); không đưa vào X."""
-    chia = doc_file_chia("chia_ngau_nhien.csv")
-    return doc_sach().loc[chia.loc[chia["tap"] == "train", "dong_csv"], ["shares", "timedelta"]]
+    return doc_mo_ta("train")
 
 
 def doc_fold():
