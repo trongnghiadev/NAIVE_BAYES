@@ -279,6 +279,17 @@ def luong_du_lieu(ty_le=(0.05, 0.1, 0.2, 0.4, 0.7, 1.0), cac_lan=3, ds=("C0", "S
     print(b.round(4).to_string(index=False))
 
 
+def do_tre(ds=("C0", "SEL20_LICH_BO", "TB_3"), tre=(0, 30, 60, 90, 150, 240)):
+    """Chấm cùng một nhóm bài nhưng học đến trước đó tre ngày."""
+    X, y, ngay = rr.doc_phat_trien()
+    tm = DU_DOAN / "do_tre"
+    chay([g for m in ds for g in thanh_vien(m)], X, y, ngay, {str(t): [(h, k) for i, h, k in cac_ky(ngay, t) if i >= 14] for t in tre}, tm)
+    b = pd.DataFrame([{"cau_hinh": m, "tre": int(c), "so_bai": len(g)} | {k: v for k, v in chi_so(g["y"], log_p_tu_log_odds(g["z"])).items() if k in ("macro_f1", "roc_auc", "log_loss")}
+                      for m in ds for c, g in doc(m, tm).groupby("cach")]).sort_values(["cau_hinh", "tre"])
+    ghi_csv(b.round(6), THU_MUC / "do_tre.csv")
+    print(b.round(4).to_string(index=False))
+
+
 def cac_lan_cu(ngay, tu_ky=14):
     """Các kỳ 30 ngày đủ muộn để cửa sổ 365 ngày khác với học mọi bài."""
     return [(h, k) for i, h, k in cac_ky(ngay, 0) if i >= tu_ky]
@@ -329,6 +340,24 @@ def ve(bien, kho):
     hinh.savefig(THU_MUC / "du_lieu_va_nb.png", dpi=200)
 
 
+def ve_duong_hoc():
+    from eda import CHU, MAU, plt, so_vn
+    b = pd.read_csv(THU_MUC / "duong_hoc.csv")
+    hinh, truc = plt.subplots(1, 2, figsize=(9.5, 3.4), layout="constrained")
+    for a, cot, ten in zip(truc, ("log_loss", "macro_f1"), ("Log Loss (thấp là tốt)", "Macro-F1 (cao là tốt)")):
+        for ma, mau, dau, nhan_ in (("C0", MAU[0], "o", "C0: mô hình cuối"), ("SEL20_LICH_BO", MAU[1], "s", "Naive Bayes chọn biến"), ("S8", "#808080", "^", "Có trọng số và phụ thuộc một cha")):
+            v = b[b["cau_hinh"] == ma]
+            a.plot(v["so_bai_hoc"], v[cot], "-", marker=dau, color=mau, markersize=5, label=nhan_)
+        a.set_xscale("log")
+        a.set_xticks(v["so_bai_hoc"], ["" if q == 0.7 else f"{n:,}".replace(",", ".") for n, q in zip(v["so_bai_hoc"], v["ty_le"])])
+        a.minorticks_off()
+        a.yaxis.set_major_formatter(lambda x, _: so_vn(x, 2))
+        a.set(xlabel="Số bài để học (thang log)", title=ten)
+        a.grid(axis="y")
+    truc[0].legend(frameon=False, labelcolor=CHU)
+    hinh.savefig(THU_MUC / "duong_hoc.png", dpi=200)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--chay", nargs="*")
@@ -336,7 +365,11 @@ def main():
     p.add_argument("--phan-tich", action="store_true", help="biến được chọn, độ khó theo shares và hình")
     p.add_argument("--chia-lai", action="store_true", help="năm lần chia 70/30 khác")
     p.add_argument("--luong-du-lieu", action="store_true", help="đường học và cửa sổ thời gian")
+    p.add_argument("--do-tre", action="store_true", help="học đến trước đó 0-240 ngày")
+    p.add_argument("--ve-duong-hoc", action="store_true")
     a = p.parse_args()
+    if a.ve_duong_hoc:
+        return ve_duong_hoc()
     DL.update(shares=doc_mo_ta_train()["shares"], url=doc_url_train())
     THU_MUC.mkdir(parents=True, exist_ok=True)
     if a.chay is not None:
@@ -346,6 +379,8 @@ def main():
         return kiem_chung(*([tuple(a.kiem_chung)] if a.kiem_chung else []))
     if a.luong_du_lieu:
         return luong_du_lieu()
+    if a.do_tre:
+        return do_tre()
     if a.chia_lai:
         return chia_lai()
     if a.phan_tich:

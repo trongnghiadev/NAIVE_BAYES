@@ -113,6 +113,7 @@ Hai bước lợi nhiều nhất là trọng số riêng và phụ thuộc một
 - **Tỷ lệ Popular của 60 ngày gần nhất (G60):** tốt hơn chút khi chia ngẫu nhiên, xấu đi theo thời gian.
 - **AODE nguyên bản và TAN:** tốt hơn C0 khi chia ngẫu nhiên, nhưng kém hẳn bản học trọng số cho từng cha.
 - **Hệ số riêng cho từng ô, cặp biến làm cha, giảm trọng số bài cũ, mật độ bài đăng, tập hợp 24 mô hình:** không hơn phương án đơn giản hơn. Từ vòng 6, Log Loss 5 fold dừng ở khoảng 0,599.
+- **Đính chính về cặp biến:** các bản P30, P100, K20_P* và cặp biến làm cha có lỗi chọn cặp khác nhau giữa các fold trong, nên bị đánh giá thấp. Chạy lại các bản cặp tương tác với mã đã sửa thì kết luận không đổi, xem `report/29_ghep_bien.md` mục 8.
 - **Ghép TB với Gradient Boosting:** thấp nhất (0,598) nhưng không thuộc họ Naive Bayes nên không được chọn.
 
 ## 6. Kết quả phần xác nhận

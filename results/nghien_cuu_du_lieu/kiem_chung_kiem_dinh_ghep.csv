@@ -1,0 +1,5 @@
+nhanh,a,b,cach,chi_so,hieu,ktc_duoi,ktc_tren,p,p_holm
+ghep,SEL20_LICH_BO,G_KJ,ngau_nhien,log_loss,-0.002986,-0.005728,-0.000202,0.0366,0.0732
+ghep,SEL20_LICH_BO,G_KJ,ngau_nhien,macro_f1,0.00887,0.002614,0.015152,0.0057,
+ghep,SEL20_LICH_BO,G_KJ,hang_thang,log_loss,-0.002213,-0.005874,0.001255,0.1836,0.1836
+ghep,SEL20_LICH_BO,G_KJ,hang_thang,macro_f1,0.004411,-0.002523,0.011408,0.2352,

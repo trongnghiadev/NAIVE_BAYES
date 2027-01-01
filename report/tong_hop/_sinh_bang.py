@@ -563,6 +563,8 @@ def so_loi_van():
         "nghiên cứu: xáo nhãn": so(doc(NC + "do_ben_xao_nhan.csv")["auc_trung_binh"].iloc[0]),
         "chọn biến: xác nhận": " ".join(ng(mot(DLN + "kiem_chung_chi_so.csv", "so_bai", cau_hinh="C0", cach=c)) for c in ("ngau_nhien", "hang_thang"))
         + " " + " ".join(so(v, 4) for v in tim(DLN + "kiem_chung_kiem_dinh.csv", b="SEL20_LICH_BO", chi_so="log_loss")["p_holm"]),
+        "đường học": " ".join(f"{ng(r['so_bai_hoc'])} {so(r['log_loss'])} {so(r['macro_f1'])}" for m in ("C0", "SEL20_LICH_BO") for _, r in tim(DLN + "duong_hoc.csv", cau_hinh=m).iterrows()),
+        "ghép biến: kiểm chứng": " ".join(f"{so(abs(r['hieu']))} {so(r['p_holm'])}" for _, r in tim(DLN + "kiem_chung_kiem_dinh_ghep.csv", chi_so="log_loss").iterrows()),
         "chọn biến: 11 biến": so(o(DLN + "bien_duoc_chon.csv", "buoc", 11, "log_loss")),
         "chọn biến: 5 fold": " ".join(so(o(DLN + "phat_trien.csv", "cau_hinh", m, c)) for m in ("C0", "SEL20_LICH_BO") for c in ("5_fold_log_loss", "6_khoi_log_loss")),
         "chọn biến: độ khó (%)": " ".join(pt(v, n) for v in tim(DLN + "do_kho_theo_shares.csv", tu=1200)["ty_le_dung"] for n in (0, 1)),

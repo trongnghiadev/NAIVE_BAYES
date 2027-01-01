@@ -107,4 +107,13 @@ TB3 tốt hơn nhưng có học trọng số. Phần này hỏi: nếu vẫn là
 
 Mô hình này tốt hơn mô hình cuối về Log Loss ở cả hai cách chấm ($p$ sau Holm là 0,0004 và 0,0099), đúng tiêu chí đặt trước. Macro-F1 tăng rõ khi chia ngẫu nhiên, còn khi học lại hằng tháng thì chưa khác rõ. Hai giới hạn: phần để riêng đã được mở một lần ở mục trước, nên bằng chứng yếu hơn một tập hoàn toàn mới; và khi để nhiều tháng không học lại, nó không hơn mô hình cuối (Log Loss 0,635 ở cả hai).
 
+\textbf{Thêm bài hay chọn biến?} NB chọn biến học 2.220 bài có Log Loss 0,625 và Macro-F1 0,652, tốt hơn mô hình cuối học 22.199 bài (0,627 và 0,646). Cả hai gần như không tốt lên khi thêm từ 15.539 lên 22.199 bài (Hình~\ref{fig:duonghoc}). Mô hình có trọng số và phụ thuộc một cha chỉ có lợi khi có trên khoảng 4.000 bài, nhưng còn tốt lên tiếp.
+
+\begin{figure}[H]\centering
+\hinh{nghien_cuu_du_lieu/duong_hoc.png}
+\caption{Chất lượng theo số bài để học, trung bình 3 lần lấy mẫu, chấm trên 30\% để riêng}\label{fig:duonghoc}
+\end{figure}
+
+\textbf{Ghép biến.} Nhóm thử thêm 100 biến ghép từ các cặp tương tác mạnh và bốn số khoảng cho mỗi biến. Log Loss giảm thêm 0,003 khi chia ngẫu nhiên và 0,002 khi học lại hằng tháng, nhưng không đạt tiêu chí ($p$ sau Holm là 0,073 và 0,184). Vì vậy bản 27 biến vẫn là đề xuất.
+
 \traloi{Với Naive Bayes trên dữ liệu này, bỏ bớt biến trùng thông tin có ích hơn thêm biến hay đổi cách gán nhãn. Mô hình cuối đã khóa giữ nguyên; chọn biến từng bước là cải tiến nên kiểm định đầu tiên khi có dữ liệu mới, vì nó vẫn là Naive Bayes và vẫn dễ giải thích.}
