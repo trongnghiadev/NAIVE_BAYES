@@ -18,3 +18,17 @@ Nối tiếp `report/30`. Mọi vòng thử chỉ dùng phần phát triển (70
 | DP2000_C | Kết hợp DP2000 với NB chọn biến bằng hai hệ số |
 
 Nhãn và lượt chia sẻ chỉ lấy từ bài trong phần học; một bài học không được tính là hàng xóm của chính nó.
+
+## 3. Vòng 2, ghi trước khi chạy
+
+Vòng 1 cho thấy làm mượt giữa các khoảng kề nhau làm kém đi. Điều đó gợi ý giá trị chính xác mang thông tin. Kiểm tra trên phần phát triển xác nhận ở vài biến từ khóa (`results/nghien_cuu_du_lieu/gia_tri_chinh_xac.csv`): chỉ cần biết giá trị chính xác của `kw_max_min`, AUC của riêng biến này tăng rõ. Các giá trị này lặp lại ở nhiều bài, nên có thể chúng đóng vai trò như mã nhận dạng của từ khóa.
+
+| Mã | Ý tưởng |
+|---|---|
+| GT10, GT30 | Thêm cho mỗi biến số một cột coi **mỗi giá trị là một loại**, kéo về khoảng chứa nó bằng 10 hoặc 30 bài giả; rồi chọn biến |
+| GT_HX | GT10 thêm các biến hàng xóm |
+| GT_HX_DP | Tổ hợp GT_HX và DP2000 bằng hai hệ số |
+| TS_GT_HX | GT_HX, mỗi cột nhân với tần suất được chọn |
+| S8_GT | Bản có trọng số và phụ thuộc một cha, thêm cột giá trị; so với TB_3 |
+
+Quy tắc chọn giữ nguyên.

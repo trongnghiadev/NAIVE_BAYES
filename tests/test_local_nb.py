@@ -59,3 +59,24 @@ def test_dia_phuong_hon_nb_thuong_khi_chieu_tac_dong_doi_theo_vung(gia):
     assert roc_auc_score(y[c], d) > roc_auc_score(y[c], a) + 0.1
     for kem in (False, True):
         assert np.isfinite(ln.NBDiaPhuong(nen, 200, kem).fit(X[h], y[h], ngay[h]).log_odds(X[c])).all()
+
+
+def test_gia_tri_khop_tinh_tay_va_gia_tri_moi_ve_khoang():
+    X = pd.DataFrame({"kw_max_min": np.repeat([1.0, 2, 3, 4], [40, 60, 50, 50])})
+    y = np.concatenate([np.repeat([1, 0], [30, 10]), np.repeat([1, 0], [15, 45]), np.tile([0, 1], 50)])
+    g = ln.GiaTri(10, 2).fit(X, y, np.ones(200))
+    cat, p = g.bang_[0][:2]
+    q = p[np.searchsorted(cat, 1.0, "right")]
+    r = (30 + 10 * q) / 50
+    lo = lambda u: np.log(u / (1 - u))  # noqa: E731
+    z = g.transform(pd.DataFrame({"kw_max_min": [1.0, 1.5]}))[:, 0]
+    np.testing.assert_allclose(z, [lo(r) - lo(y.mean()), lo(q) - lo(y.mean())])
+    assert list(g.so_lan(pd.DataFrame({"kw_max_min": [1.0, 1.5]}))[:, 0]) == [40, 0]
+
+
+def test_tong_hop_chay_va_khong_kem_mo_hinh_don(gia):
+    X, y, ngay, _ = gia
+    nen = lambda: dn.NBChonBien(rn.DonBien)  # noqa: E731
+    m = ln.TongHop(nen, lambda: ln.NBDiaPhuong(nen, 200)).fit(X, y, ngay)
+    ll = lambda z: (np.logaddexp(0, z) - y * z).mean()  # noqa: E731
+    assert ll(np.column_stack([k.z_ngoai_ for k in m.m_]) @ m.w_ + m.b_) <= min(ll(k.z_ngoai_) for k in m.m_) + 1e-6

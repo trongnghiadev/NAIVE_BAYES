@@ -61,6 +61,10 @@ def gh(m, b=5, trung_lap=False):
     return lambda: dn.BienGhep(m, b, trung_lap)
 
 
+def gt(kappa):
+    return lambda: ln.GiaTri(kappa)
+
+
 def G(*khoi, phan_hoach=False):
     return lambda: dn.NBChonBien(nhan(lambda: dn.Kho(*khoi), "bo", 0.35), phan_hoach)
 
@@ -111,6 +115,9 @@ CAU_HINH = {
     "HX": ("moi", G(d(20), lambda: ln.HangXom(sh())), ("lich",)), "HX_MUOT": ("moi", G(d(40, 1.5), lambda: ln.HangXom(sh())), ("lich",)),
     "DP500": ("moi", lambda: ln.NBDiaPhuong(CAU_HINH["SEL20_LICH_BO"][1], 500), ("lich",)), "DP2000": ("moi", lambda: ln.NBDiaPhuong(CAU_HINH["SEL20_LICH_BO"][1], 2000), ("lich",)),
     "DP2000_C": ("moi", lambda: ln.NBDiaPhuong(CAU_HINH["SEL20_LICH_BO"][1], 2000, True), ("lich",)),
+    "GT10": ("moi", G(d(20), gt(10)), ("lich",)), "GT30": ("moi", G(d(20), gt(30)), ("lich",)), "GT_HX": ("moi", G(d(20), gt(10), lambda: ln.HangXom(sh())), ("lich",)),
+    "GT_HX_DP": ("moi", lambda: ln.TongHop(CAU_HINH["GT_HX"][1], CAU_HINH["DP2000"][1]), ("lich",)),
+    "S8_GT": ("day_du", W(d(20), sp(), gt(10)), ("hb",)), "TS_GT_HX": ("moi", TS(d(20), gt(10), lambda: ln.HangXom(sh())), ("lich",)),
     "TS": ("ghep", TS(d(20)), ("lich",)), "TS_J40": ("ghep", TS(d(20), gh(40)), ("lich",)), "TS_HB": ("ghep", TS(d(20)), ("hb", "lich")),
     "S8_P60": ("day_du", lambda: MoHinh([d(20), sp(), lambda: CapBien(60, 6)], co_dinh_cap=True), ("hb",)), "K20_P60": ("day_du", lambda: MoHinh([d(20), lambda: CapBien(60, 6)], co_dinh_cap=True), ("hb",)),
     "S8": ("day_du", W(d(20), sp()), ("hb",)), "S8_DB": ("day_du", W(d(20), sp()), ("hb", "db")), "S8_LICH": ("day_du", W(d(20), sp()), ("hb", "lich")),

@@ -5,6 +5,7 @@ import numpy as np
 from calibration import fold_trong
 from data_nb import _hoi_quy
 from research_nb import MaHoa
+from preprocessing import BIEN_SO
 
 LDA = [f"LDA_0{i}" for i in range(5)]
 
@@ -81,6 +82,67 @@ class HangXom:
         return np.column_stack([r[np.searchsorted(c, v, "right")] for v, c, r in zip(self._bien(X, False).T, self.cat_, self.r_)])
 
 
+class GiaTri:
+    """Coi mỗi GIÁ TRỊ của biến số là một loại. Cột = log P(x = v | 1) / P(x = v | 0) = logit P(1 | x = v) - logit P(1).
+
+    P(1 | x = v) được kéo về tỷ lệ của khoảng chứa v bằng kappa bài giả; giá trị chưa gặp nhận đúng tỷ lệ của khoảng.
+    """
+
+    tuong_tac = False
+
+    def __init__(self, kappa=10.0, so_khoang=20):
+        self.kappa, self.b = kappa, so_khoang
+
+    def fit(self, X, y, s):
+        self.cot_ = [c for c in X if c in BIEN_SO]
+        self.pi_, self.bang_ = float(s @ y / s.sum()), []
+        for c in self.cot_:
+            x = X[c].to_numpy(dtype=np.float64)
+            cat = np.unique(np.quantile(x, np.linspace(0, 1, self.b + 1)[1:-1]))
+            k = np.searchsorted(cat, x, "right")
+            n, n1 = np.bincount(k, s, len(cat) + 1), np.bincount(k, s * y, len(cat) + 1)
+            p = (n1 + 1) / (n + 2)
+            v, i = np.unique(x, return_inverse=True)
+            self.bang_.append((cat, p, v, np.bincount(i, s), np.bincount(i, s * y)))
+        return self
+
+    def _tra(self, x, v):
+        i = np.minimum(np.searchsorted(v, x), len(v) - 1)
+        return i, v[i] == x
+
+    def so_lan(self, X):
+        ra = []
+        for c, (_, _, v, n, _) in zip(self.cot_, self.bang_):
+            i, co = self._tra(X[c].to_numpy(dtype=np.float64), v)
+            ra.append(np.where(co, n[i], 0))
+        return np.column_stack(ra)
+
+    def transform(self, X):
+        ra = []
+        for c, (cat, p, v, n, n1) in zip(self.cot_, self.bang_):
+            x = X[c].to_numpy(dtype=np.float64)
+            i, co = self._tra(x, v)
+            q = p[np.searchsorted(cat, x, "right")]
+            r = np.where(co, (n1[i] + self.kappa * q) / (n[i] + self.kappa), q)
+            ra.append(np.log(r / (1 - r)) - np.log(self.pi_ / (1 - self.pi_)))
+        return np.column_stack(ra)
+
+
+class TongHop:
+    """Tổ hợp vài mô hình Naive Bayes: tổng w_k * log-odds_k + b, học từ điểm ngoài fold của từng mô hình."""
+
+    def __init__(self, *tao):
+        self.tao = tao
+
+    def fit(self, X, y, ngay):
+        self.m_ = [t().fit(X, y, ngay) for t in self.tao]
+        self.w_, self.b_ = _hoi_quy(np.column_stack([m.z_ngoai_ for m in self.m_]), y)
+        return self
+
+    def log_odds(self, X):
+        return np.column_stack([m.log_odds(X) for m in self.m_]) @ self.w_ + self.b_
+
+
 class DemDiaPhuong:
     """Naive Bayes học riêng cho từng bài cần chấm, từ k bài học giống nó nhất (Locally Weighted Naive Bayes).
 
@@ -131,7 +193,9 @@ class NBDiaPhuong:
         for hoc, kd in fold_trong(X, y):
             z[kd] = DemDiaPhuong(self.k).fit(Z.iloc[hoc], v[hoc]).log_odds(Z.iloc[kd])
         self.dp_ = DemDiaPhuong(self.k).fit(Z, v)
-        self.w_, self.b_ = _hoi_quy(np.column_stack([z, self.nen_.z_ngoai_] if self.kem_nen else [z]), y)
+        F = np.column_stack([z, self.nen_.z_ngoai_] if self.kem_nen else [z])
+        self.w_, self.b_ = _hoi_quy(F, y)
+        self.z_ngoai_ = F @ self.w_ + self.b_
         return self
 
     def log_odds(self, X):
