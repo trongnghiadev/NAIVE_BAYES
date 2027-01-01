@@ -1,0 +1,20 @@
+# Làm mượt, hàng xóm và Naive Bayes địa phương (khám phá)
+
+Nối tiếp `report/30`. Mọi vòng thử chỉ dùng phần phát triển (70% tập huấn luyện).
+
+## 1. Luật chung cho các vòng từ đây, ghi trước khi chạy
+
+- Phần 30% để riêng đã mở nhiều lần, nên **không dùng để xác nhận nữa**.
+- Các vòng chỉ chọn trên phần phát triển, theo quy tắc của `report/28`: Log Loss 5 fold thấp nhất, với Log Loss khi học lại mỗi 30 ngày và Macro-F1 5 fold không xấu hơn mốc. Mốc là NB chọn biến (SEL20_LICH_BO).
+- Khi dừng nghiên cứu, khóa tối đa ba phương án, push, rồi chấm **một lần duy nhất** trên tập kiểm tra 7.929 bài. Tập này chưa được dùng để thiết kế hay chọn phương án nào ở `report/25` đến nay. Kết quả được ghi là phân tích bổ sung; mô hình cuối đã khóa không thay đổi.
+
+## 2. Vòng 1
+
+| Mã | Ý tưởng |
+|---|---|
+| MUOT40, MUOT100 | 40 hoặc 100 khoảng, san số đếm giữa các khoảng kề nhau bằng nhân Gauss (độ rộng 1,5 và 3 khoảng), rồi chọn biến |
+| HX, HX_MUOT | Thêm 12 biến: trong 50 hoặc 200 bài học giống nhất, bao nhiêu phần Popular và lượt chia sẻ trung bình (thang log) là bao nhiêu. "Giống" đo theo chủ đề, theo từ khóa, hoặc theo các biến còn lại. Biến mới đi vào Naive Bayes như biến thường |
+| DP500, DP2000 | **Naive Bayes địa phương**: với mỗi bài cần đoán, học một Naive Bayes riêng từ 500 hoặc 2.000 bài giống nhất, bài càng xa trọng số càng nhỏ. Giả định độc lập chỉ cần đúng trong vùng lân cận |
+| DP2000_C | Kết hợp DP2000 với NB chọn biến bằng hai hệ số |
+
+Nhãn và lượt chia sẻ chỉ lấy từ bài trong phần học; một bài học không được tính là hàng xóm của chính nó.

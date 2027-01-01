@@ -18,6 +18,7 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 import data_nb as dn
+import local_nb as ln
 from calibration import log_p_tu_log_odds
 from data import GOC_REPO, ghi_csv
 from evaluation import chi_so
@@ -36,8 +37,8 @@ def sh():
     return DL["shares"]
 
 
-def d(b=10):
-    return lambda: DonBien(b)
+def d(b=10, lan=0.0):
+    return lambda: DonBien(b, lan)
 
 
 def sp(b=8):
@@ -105,6 +106,11 @@ CAU_HINH = {
     "VUNG_NB": ("chan_doan", lambda: dn.ChiVung(lambda: dn.NBChonBien(d(20)), sh()), ("lich",)), "VUNG_GBM": ("chan_doan", lambda: dn.ChiVung(rr.CAU_HINH["GBM"], sh()), ("lich",)),
     "GBM_L": ("chan_doan", lambda: rr.CAU_HINH["GBM"](), ("lich",)),
     "CHUNG_VUNG": ("vung", lambda: dn.ChungVaVung(CAU_HINH["SEL20_LICH_BO"][1], CAU_HINH["VUNG_NB"][1]), ("lich",)),
+    # report/31: làm mượt, hàng xóm, Naive Bayes địa phương
+    "MUOT40": ("moi", lambda: dn.NBChonBien(nhan(d(40, 1.5), "bo", 0.35)), ("lich",)), "MUOT100": ("moi", lambda: dn.NBChonBien(nhan(d(100, 3.0), "bo", 0.35)), ("lich",)),
+    "HX": ("moi", G(d(20), lambda: ln.HangXom(sh())), ("lich",)), "HX_MUOT": ("moi", G(d(40, 1.5), lambda: ln.HangXom(sh())), ("lich",)),
+    "DP500": ("moi", lambda: ln.NBDiaPhuong(CAU_HINH["SEL20_LICH_BO"][1], 500), ("lich",)), "DP2000": ("moi", lambda: ln.NBDiaPhuong(CAU_HINH["SEL20_LICH_BO"][1], 2000), ("lich",)),
+    "DP2000_C": ("moi", lambda: ln.NBDiaPhuong(CAU_HINH["SEL20_LICH_BO"][1], 2000, True), ("lich",)),
     "TS": ("ghep", TS(d(20)), ("lich",)), "TS_J40": ("ghep", TS(d(20), gh(40)), ("lich",)), "TS_HB": ("ghep", TS(d(20)), ("hb", "lich")),
     "S8_P60": ("day_du", lambda: MoHinh([d(20), sp(), lambda: CapBien(60, 6)], co_dinh_cap=True), ("hb",)), "K20_P60": ("day_du", lambda: MoHinh([d(20), lambda: CapBien(60, 6)], co_dinh_cap=True), ("hb",)),
     "S8": ("day_du", W(d(20), sp()), ("hb",)), "S8_DB": ("day_du", W(d(20), sp()), ("hb", "db")), "S8_LICH": ("day_du", W(d(20), sp()), ("hb", "lich")),
@@ -114,7 +120,7 @@ CAU_HINH = {
     "S5": ("day_du", W(d(20), sp(5)), ("hb",)), "S12_goc": ("day_du", W(d(20), sp(12)), ()),
 }
 TRUNG_BINH = {"TB_3": ("day_du", ("S5", "S8", "S12_goc")), "TB_3M": ("day_du", ("S5_MEM5", "S8_MEM5", "S12_MEM5"))}
-MOC = {"thuan": "C0", "day_du": "TB_3", "ghep": "SEL20_LICH_BO", "vung": "SEL20_LICH_BO"}
+MOC = {"thuan": "C0", "day_du": "TB_3", "ghep": "SEL20_LICH_BO", "vung": "SEL20_LICH_BO", "moi": "SEL20_LICH_BO"}
 
 
 def thanh_vien(ma):
