@@ -207,5 +207,6 @@ def kiem_tra_file(tep):
 def test_file_du_doan_khop_bang_chi_so(tep):
     """Mọi file dự đoán trong results/ phải khớp bảng chỉ số nằm cạnh nó."""
     # M0 chỉ có nhãn; du_doan_nested đối chiếu với nested_fold.csv trong test_run_nested_cv.py
-    if tep.stem not in ("du_doan_M0", "du_doan_nested"):
+    # kiem_thu_cai_tien_thoi_gian chia theo cửa sổ, đối chiếu trong test_final_improvement_time.py
+    if tep.stem not in ("du_doan_M0", "du_doan_nested") and tep.parent.name != "kiem_thu_cai_tien_thoi_gian":
         kiem_tra_file(tep)

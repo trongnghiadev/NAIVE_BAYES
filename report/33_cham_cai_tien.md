@@ -67,7 +67,7 @@ Mọi mô hình dùng ngưỡng 0,5 trong bảng này. M9 ở ngưỡng đã kh�
 
 ## 4. Giới hạn
 
-- Các bài kiểm tra cùng giai đoạn với bài huấn luyện. Chưa chấm trên T1 và T2, nên chưa có bằng chứng về bài tương lai trên dữ liệu giữ riêng.
+- Các bài kiểm tra cùng giai đoạn với bài huấn luyện. Kết quả trên bài đăng sau ở `report/34_cham_theo_thoi_gian.md`: NB tổ hợp và NB lân cận đạt tiêu chí, NB chọn biến thì chưa.
 - Các phương án dùng nhóm biến từ khóa và bài được dẫn, chưa xác minh được là có sẵn trước khi đăng.
 - Biến thứ hạng 60 ngày của một bài dùng đặc trưng của các bài đăng trước nó, kể cả bài kiểm tra, nhưng không dùng nhãn.
 - Kết quả chung vẫn khiêm tốn: đúng khoảng hai phần ba số bài.

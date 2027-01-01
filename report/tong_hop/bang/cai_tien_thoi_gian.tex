@@ -1,0 +1,13 @@
+\begin{tabular}{lrrlrrl}
+\toprule
+Mô hình & T1: F1 & Log Loss & Hiệu & T2: F1 & Log Loss & Hiệu \\
+\midrule
+Mô hình cuối, học lại $T$ & 0,644 & 0,631 & -- & 0,663 & 0,611 & -- \\
+Logistic Regression & 0,634 & 0,640 & -- & 0,666 & 0,618 & -- \\
+Random Forest & 0,639 & 0,625 & -- & 0,673 & 0,607 & -- \\
+\midrule
+NB chọn biến & 0,649 & 0,628 & −0,003 (chưa đạt) & 0,668 & 0,607 & −0,004 (chưa đạt) \\
+NB lân cận & 0,645 & 0,626 & −0,005 (đạt) & 0,675 & 0,601 & −0,010 (đạt) \\
+NB tổ hợp & 0,651 & 0,618 & −0,013 (đạt) & 0,679 & 0,599 & −0,012 (đạt) \\
+\bottomrule
+\end{tabular}

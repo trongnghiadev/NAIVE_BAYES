@@ -13,15 +13,16 @@
   "chuong/08_phan_tich_loi.tex": "3e094ddafd507dab",
   "chuong/09_tra_loi.tex": "bddf750b858dfd8d",
   "chuong/10_han_che.tex": "0d806a7699000aa9",
-  "chuong/11_ket_luan.tex": "83b132b272aa904a",
+  "chuong/11_ket_luan.tex": "2bde77f48b2f9f8e",
   "chuong/90_tai_lieu.tex": "9beee2eb7d41ca98",
   "chuong/91_phu_luc.tex": "61073e77c714b871",
-  "chuong/92_cai_tien.tex": "bd072fd266d75294",
+  "chuong/92_cai_tien.tex": "8b7aa216c006dbb6",
   "bang/a2.tex": "31ee8e23c8936853",
   "bang/ablation.tex": "6eecc0c083e42fc6",
   "bang/bo_dac_trung.tex": "c670326ffd6653db",
   "bang/cai_tien.tex": "49939a18d57eb549",
   "bang/cai_tien_cap.tex": "f84dd02c4e605500",
+  "bang/cai_tien_thoi_gian.tex": "0e6b5fd8c3235f64",
   "bang/categorical.tex": "f43a6ebdb9913ada",
   "bang/cham_cai_tien.tex": "71175c30929f8742",
   "bang/chia.tex": "105e7863b66f7968",
@@ -73,5 +74,5 @@
   "results/phan_tich/sau_cap.png": "0da0b96dcb5a87ea",
   "results/phan_tich/t1_theo_cua_so.png": "a35dab4040e4b274"
  },
- "pdf_sha256": "1b15af7c21924e6f195522a37d27aede2bb6bf3cad9d9e736e1e200592c71e15"
+ "pdf_sha256": "3ef624a9854385f42859f99244efc17002d4e21c41e708a7c1ff56d9076bdaf5"
 }

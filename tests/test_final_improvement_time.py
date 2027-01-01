@@ -52,3 +52,19 @@ def test_tieu_chi_chinh():
     h = pd.DataFrame(ft.danh_gia("x", d, ["TOT", "XAU"], ["A"], {})[1]).query("chi_so == 'log_loss'").set_index("b")
     assert h.loc["TOT", "dat"] and not h.loc["XAU", "dat"] and h.loc["TOT", "hieu"] < 0 < h.loc["XAU", "hieu"]
     assert h.loc["TOT", "chinh_duoi"] <= h.loc["TOT", "ktc_duoi"] and h.loc["TOT", "chinh_tren"] >= h.loc["TOT", "ktc_tren"]
+
+
+@pytest.mark.parametrize("phan", ["t1", "t2"])
+def test_du_doan_da_luu_khop_bang_chi_so(phan):
+    """Tính lại từ công thức, không qua mã chấm; đúng bài và nhãn của lần chấm mô hình cuối."""
+    d, cu = pd.read_csv(ft.RA / f"du_doan_{phan}.csv"), pd.read_csv(ft.CU / phan / "du_doan.csv")
+    cot = ["cua_so", "dong_csv", "y"]
+    assert d[cot].sort_values("dong_csv").to_numpy().tolist() == cu[cot].sort_values("dong_csv").to_numpy().tolist()
+    gop = pd.read_csv(ft.RA / "chi_so.csv").query("phan == @phan and nhom == 'tat_ca'").set_index("mo_hinh")
+    tung = pd.read_csv(ft.RA / "cua_so.csv").query("phan == @phan").set_index(["cua_so", "mo_hinh"])
+    for m in gop.index:
+        mat = np.logaddexp(0, np.where(d["y"] == 1, -1, 1) * d[f"z_{m}"])
+        assert mat.mean() == pytest.approx(gop.loc[m, "log_loss"], abs=2e-6)
+        assert ((d[f"z_{m}"] >= 0) == d["y"]).mean() == pytest.approx(gop.loc[m, "accuracy"], abs=2e-6)
+        for i, x in mat.groupby(d["cua_so"]).mean().items():
+            assert x == pytest.approx(tung.loc[(i, m), "log_loss"], abs=2e-6)

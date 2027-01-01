@@ -141,6 +141,19 @@ Ba phương án, tiêu chí và mã nguồn được gắn tag \texttt{khoa-cai-
 
 \textbf{Cả ba đạt tiêu chí}: Log Loss thấp hơn mô hình cuối với $p$ sau Holm là 0,0003. NB tổ hợp có Log Loss thấp hơn Random Forest (hiệu −0,006), còn Macro-F1 thì chưa phân biệt được. Đây là phân tích bổ sung: nhóm đã biết kết quả của mô hình cuối trên tập này, nhưng không dùng tập kiểm tra để thiết kế hay chọn ba phương án.
 
+\section*{Các cải tiến trên bài đăng sau}
+
+Ba phương án được chấm thêm trên T1 và T2 theo đúng cách đã chấm mô hình cuối, kể cả học lại từ đầu trong mỗi cửa sổ. Tiêu chí được gắn tag trước khi chấm: khoảng tin cậy của hiệu Log Loss, tính theo ngày đăng và chia mức 5\% cho sáu phép so sánh, phải nằm dưới 0.
+
+\begin{table}[H]\centering
+\caption{Ba cải tiến trên T1 và T2; hiệu là Log Loss trừ mô hình cuối học lại $T$}\label{tab:caitienthoigian}
+\small\bangso{cai_tien_thoi_gian}
+\end{table}
+
+\textbf{NB tổ hợp và NB lân cận đạt tiêu chí ở cả hai tập}; NB lân cận ở T1 chỉ đạt rất sát. NB chọn biến có Log Loss thấp hơn nhưng chưa đủ bằng chứng. Ở cửa sổ đầu của T1, khi chỉ có 5.255 bài để học, cả ba đều kém mô hình cuối: NB tổ hợp có Log Loss 0,678, mô hình cuối 0,650. Mô hình đơn giản vẫn có lợi khi ít dữ liệu.
+
+Khoảng 80\% bài của T1 và T2 từng nằm trong tập huấn luyện dùng để chọn ba phương án, nên đây không phải phép thử trên dữ liệu hoàn toàn mới. Xét riêng các bài chưa dùng khi phát triển, NB tổ hợp vẫn tốt hơn ở cả hai tập.
+
 \section*{Chỉ kết luận khi đủ chắc chắn}
 
 Bài có gần 1.400 lượt chia sẻ gần như không đoán được: Gradient Boosting học riêng vùng này cũng chỉ đạt AUC 0,547. Thay vì cố đoán, mô hình có thể trả lời ``chưa chắc'' khi xác suất gần 0,5. Mức từ chối được khóa trước và không dùng nhãn.
