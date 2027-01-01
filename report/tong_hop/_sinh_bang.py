@@ -437,6 +437,26 @@ def b_muc_phat():
     return bang("lllll", ["Cặp", "Chỉ số", "5 fold", "Thời gian, 6 khối", "Thời gian, 10 khối"], dong)
 
 
+NC = "nghien_cuu/"
+
+
+def b_nghien_cuu():
+    dong, ten = [], ("C0", "TB_3", "M13", "GBM")
+    for nhan, f, loc, doi in (("Chia ngẫu nhiên", "xac_nhan_chi_so", {"cach": "ngau_nhien"}, {"GBM": "GBM_HB"}), ("Thời gian, 6 khối", "xac_nhan_chi_so", {"cach": "thoi_gian"}, {"GBM": "GBM_HB"}),
+                              ("Học lại mỗi 30 ngày", "hang_thang_tong_hop", {"tre": 0}, {"GBM": "GBM_HB"}), ("Học lại mỗi 30 ngày, trễ 30 ngày", "hang_thang_tong_hop", {"tre": 30}, {"GBM": "GBM_HB"})):
+        for c, tc in (("log_loss", "Log Loss"), ("macro_f1", "Macro-F1")):
+            dong.append([nhan if c == "log_loss" else "", tc] + [so(mot(f"{NC}{f}.csv", c, cau_hinh=doi.get(m, m), **loc)) for m in ten])
+    return bang("llrrrr", ["Cách chấm", "Chỉ số", "C0", "TB3", "Random Forest", "Gradient Boosting"], dong, (2, 4, 6))
+
+
+def b_nghien_cuu_buoc():
+    return bang("lrrr", ["Bước", "Log Loss, 5 fold", "Macro-F1, 5 fold", "Log Loss, học lại mỗi 30 ngày"],
+                [[v, so(o(NC + "phat_trien.csv", "cau_hinh", k, "5_fold_log_loss"), 4), so(o(NC + "phat_trien.csv", "cau_hinh", k, "5_fold_macro_f1"), 4),
+                  so(o(NC + "do_ben_thanh_phan.csv", "cau_hinh", k, "log_loss"), 4)]
+                 for k, v in (("C0", "C0: mô hình cuối"), ("C1", "+ trọng số riêng"), ("K20", "+ 20 khoảng"), ("K20_S8", "+ phụ thuộc một cha"),
+                              ("K20_S8_HB", "+ thứ hạng gần đây"), ("TB_3", "TB3: trung bình ba mô hình"))])
+
+
 BANG = {k[2:]: f for k, f in list(globals().items()) if k.startswith("b_")}
 
 # ---------------------------------------------------------------- kiểm số trong lời văn
@@ -522,6 +542,12 @@ def so_loi_van():
         "mức phạt: cửa sổ hỏng": " ".join(f"{so(r['roc_auc'])} {so(r['log_loss'])} {pt(r['ty_le_popular_hoc'])} {pt(r['ty_le_popular_cham'])} {ng(r['so_bai_hoc'])}"
                                           for k, c in ((6, "1"), (10, "1"), (10, "2")) for m in ("C0", "C1", "C4") for r in [tim(f"muc_phat_thoi_gian/cua_so_{k}_khoi.csv", cua_so=c, cau_hinh=m).iloc[0]]),
         "cải tiến: trọng số của tiêu đề": so(o("cai_tien/trong_so_C3.csv", "dac_trung", "tu_trong_tieu_de", "trung_binh"), 2),
+        "nghiên cứu: xác nhận": " ".join(f"{so(r['hieu'], n, True)} {so(r['ktc_duoi'], n, True)} {so(r['ktc_tren'], n, True)}" for n in (3, 4) for _, r in doc(NC + "xac_nhan_kiem_dinh.csv").iterrows())
+        + " " + ng(mot(NC + "xac_nhan_chi_so.csv", "so_bai", cau_hinh="C0", cach="ngau_nhien")) + " " + so(doc(NC + "xac_nhan_kiem_dinh.csv")["p_holm"].min(), 4),
+        "nghiên cứu: cửa sổ 1": " ".join(so(mot(NC + "xac_nhan_cua_so.csv", "log_loss", cau_hinh=m, cua_so=1)) for m in ("C0", "TB_3")),
+        "nghiên cứu: hằng tháng": " ".join(f"{so(r['log_loss_tru_C0_duoi'], 3, True)} {so(r['log_loss_tru_C0_tren'], 3, True)}" for _, r in tim(NC + "hang_thang_tong_hop.csv", cau_hinh="TB_3").iterrows()),
+        "nghiên cứu: tần suất": " ".join(so(mot(NC + "do_ben_tan_suat.csv", "log_loss", so_ngay=d, cau_hinh="TB_3") - mot(NC + "do_ben_tan_suat.csv", "log_loss", so_ngay=d, cau_hinh="C0"), 3, True) for d in (30, 60, 120, 180)),
+        "nghiên cứu: xáo nhãn": so(doc(NC + "do_ben_xao_nhan.csv")["auc_trung_binh"].iloc[0]),
         "alpha của M7": ng(khoa_json()["mo_hinh"]["M7"]["alpha"]),
     }
 

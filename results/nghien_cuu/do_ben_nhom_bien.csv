@@ -1,0 +1,8 @@
+nhom,so_bien_goc,log_loss_tang,auc_giam
+từ khóa (kw_*),9,0.048773,0.070029
+kênh,6,0.021214,0.027841
+ngày trong tuần,8,0.020825,0.026086
+bài được dẫn (self_reference_*),3,0.018481,0.023586
+"độ dài, liên kết, ảnh, video",11,0.013662,0.016669
+chủ đề LDA,5,0.010202,0.011702
+cảm xúc và chủ quan,16,0.005049,0.006232

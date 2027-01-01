@@ -55,3 +55,34 @@ Có từ 14 đến 23 trong 58 trọng số mang dấu âm, tùy fold. Vì các 
 \textbf{Vì sao hỏng.} Nguyên nhân không phải chỉ do ít dữ liệu: với mười khối, ở cửa sổ đầu, C1 học 3.178 bài, ít nhất trong mọi cửa sổ, mà vẫn có Log Loss tốt hơn mô hình cuối (0,630 so với 0,637). Nó hỏng ở cửa sổ thứ hai, trùng với giai đoạn đã hỏng khi chia sáu khối. Ở giai đoạn đó, tỷ lệ Popular tụt từ 60,1\% lúc học xuống 45,4\% lúc chấm. Khi chia sáu khối, AUC của C1 ở cửa sổ hỏng là 0,694, gần bằng 0,698 của mô hình cuối. Như vậy thứ tự các bài gần như không kém đi, còn mức xác suất chung bị đoán quá cao. Mức phạt không sửa được điều này, vì nó không tác động lên $b$ và phần học không có dấu hiệu nào về lần tụt đó. Phân tích này có sau khi xem kết quả.
 
 \traloi{Trọng số riêng cải thiện rõ trên 5 fold nhưng chưa đủ điều kiện thay mô hình cuối, kể cả khi chọn mức phạt theo thời gian. Điểm yếu là khi tỷ lệ Popular thay đổi đột ngột. Hướng hợp lý hơn là cập nhật mức xác suất bằng các bài mới nhất, và cần dữ liệu mới để kiểm định.}
+
+\section*{Nghiên cứu mở rộng: nới giả định độc lập}
+
+Nhóm thử thêm tám vòng, gồm 69 mô hình và 10 tổ hợp trung bình. Thử nhiều như vậy thì dễ có mô hình trông tốt do may mắn, nên tập huấn luyện được tách một lần: 70\% để thử và chọn, 30\% để chấm một lần cho phương án đã chọn. Quy tắc chọn và tiêu chí xác nhận được ghi trước khi chạy.
+
+Phương án được chọn, gọi là TB3, đi từ C1, tăng lên 20 khoảng và thêm ba bước. \textbf{Phụ thuộc một cha:} lần lượt lấy từng biến $x_i$ làm cha và dùng $P(x_i\mid c)\prod_{j\ne i}P(x_j\mid x_i,c)$ thay cho $\prod_j P(x_j\mid c)$, như ý tưởng của AODE~\cite{webb2005}; khác AODE ở chỗ mỗi mô hình một cha có trọng số riêng. \textbf{Thứ hạng gần đây:} các biến từ khóa và bài được dẫn có thêm bản thứ hạng so với bài đăng trong 60 ngày trước. \textbf{Trung bình:} lấy trung bình log-odds của ba mô hình.
+
+\begin{table}[H]\centering
+\caption{Đóng góp của từng bước trên tập huấn luyện}\label{tab:nghiencuubuoc}
+\bangso{nghien_cuu_buoc}
+\end{table}
+
+\begin{table}[H]\centering
+\caption{TB3 so với mô hình cuối và hai mốc. Hai cách chấm đầu dùng phần xác nhận; hai cách sau là khám phá. Gradient Boosting được dùng cùng các biến thứ hạng như TB3}\label{tab:nghiencuu}
+\small\bangso{nghien_cuu}
+\end{table}
+
+\textbf{Chia ngẫu nhiên: tốt hơn rõ.} Trên 9.515 bài xác nhận, Log Loss giảm với hiệu $-0{,}031$ [$-0{,}036$; $-0{,}027$], Macro-F1 tăng với hiệu $+0{,}030$ [$+0{,}022$; $+0{,}039$]; cả hai có $p$ sau Holm là 0,0004.
+
+\textbf{Học bài cũ, chấm bài mới với sáu khối: ngang nhau.} Hiệu Log Loss là $-0{,}001$ [$-0{,}007$; $+0{,}005$]. TB3 kém hẳn ở cửa sổ đầu (0,736 so với 0,678), đúng giai đoạn tỷ lệ Popular tụt. Tiêu chí đòi tốt hơn ở cả hai cách, nên TB3 \textbf{chưa được xác nhận}.
+
+\textbf{Học lại thường xuyên thì lợi thế trở lại.} Chia sáu khối nghĩa là mô hình không được cập nhật trong nhiều tháng. Khi học lại mỗi 30 ngày, TB3 tốt hơn mô hình cuối ở 21 trên 22 kỳ; khoảng tin cậy của hiệu Log Loss là [$-0{,}019$; $-0{,}013$]. Nếu bài mới phải chờ 30 ngày mới dùng được để học, khoảng này là [$-0{,}014$; $-0{,}007$]. Học lại càng thưa, lợi thế càng nhỏ: hiệu là $-0{,}016$ khi học lại mỗi 30 ngày và $-0{,}005$ khi học lại mỗi 180 ngày. Phép thử này nghĩ ra sau khi thấy kết quả xác nhận, nên chỉ là khám phá.
+
+\begin{figure}[H]\centering
+\hinh{nghien_cuu/nghien_cuu.png}
+\caption{Trái: từng bước cải tiến. Phải: Log Loss từng kỳ khi học lại mỗi 30 ngày; bỏ kỳ cuối vì chỉ có 114 bài}\label{fig:nghiencuu}
+\end{figure}
+
+\textbf{Kiểm tra rò rỉ và hướng không giúp.} Khi xáo nhãn phần học 56 lần, AUC trung bình là 0,503, tức gần mức đoán mò. Ước lượng lại tỷ lệ lớp bằng EM~\cite{saerens2002} làm Log Loss xấu đi nhiều, vì cách này giả định $P(x\mid c)$ không đổi trong khi các biến từ khóa trôi theo thời gian. Mô hình cây phụ thuộc TAN~\cite{friedman1997} tốt hơn C0 khi chia ngẫu nhiên nhưng kém TB3. Xáo từng nhóm biến cho thấy TB3 dựa nhiều nhất vào các biến từ khóa, là nhóm đề tài nghi ngờ về thời điểm đo.
+
+\traloi{Nới giả định độc lập và học trọng số giúp Naive Bayes tốt hơn rõ khi chia ngẫu nhiên, và khi được học lại thường xuyên. Nhóm vẫn giữ mô hình cuối đã khóa, vì TB3 chưa đạt tiêu chí theo thời gian đặt trước và cần dữ liệu mới để xác nhận.}

@@ -28,6 +28,9 @@ Thông tin thư mục được đối chiếu qua Crossref, trang của tác gi�
 | 20 | 2 | tsai2022 | 2 | Chỉ đọc bản ghi thư mục: tên bốn thuật toán. Không trích số liệu |
 | 21 | 10 | sklearn | 2 | Tài liệu trực tuyến |
 | 22 | 11 | scipy | 2 | Tài liệu trực tuyến |
+| 23 | – | webb2005 | Phụ lục C | Chưa đọc toàn văn. Tóm tắt: lấy trung bình mọi mô hình một cha. Thư mục và DOI đối chiếu qua Springer |
+| 24 | – | saerens2002 | Phụ lục C | Chưa đọc toàn văn. Tóm tắt: chỉnh đầu ra theo tỷ lệ lớp mới bằng EM. Thư mục đối chiếu qua Crossref |
+| 25 | – | friedman1997 | Phụ lục C | Chưa đọc toàn văn. Tóm tắt: TAN thêm cây phụ thuộc giữa các biến. Thư mục đã đối chiếu; DOI chưa mở được để xác nhận |
 
 ## Hạng tạp chí (Q1/Q2)
 

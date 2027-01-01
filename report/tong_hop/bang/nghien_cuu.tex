@@ -1,0 +1,17 @@
+\begin{tabular}{llrrrr}
+\toprule
+Cách chấm & Chỉ số & C0 & TB3 & Random Forest & Gradient Boosting \\
+\midrule
+Chia ngẫu nhiên & Log Loss & 0,627 & 0,596 & 0,605 & 0,598 \\
+ & Macro-F1 & 0,646 & 0,676 & 0,669 & 0,672 \\
+\midrule
+Thời gian, 6 khối & Log Loss & 0,632 & 0,631 & 0,630 & 0,635 \\
+ & Macro-F1 & 0,641 & 0,639 & 0,637 & 0,637 \\
+\midrule
+Học lại mỗi 30 ngày & Log Loss & 0,623 & 0,607 & 0,614 & 0,610 \\
+ & Macro-F1 & 0,656 & 0,665 & 0,659 & 0,666 \\
+\midrule
+Học lại mỗi 30 ngày, trễ 30 ngày & Log Loss & 0,626 & 0,616 & 0,621 & 0,622 \\
+ & Macro-F1 & 0,653 & 0,658 & 0,650 & 0,652 \\
+\bottomrule
+\end{tabular}
