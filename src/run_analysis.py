@@ -28,7 +28,8 @@ from run_final import THU_TU, NhatKy, sha256_file
 from run_optimization import luu_hinh
 
 KET_QUA = GOC_REPO / "results"
-TEN = {"M9": "M9 (mô hình cuối)", "M3": "M3 (Gaussian NB)", "M12": "M12 (Logistic)", "M13": "M13 (Random Forest)"}
+TEN = {"M9": "M9 (mô hình cuối)", "M3": "M3 (Gaussian NB)", "M12": "M12 (Logistic)", "M13": "M13 (Random Forest)",
+       "M7": "M7 (alpha tối ưu)", "M6_10": "M6, 10 khoảng", "M9_05": "M9 ở ngưỡng 0,5"}
 NET = [(MAU[1], "-", 2), (MAU[0], "--", 1.5), (CHU, "-.", 1.3), ("#777777", ":", 1.8)]
 CHI_SO_CV = ["log_loss", "macro_f1", "roc_auc", "ece"]
 HANG_DO_BEN = ["M1", "M3", "M6", "M7", "M10", "M12"]  # sáu dòng của bảng độ bền trong đề cương
@@ -123,6 +124,10 @@ def ten_dep(ma):
     return TEN.get(ma, ma)
 
 
+def ten_ngan(ma):
+    return TEN[ma] if ma in ("M6_10", "M9_05") else ma
+
+
 def ve_ma_tran(cs, ds):
     """Ma trận nhầm lẫn: số bài và tỷ lệ trong từng lớp thật; màu theo tỷ lệ."""
     hinh, truc = plt.subplots(1, len(ds), figsize=(2.5 * len(ds), 2.9), layout="constrained", sharey=True)
@@ -153,8 +158,9 @@ def ve_duong_cong(d, ds, bang):
         z, nhan = d[f"z_{ma}"], d[f"nhan_{ma}"].to_numpy()
         fpr, tpr, _ = roc_curve(y, z)
         pre, rec, _ = precision_recall_curve(y, z)
+        pre, rec = pre[rec >= 0.01], rec[rec >= 0.01]  # dưới 1% recall chỉ có vài chục bài, precision nhảy giữa 0 và 1
         tr.plot(fpr, tpr, net, color=mau, linewidth=day, label=f"{ten_dep(ma)}: {so_vn(b.loc[ma, 'roc_auc'], 3)}")
-        ph.plot(rec[:-1], pre[:-1], net, color=mau, linewidth=day, label=f"{ten_dep(ma)}: {so_vn(b.loc[ma, 'average_precision'], 3)}")
+        ph.plot(rec, pre, net, color=mau, linewidth=day, label=f"{ten_dep(ma)}: {so_vn(b.loc[ma, 'average_precision'], 3)}")
         t = nhan[y == 1].mean()
         for ax, diem in ((tr, (nhan[y == 0].mean(), t)), (ph, (t, y[nhan == 1].mean()))):
             ax.plot(*diem, "o", color=mau, markeredgecolor="white", markersize=7)
@@ -181,12 +187,12 @@ def ve_sau_cap(k):
                         fmt="o", color=MAU[1], markerfacecolor=MAU[1] if r["bac_bo"] else "white", ecolor=CHU, elinewidth=1,
                         capsize=3, markersize=7)
         ax.axvline(0, color=CHU, linewidth=1)
-        p = [f"p = {so_vn(v, 4)}" if v >= 1e-3 else "p < 0,001" for v in c["p_holm"]]
-        ax.set_yticks(range(len(c)), [f"{r.a} → {r.b}\n{t}" for r, t in zip(c.itertuples(), p)])
+        p = ["p < 0,001" if v < 1e-3 else f"p = {so_vn(v, 3) if v < 1 else 1}" for v in c["p_holm"]]
+        ax.set_yticks(range(len(c)), [f"{ten_ngan(r.a)} → {ten_ngan(r.b)}\n{t}" for r, t in zip(c.itertuples(), p)])
         ax.set(xlabel=ten, ylim=(len(c) - 0.5, -0.5))
         ax.xaxis.set_major_formatter(lambda v, _: so_vn(v, 3))
         ax.grid(axis="x")
-    hinh.suptitle("Điểm đặc: khác biệt sau hiệu chỉnh Holm ở mức 0,05. Thanh: khoảng tin cậy bootstrap 95%, không hiệu chỉnh.", fontsize=8)
+    hinh.suptitle("p đã hiệu chỉnh Holm; điểm đặc: p ≤ 0,05. Thanh: khoảng tin cậy bootstrap 95%, không hiệu chỉnh.", fontsize=8)
     return hinh
 
 
@@ -204,7 +210,7 @@ def ve_loi(b, ma):
         tren.errorbar(x, a, [a - p["accuracy_duoi"] * 100, p["accuracy_tren"] * 100 - a], fmt="o", color=MAU[1], ecolor=CHU,
                       elinewidth=1, capsize=3, label="Accuracy, khoảng tin cậy 95%")
         duoi.plot(x, p["ty_le_popular"] * 100, "s", color=MAU[0], markersize=7, label="Tỷ lệ Popular thật")
-        duoi.plot(x, p["ty_le_doan_popular"] * 100, "o", color=MAU[1], markersize=6, label="Tỷ lệ mô hình đoán Popular")
+        duoi.plot(x, p["ty_le_doan_popular"] * 100, "D", color=CHU, markersize=5, label="Tỷ lệ mô hình đoán Popular")
         duoi.set_xticks(x, [f"{str(t).replace('1200-1600', '1.200–1.600')} (n={so_vn(n)})" for t, n in zip(p["gia_tri"], p["so_bai"])],
                         rotation=40, ha="right", rotation_mode="anchor")
         duoi.set_xlim(-0.6, len(p) - 0.4)

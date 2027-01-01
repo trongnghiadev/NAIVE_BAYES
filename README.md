@@ -4,9 +4,11 @@ Mã nguồn đề tài **"Ứng dụng các phương pháp tính toán số nh�
 
 Bài toán: phân loại nhị phân có giám sát. Từ các đặc trưng của một bài viết trên Mashable, dự đoán bài đó có đạt từ 1.400 lượt chia sẻ trở lên hay không.
 
-Trạng thái: đã có kết quả kiểm định chéo 5 fold trên tập huấn luyện của các mô hình cơ sở, thí nghiệm ổn định số, tối ưu tham số, hiệu chỉnh xác suất, nested CV, phân tích bổ trợ và thí nghiệm mở rộng. Chương trình khóa cấu hình và chấm đã chạy khô; **chưa khóa cấu hình, chưa chấm trên tập kiểm thử**.
+Trạng thái: đã có kết quả kiểm định chéo 5 fold trên tập huấn luyện của các mô hình cơ sở, thí nghiệm ổn định số, tối ưu tham số, hiệu chỉnh xác suất, nested CV, phân tích bổ trợ và thí nghiệm mở rộng. Cấu hình đã khóa (tag `khoa-cau-hinh`); tập kiểm thử, T1 và T2 đã được chấm **đúng một lần**, kết quả nằm trong `results/kiem_thu/`.
 
-Mô hình cuối dự kiến (M9): Categorical NB, equal-frequency 10 khoảng, alpha = 1, Temperature Scaling T = 3,817, ngưỡng tau = 0,508. Nested CV của toàn bộ quy trình chọn: Macro-F1 0,648, Log Loss 0,627.
+Mô hình cuối (M9): Categorical NB, equal-frequency 10 khoảng, alpha = 1, Temperature Scaling T = 3,817, ngưỡng tau = 0,508. Nested CV của toàn bộ quy trình chọn: Macro-F1 0,648, Log Loss 0,627. Trên tập kiểm thử: Macro-F1 0,648, Log Loss 0,629. Random Forest (đối chứng) đạt 0,657 và 0,611.
+
+Demo: mở `demo/demo.html` bằng trình duyệt, không cần mạng. Trang hiện dự đoán của 40 bài kiểm thử rút ngẫu nhiên, xác suất trước và sau hiệu chỉnh, và các đặc trưng ảnh hưởng mạnh nhất. Sinh lại: `docker compose run --rm lab python demo/tao_demo.py`.
 
 | Mô hình | Macro-F1 | ROC-AUC | Log Loss |
 |---|---:|---:|---:|
@@ -25,7 +27,7 @@ Mô hình cuối dự kiến (M9): Categorical NB, equal-frequency 10 khoảng, 
 
 (*) Tham số được chọn trên chính 5 fold dùng để chấm nên kết quả lạc quan. Tham số của M10 và M10b được chọn bên trong phần học của từng fold.
 
-Cách đọc: `report/10_hon_hop_va_doi_chung.md` (mô hình cơ sở), `report/12_on_dinh_so.md` (Log-Sum-Exp), `report/14_so_sanh_toi_uu.md` (Grid Search, Golden Section, Brent), `report/15_hieu_chinh_xac_suat.md` (hiệu chỉnh), `report/16_nguong_va_nested_cv.md` (ngưỡng, chọn mô hình), `report/17_phan_tich_bo_tro.md` (chọn biến, bỏ nhóm biến nghi ngờ), `report/18_thi_nghiem_mo_rong.md` (Kahan, isotonic, MDLP, PCA), `report/19_kiem_dinh_va_quy_trinh_cham.md` (kiểm định, cách chấm).
+Cách đọc: `report/10_hon_hop_va_doi_chung.md` (mô hình cơ sở), `report/12_on_dinh_so.md` (Log-Sum-Exp), `report/14_so_sanh_toi_uu.md` (Grid Search, Golden Section, Brent), `report/15_hieu_chinh_xac_suat.md` (hiệu chỉnh), `report/16_nguong_va_nested_cv.md` (ngưỡng, chọn mô hình), `report/17_phan_tich_bo_tro.md` (chọn biến, bỏ nhóm biến nghi ngờ), `report/18_thi_nghiem_mo_rong.md` (Kahan, isotonic, MDLP, PCA), `report/19_kiem_dinh_va_quy_trinh_cham.md` (kiểm định, cách chấm), `report/21_ket_qua_kiem_thu.md` (kết quả kiểm thử), `report/22_phan_tich_ket_qua.md` (phân tích lỗi, trả lời câu hỏi nghiên cứu).
 
 ## 1. Dữ liệu
 
@@ -97,7 +99,7 @@ Chỉ làm một lần. Từ lúc khóa đến khi chấm xong cả ba phần, k
    - `git diff --exit-code khoa-cau-hinh -- src configs requirements.txt Dockerfile compose.yaml` không in gì.
    - `git ls-tree -r --name-only khoa-cau-hinh -- configs/khoa.json configs/khoa_manifest.json src/run_final.py src/khoa.py src/locked_config.py` in đủ năm file.
 4. Chấm lần lượt ba phần test, T1, T2 bằng `src/run_final.py`; cách gọi ghi ở đầu file đó.
-5. Lập bảng và hình: `docker compose run --rm lab python src/run_analysis.py`.
+5. Lập bảng và hình: `docker compose run --rm lab python src/run_analysis.py`. Phân tích khám phá, viết sau khi xem kết quả: `docker compose run --rm lab python src/run_exploration.py`.
 
 Kết quả ghi vào `results/kiem_thu/` và `results/phan_tich/`. Chương trình chấm từ chối chạy khi thiếu tag, khi mã khác bản khóa, khi sai thứ tự hoặc khi phần đó đã chấm.
 
