@@ -1,0 +1,34 @@
+# Nghiên cứu cải tiến (khám phá)
+
+Chỉ dùng tập huấn luyện. Tập kiểm tra, T1, T2 và mô hình đã khóa không bị đụng tới.
+
+## 1. Kế hoạch, ghi trước khi chạy
+
+**Chống kết quả đẹp giả.** Thử nhiều ý tưởng trên cùng dữ liệu thì luôn có ý tưởng trông tốt do may mắn. Vì vậy 31.714 bài huấn luyện được tách một lần (seed 2027, phân tầng theo nhãn):
+
+- **Phát triển, 70%:** thử mọi ý tưởng, chọn phương án.
+- **Xác nhận, 30%:** chấm **một lần**, chỉ cho phương án đã chọn.
+
+Các bài xác nhận từng có mặt trong các phép kiểm định chéo trước đây, nhưng chưa từng được dùng để so các mô hình mới dưới đây.
+
+**Chấm trong phần phát triển:** 5 fold ngẫu nhiên; học bài cũ chấm bài mới với 6 khối và 10 khối.
+
+**Ý tưởng vòng 1**
+
+| Mã | Ý tưởng |
+|---|---|
+| C0, C1 | Mô hình cuối; bản có trọng số (`report/25`) |
+| K5, K20, K40 | C1 với 5, 20, 40 khoảng |
+| O10, O20 | Mỗi ô của mỗi biến có hệ số riêng, bị kéo về Naive Bayes |
+| P30, P100 | C1 thêm 30 hoặc 100 cặp biến có tương tác mạnh nhất |
+| TAN_T, TAN_W | Mỗi biến được phụ thuộc một biến khác (cây Chow-Liu), hiệu chỉnh bằng T hoặc có trọng số |
+| AODE_T | Trung bình các mô hình một cha |
+| TUOI180, TUOI365 | C1, bài cũ được tính nhẹ hơn |
+| đuôi +EM | Ước lượng lại tỷ lệ Popular của lô bài mới, không dùng nhãn |
+| M12, M13, GBM | Mốc so sánh: Logistic Regression, Random Forest, Gradient Boosting |
+
+Các vòng sau kết hợp và tinh chỉnh ý tưởng tốt; mọi cấu hình đã thử đều được ghi lại trong `results/nghien_cuu/phat_trien.csv`.
+
+**Quy tắc chọn.** Trong các mô hình họ Naive Bayes, lấy Log Loss 5 fold thấp nhất, với điều kiện so với C0: Macro-F1 5 fold không thấp hơn, và Log Loss gộp không cao hơn ở cả 6 khối lẫn 10 khối.
+
+**Xác nhận.** So phương án được chọn với C0 trên phần xác nhận, mô hình chỉ học từ phần phát triển, theo hai cách: học toàn bộ phần phát triển; và học bài cũ chấm bài mới (6 khối). Mỗi cách xét Log Loss và Macro-F1: bốn kiểm định hoán vị, hiệu chỉnh Holm, mức 0,05. Gọi là **được xác nhận** khi Log Loss tốt hơn có ý nghĩa ở cả hai cách và Macro-F1 không kém có ý nghĩa ở cách nào.
